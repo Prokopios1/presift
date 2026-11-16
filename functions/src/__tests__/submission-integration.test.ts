@@ -141,7 +141,7 @@ describe('submitAssessment integration', () => {
     // Arrange
     const payload = {
       ...validPayload(),
-      smileAnswers: bank.smileTask.trials.map((t: any) => ({
+      smileAnswers: bank.smileTask.trials.filter((t: any) => !t.isPractice).map((t: any) => ({
         trialId: t.trialId,
         perceived: t.groundTruth,
         rtMs: 500

@@ -22,6 +22,8 @@ export interface SmileClientTrial {
   trialId: string;
   start: number;
   end: number;
+  videoUrl?: string;
+  isPractice?: boolean;
 }
 
 export interface SmileClientTask {
@@ -78,6 +80,8 @@ export interface ItemBank {
       start: number;
       end: number;
       groundTruth?: string;
+      videoUrl?: string;
+      isPractice?: boolean;
     }>;
   };
 }
@@ -343,7 +347,9 @@ export function resolveSession(assessmentId: string, bank: ItemBank, rng?: () =>
         trials: (bank.smileTask.trials || []).map(t => ({
           trialId: t.trialId,
           start: t.start,
-          end: t.end
+          end: t.end,
+          isPractice: t.isPractice,
+          videoUrl: t.videoUrl
         }))
       }
     : undefined;

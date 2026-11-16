@@ -3,6 +3,7 @@ export interface SmileTrialConfig {
   start: number;
   end: number;
   groundTruth: 'genuine' | 'fake';
+  isPractice?: boolean;
 }
 
 export interface SmileAnswer {

@@ -774,7 +774,9 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
         if (validData.smileAnswers && presift_bank_1.bank.smileTask?.trials) {
             // WLEIS OEA is a sum of 4 items (each 1-5), so mean is already on the 1-5 scale.
             const rawOea = scoreResult.wleis?.rawScores?.OEA !== undefined ? (scoreResult.wleis.rawScores.OEA / 4) : 4.0;
-            const smileTrials = presift_bank_1.bank.smileTask.trials.map((t) => ({
+            const smileTrials = presift_bank_1.bank.smileTask.trials
+                .filter((t) => !t.isPractice)
+                .map((t) => ({
                 trialId: t.trialId,
                 start: t.start,
                 end: t.end,

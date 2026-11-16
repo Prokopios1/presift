@@ -245,7 +245,9 @@ function resolveSession(assessmentId, bank, rng) {
             trials: (bank.smileTask.trials || []).map(t => ({
                 trialId: t.trialId,
                 start: t.start,
-                end: t.end
+                end: t.end,
+                isPractice: t.isPractice,
+                videoUrl: t.videoUrl
             }))
         }
         : undefined;

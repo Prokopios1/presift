@@ -71,7 +71,9 @@ function validateSubmission(payload, bank) {
     if (rawSmile !== undefined) {
         if (!Array.isArray(rawSmile))
             throw new SubmissionError('ERR_INVALID_SMILE_ARRAY');
-        const smileTrials = (bank.smileTask?.trials || []).map((t) => ({
+        const smileTrials = (bank.smileTask?.trials || [])
+            .filter((t) => !t.isPractice)
+            .map((t) => ({
             trialId: t.trialId,
             start: t.start,
             end: t.end,

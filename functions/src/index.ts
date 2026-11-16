@@ -824,12 +824,14 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
     if (validData.smileAnswers && bank.smileTask?.trials) {
       // WLEIS OEA is a sum of 4 items (each 1-5), so mean is already on the 1-5 scale.
       const rawOea = scoreResult.wleis?.rawScores?.OEA !== undefined ? (scoreResult.wleis.rawScores.OEA / 4) : 4.0;
-      const smileTrials: SmileTrialConfig[] = bank.smileTask.trials.map((t: any) => ({
-        trialId: t.trialId,
-        start: t.start,
-        end: t.end,
-        groundTruth: (t.groundTruth === 'fake' ? 'fake' : 'genuine') as 'genuine' | 'fake',
-      }));
+      const smileTrials: SmileTrialConfig[] = bank.smileTask.trials
+        .filter((t: any) => !t.isPractice)
+        .map((t: any) => ({
+          trialId: t.trialId,
+          start: t.start,
+          end: t.end,
+          groundTruth: (t.groundTruth === 'fake' ? 'fake' : 'genuine') as 'genuine' | 'fake',
+        }));
       smileScoringResult = scoreSmileTask(validData.smileAnswers, smileTrials, rawOea);
     }
 

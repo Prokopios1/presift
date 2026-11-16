@@ -10,7 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { httpsCallable } from 'firebase/functions';
 import { functions, db } from '@/lib/firebase';
-import { doc, updateDoc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 
 interface SessionItem {
   itemId: string;
@@ -23,6 +23,9 @@ interface SmileTrialConfig {
   trialId: string;
   start: number;
   end: number;
+  groundTruth: "genuine" | "fake";
+  isPractice?: boolean;
+  videoUrl?: string;
 }
 
 interface SmileTaskConfig {
@@ -243,20 +246,9 @@ export const TestPage = () => {
   const currentSmileTrial = sessionData?.smileTask?.trials?.[smileTrialIndex];
 
   useEffect(() => {
-    if ((stage !== 'smile_trials' && smileStage !== 'trials') || !currentSmileTrial || !videoRef.current) return;
-    const video = videoRef.current;
-    video.currentTime = currentSmileTrial.start;
+    if ((stage !== 'smile_trials' && smileStage !== 'trials') || !currentSmileTrial) return;
     trialStartTimeRef.current = Date.now();
-
-    video.play();
   }, [stage, smileStage, smileTrialIndex, currentSmileTrial]);
-
-  const handleVideoTimeUpdate = () => {
-    if (!videoRef.current || !currentSmileTrial) return;
-    if (videoRef.current.currentTime >= currentSmileTrial.end) {
-      videoRef.current.pause();
-    }
-  };
 
 
 
@@ -308,13 +300,6 @@ export const TestPage = () => {
       setWleisAnswers(newWleis);
     }
 
-    // Sync to Firestore
-    const allAnswers = [...newIcar, ...newWleis];
-    updateDoc(doc(db, 'sessions', sessionData.sessionId), {
-      answers: allAnswers,
-      sessionToken: (sessionData as any).sessionToken
-    }).catch(e => console.error("Firestore sync failed", e));
-
     const totalQuestions = sessionData.items.length + sessionData.wleisItems.length;
 
     if (isIcar && currentQuestion >= sessionData.items.length - 1) {
@@ -350,6 +335,10 @@ export const TestPage = () => {
 
   const handleSmileChoice = async (choice: 'genuine' | 'fake') => {
     if (!currentSmileTrial || !sessionData?.smileTask) return;
+    if (currentSmileTrial?.isPractice) {
+      setSmileTrialIndex((prev) => prev + 1);
+      return;
+    }
     const rtMs = Math.max(100, Date.now() - trialStartTimeRef.current);
     const newAnswers = [...smileAnswers, { trialId: currentSmileTrial.trialId, perceived: choice, rtMs }];
     setSmileAnswers(newAnswers);
@@ -626,9 +615,10 @@ export const TestPage = () => {
           <main className="flex-1 flex flex-col items-center justify-center p-6 space-y-6 max-w-4xl mx-auto w-full">
             <div className="relative w-full max-w-2xl bg-black rounded-xl overflow-hidden shadow-2xl border border-slate-800 aspect-video flex items-center justify-center">
               <video
+                key={currentSmileTrial.trialId}
                 ref={videoRef}
-                src={smileTask.videoUrl}
-                onTimeUpdate={handleVideoTimeUpdate}
+                src={currentSmileTrial.videoUrl ?? smileTask.videoUrl}
+                autoPlay
                 playsInline
                 preload="auto"
                 muted

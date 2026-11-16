@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { validateSmileAnswers, calibrateWLEIS, scoreSmileTask } from '../smile';
 import { bank } from '../data/presift-bank';
 
-const SMILE_TRIALS = bank.smileTask?.trials || [];
+const SMILE_TRIALS = (bank.smileTask?.trials || []).filter((t: any) => !t.isPractice);
 
 const buildValidAnswers = () =>
   SMILE_TRIALS.map((t, idx) => ({

@@ -72,12 +72,14 @@ export function validateSubmission(payload: any, bank: ItemBank) {
   const rawSmile = payload.smileAnswers || payload.smile;
   if (rawSmile !== undefined) {
     if (!Array.isArray(rawSmile)) throw new SubmissionError('ERR_INVALID_SMILE_ARRAY');
-    const smileTrials: SmileTrialConfig[] = (bank.smileTask?.trials || []).map((t: any) => ({
-      trialId: t.trialId,
-      start: t.start,
-      end: t.end,
-      groundTruth: (t.groundTruth === 'fake' ? 'fake' : 'genuine') as 'genuine' | 'fake',
-    }));
+    const smileTrials: SmileTrialConfig[] = (bank.smileTask?.trials || [])
+      .filter((t: any) => !t.isPractice)
+      .map((t: any) => ({
+        trialId: t.trialId,
+        start: t.start,
+        end: t.end,
+        groundTruth: (t.groundTruth === 'fake' ? 'fake' : 'genuine') as 'genuine' | 'fake',
+      }));
     smileAnswers = validateSmileAnswers(rawSmile, smileTrials);
   }
 
