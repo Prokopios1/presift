@@ -41,14 +41,16 @@ describe('LandingPage', () => {
     expect(screen.queryByRole('link', { name: /Pricing/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /🌙 Dark|☀️ Light/i })).toBeNull();
 
-    // Get Started CTA is present and links to /register for unauthenticated users
-    const getStartedLink = screen.getByRole('link', { name: /Get Started/i });
-    expect(getStartedLink.getAttribute('href')).toBe('/register');
-    
-    // Benchmark Your Team CTA is present
-    const benchmarkLink = screen.getByRole('link', { name: /Benchmark Your Team/i });
-    expect(benchmarkLink.getAttribute('href')).toBe('/register?intent=benchmark');
-    expect(screen.getByText(/Skeptical\? Test preSift on your top performers first/i)).toBeTruthy();
+    // Try Free CTA is present and links to /register for unauthenticated users
+    const tryFreeLink = screen.getByRole('link', { name: /Try Free/i });
+    expect(tryFreeLink.getAttribute('href')).toBe('/register');
+
+    // Secondary Benchmark Your Team CTA is removed; pilot note is plain non-clickable text
+    expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    const pilotNote = screen.getByText(/Try PreSift on 15 candidates — zero risk, no credit card required\./i);
+    expect(pilotNote.tagName).toBe('P');
+    expect(pilotNote.closest('a')).toBeNull();
     
     expect(screen.queryByRole('button', { name: /View Demo Dashboard/i })).toBeNull();
     
@@ -61,7 +63,7 @@ describe('LandingPage', () => {
     expect(screen.queryByPlaceholderText(/Berlin, Germany/i)).toBeNull();
   });
 
-  it('links Get Started to /dashboard for registered users', () => {
+  it('links Try Free to /dashboard for registered users', () => {
     // Arrange
     localStorage.setItem('presift_uid', 'recruiter-123');
 
@@ -75,10 +77,10 @@ describe('LandingPage', () => {
     );
 
     // Assert
-    const getStartedLink = screen.getByRole('link', { name: /Get Started/i });
-    expect(getStartedLink.getAttribute('href')).toBe('/dashboard');
-    const benchmarkLink = screen.getByRole('link', { name: /Benchmark Your Team/i });
-    expect(benchmarkLink.getAttribute('href')).toBe('/dashboard?mode=benchmark');
+    const tryFreeLink = screen.getByRole('link', { name: /Try Free/i });
+    expect(tryFreeLink.getAttribute('href')).toBe('/dashboard');
+    expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
   });
 
   it('renders as standalone page with no nav and no theme toggle', () => {

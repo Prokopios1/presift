@@ -26,10 +26,10 @@ export const RecruiterGuidePage = () => {
           <section id="what-presift-is">
             <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-xl font-bold">{t('guide.s1.title', 'What preSift is')}</CardTitle>
+                <CardTitle className="text-xl font-bold">{t('guide.s1.title', 'What PreSift is')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{t('guide.s1.body', 'preSift gives you two views of the same person, side by side: what the candidate says about themselves and how they perform on real tasks. It does not replace the interview — it supports it with measurable data, so you enter the conversation with evidence instead of guesses.')}</p>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{t('guide.s1.body', 'PreSift gives you two views of the same person, side by side: what the candidate says about themselves and how they perform on real tasks. It does not replace the interview — it supports it with measurable data, so you enter the conversation with evidence instead of guesses.')}</p>
               </CardContent>
             </Card>
           </section>
@@ -77,7 +77,7 @@ export const RecruiterGuidePage = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <ul className="space-y-2 list-disc list-inside text-slate-600 dark:text-slate-300">
-                  <li>{t('guide.s4.r1', 'The human decides. preSift is never the sole criterion for hiring or rejection.')}</li>
+                  <li>{t('guide.s4.r1', 'The human decides. PreSift is never the sole criterion for hiring or rejection.')}</li>
                   <li>{t('guide.s4.r2', 'Results show a tendency, not certainty. A low score does not mean "unsuitable".')}</li>
                   <li>{t('guide.s4.r3', 'The candidate never sees scores. They see only a thank-you page; the interpretation is for you.')}</li>
                   <li>{t('guide.s4.r4', 'Always interpret alongside CV, interview and references.')}</li>

@@ -169,7 +169,7 @@ export const DashboardPage = () => {
   );
 
   const benchmarkPairs = completedBenchmarkCandidates.map(c => {
-    // preSift scaled index (1-10): blend of ICAR (cognitive percentile / 10) and WLEIS (total / 16 * 10 or scaled)
+    // PreSift scaled index (1-10): blend of ICAR (cognitive percentile / 10) and WLEIS (total / 16 * 10 or scaled)
     const icarVal = (c.scoreResult?.icar?.percentile ?? 50) / 10; // 0-10
     const wleisRaw = c.scoreResult?.wleis?.rawScores?.Total ?? 48; // max ~64
     const wleisVal = Math.min(10, Math.max(1, (wleisRaw / 64) * 10)); // 0-10
@@ -602,10 +602,10 @@ export const DashboardPage = () => {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Zap className="w-5 h-5 text-blue-500" />
-                  {t("dashboard.benchmark.chart_title", "Team Benchmark: Manager Rating vs preSift Score")}
+                  {t("dashboard.benchmark.chart_title", "Team Benchmark: Manager Rating vs PreSift Score")}
                 </CardTitle>
                 <CardDescription>
-                  {t("dashboard.benchmark.chart_desc", "Side-by-side comparison of manager ratings and preSift cognitive/EI scores.")}
+                  {t("dashboard.benchmark.chart_desc", "Side-by-side comparison of manager ratings and PreSift cognitive/EI scores.")}
                 </CardDescription>
               </div>
               <div className="text-right">
@@ -638,7 +638,7 @@ export const DashboardPage = () => {
                             Manager Rating: {payload[0]?.value}/10
                           </p>
                           <p className="text-emerald-600 dark:text-emerald-400">
-                            preSift Index: {payload[1]?.value}/10
+                            PreSift Index: {payload[1]?.value}/10
                           </p>
                         </div>
                       );
@@ -647,7 +647,7 @@ export const DashboardPage = () => {
                   }} />
                   <Legend />
                   <Bar dataKey="managerRating" name="Manager Rating (1-10)" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="presiftScore" name="preSift Scaled Score (1-10)" fill="#10b981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="presiftScore" name="PreSift Scaled Score (1-10)" fill="#10b981" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -924,7 +924,7 @@ export const DashboardPage = () => {
               {t("dashboard.benchmark.modal_title", "Benchmark Your Team (Proof of Concept)")}
             </DialogTitle>
             <DialogDescription>
-              {t("dashboard.benchmark.modal_desc", "Test preSift against the known performance of your current team members. Rate 3-5 members (1-10) and generate their direct links.")}
+              {t("dashboard.benchmark.modal_desc", "Test PreSift against the known performance of your current team members. Rate 3-5 members (1-10) and generate their direct links.")}
             </DialogDescription>
           </DialogHeader>
 

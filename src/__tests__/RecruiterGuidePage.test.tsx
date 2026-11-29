@@ -50,7 +50,7 @@ describe('RecruiterGuidePage (§1–§7 Headings & Bilingual Support)', () => {
   it('renders all §1–§7 section headings in English when language is EN', () => {
     // Arrange
     const expectedHeadings = [
-      'What preSift is',
+      'What PreSift is',
       'The three modules',
       'How it works, step by step',
       'Rules of use',
@@ -73,7 +73,7 @@ describe('RecruiterGuidePage (§1–§7 Headings & Bilingual Support)', () => {
   it('renders all §1–§7 section headings in Greek when language is GR', () => {
     // Arrange
     const expectedGreekHeadings = [
-      'Τι είναι το preSift',
+      'Τι είναι το PreSift',
       'Οι τρεις ενότητες',
       'Πώς λειτουργεί, βήμα βήμα',
       'Κανόνες χρήσης',
@@ -96,26 +96,26 @@ describe('RecruiterGuidePage (§1–§7 Headings & Bilingual Support)', () => {
   it('toggles headings between English and Greek when LanguageSwitcher is clicked', () => {
     // Arrange
     renderGuidePage('en');
-    expect(screen.getByText('What preSift is')).toBeInTheDocument();
+    expect(screen.getByText('What PreSift is')).toBeInTheDocument();
     const switchButton = screen.getAllByText(/^en$/i)[0].closest('button')!;
 
     // Act — click the language switch button
     fireEvent.click(switchButton);
 
     // Assert — headings flip to Greek
-    expect(screen.getByText('Τι είναι το preSift')).toBeInTheDocument();
+    expect(screen.getByText('Τι είναι το PreSift')).toBeInTheDocument();
     expect(screen.getByText('Οι τρεις ενότητες')).toBeInTheDocument();
   });
 
   it('renders all section body contents in Greek', () => {
     // Arrange
     const greekSnippets = [
-      'Το preSift δίνει δύο εικόνες για το ίδιο άτομο',
+      'Το PreSift δίνει δύο εικόνες για το ίδιο άτομο',
       'Λογική & Συλλογισμός — 11 σύντομα έργα',
       'Συναισθηματική Νοημοσύνη — 16 δηλώσεις αυτοαναφοράς',
       'Αντίληψη Συναισθήματος — σύντομα βίντεο',
       'Δημιουργείτε έναν σύνδεσμο αξιολόγησης για συγκεκριμένη θέση',
-      'Ο άνθρωπος αποφασίζει. Το preSift δεν είναι ποτέ το μοναδικό κριτήριο',
+      'Ο άνθρωπος αποφασίζει. Το PreSift δεν είναι ποτέ το μοναδικό κριτήριο',
       'Ως εργοδότης/πελάτης, εσείς είστε ο υπεύθυνος επεξεργασίας',
       'Credits: 1 credit ανά σύνδεσμο αξιολόγησης',
       'Ο υποψήφιος βλέπει το σκορ του; Όχι — μόνο εσείς.',

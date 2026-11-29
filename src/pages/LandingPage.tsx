@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -30,32 +29,16 @@ export const LandingPage = () => {
             <p className="text-base md:text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
               {t('landing.hero.body', 'Ask people to rate themselves and you get an opinion — usually a flattering one. PreSift pairs that self-rating with a real task that measures the same ability. When self-view and performance don\'t match, you learn something no single questionnaire can tell you.')}
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4 pt-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link
-                    to={isRegistered ? '/dashboard' : '/register'}
-                    className="h-14 px-8 text-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 rounded-md flex items-center justify-center"
-                  >
-                    {t('landing.cta.start', 'Get Started')}
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>{t('landing.cta.tooltip', 'Start screening with pay-as-you-go credits')}</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Link
-                    to={isRegistered ? '/dashboard?mode=benchmark' : '/register?intent=benchmark'}
-                    className="h-14 px-8 text-lg border-2 border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 rounded-md flex items-center justify-center transition-colors"
-                  >
-                    {t('landing.cta.benchmark', 'Benchmark Your Team')}
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent>{t('landing.cta.benchmark.tooltip', 'Test preSift on your current team members — risk-free')}</TooltipContent>
-              </Tooltip>
+            <div className="flex justify-center pt-2">
+              <Link
+                to={isRegistered ? '/dashboard' : '/register'}
+                className="h-14 px-8 text-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 rounded-md flex items-center justify-center"
+              >
+                {t('landing.cta.start', 'Try Free')}
+              </Link>
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 pt-1">
-              {t('landing.cta.benchmark.subtext', 'Skeptical? Test preSift on your top performers first — 100% risk-free.')}
+            <p className="text-sm text-slate-600 dark:text-slate-400 pt-1 text-center">
+              {t('landing.cta.pilot_note', 'Try PreSift on 15 candidates — zero risk, no credit card required.')}
             </p>
           </div>
         </main>

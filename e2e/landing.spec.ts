@@ -15,13 +15,15 @@ test.describe('Landing page (B2B psychometric engine)', () => {
     // Act
     const headline = page.getByRole('heading', { name: /often wrong about themselves/i });
     const subtitle = page.getByText('10 minutes to measure IQ & EQ. Zero guesswork.');
-    const getStartedLink = page.getByRole('link', { name: /Get Started/i });
+    const tryFreeLink = page.getByRole('link', { name: /Try Free/i });
 
     // Assert
     await expect(headline).toBeVisible();
     await expect(subtitle).toBeVisible();
-    await expect(getStartedLink).toBeVisible();
-    await expect(getStartedLink).toHaveAttribute('href', '/register');
+    await expect(tryFreeLink).toBeVisible();
+    await expect(tryFreeLink).toHaveAttribute('href', '/register');
+    await expect(page.getByText('Try PreSift on 15 candidates — zero risk, no credit card required.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Benchmark Your Team/i })).toHaveCount(0);
     await expect(page.locator('footer')).toContainText('© 2026 PreSift. All rights reserved. GDPR Compliant.');
     await expect(page.getByRole('button', { name: "Dashboard", exact: true })).toHaveCount(0);
     await expect(page.locator('nav')).toHaveCount(0);

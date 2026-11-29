@@ -9,7 +9,7 @@ export interface BenchmarkPair {
 }
 
 /**
- * Calculates the Pearson correlation coefficient (r) between manager ratings and preSift scores.
+ * Calculates the Pearson correlation coefficient (r) between manager ratings and PreSift scores.
  * Returns null if N < 3 or if standard deviation is 0.
  */
 export function calculatePearsonCorrelation(pairs: BenchmarkPair[]): number | null {

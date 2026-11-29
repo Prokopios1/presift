@@ -1,7 +1,7 @@
 /**
  * Tests for registerRecruiter callable.
  * Covers:
- * - New user registration (created: true, credits: 0, default counters, server timestamps)
+ * - New user registration (created: true, credits: 15 pilot grant, default counters, server timestamps)
  * - Existing user registration / merge (created: false, preserves credits and existing counters)
  * - Adoption of existing admin-created doc by email
  * - Validation errors (missing/empty name, invalid/missing email, missing companyName, invalid uid)
@@ -97,7 +97,7 @@ describe('registerRecruiter callable', () => {
     whereGetMock.mockResolvedValue({ empty: true, docs: [] });
   });
 
-  it('creates new recruiter profile with 0 credits and timestamps when user doc does not exist', async () => {
+  it('creates new recruiter profile with 15 pilot credits and timestamps when user doc does not exist', async () => {
     // Arrange
     getMock.mockResolvedValueOnce({ exists: false }); // User doc check
     const payload = {
@@ -123,7 +123,7 @@ describe('registerRecruiter callable', () => {
         companyName: 'Tech Hires Inc',
         vatId: 'DE987654321',
         billingAddress: 'Main St 10, Berlin',
-        credits: 0,
+        credits: 15,
         totalSpent: 0,
         totalPurchased: 0,
         role: 'recruiter',
@@ -136,12 +136,48 @@ describe('registerRecruiter callable', () => {
       vatId: 'DE987654321',
       billingAddress: 'Main St 10, Berlin',
       role: 'recruiter',
-      credits: 0,
+      credits: 15,
       totalSpent: 0,
       totalPurchased: 0,
       createdAt: '__SERVER_TIMESTAMP__',
       updatedAt: '__SERVER_TIMESTAMP__',
     });
+  });
+
+  it('enforces pilot cap: grants exactly 15 credits once and does not re-grant on second registration of same uid', async () => {
+    // Arrange
+    const payload = {
+      uid: 'pilot_cap_recruiter',
+      name: 'Pilot User',
+      email: 'pilot@company.com',
+      companyName: 'Pilot Corp',
+    };
+    getMock
+      .mockResolvedValueOnce({ exists: false })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({
+          name: 'Pilot User',
+          email: 'pilot@company.com',
+          companyName: 'Pilot Corp',
+          credits: 15,
+          totalSpent: 0,
+          totalPurchased: 0,
+          role: 'recruiter',
+        }),
+      });
+
+    // Act
+    const first = await registerRecruiter(payload, AUTH_CTX);
+    const second = await registerRecruiter(payload, AUTH_CTX);
+
+    // Assert
+    expect(first.created).toBe(true);
+    expect(first.profile.credits).toBe(15);
+    expect(second.created).toBe(false);
+    expect(second.profile.credits).toBe(15);
+    expect(setMock).toHaveBeenCalledTimes(2);
+    expect(setMock.mock.calls[1][0]).not.toHaveProperty('credits');
   });
 
   it('merges profile and preserves credits/counters when user doc already exists (idempotent)', async () => {
@@ -288,7 +324,7 @@ describe('registerRecruiter callable', () => {
 
     expect(res.created).toBe(true);
     expect(res.adopted).toBeUndefined();
-    expect(res.profile.credits).toBe(0); // Did not adopt credits
+    expect(res.profile.credits).toBe(15); // Did not adopt credits; received pilot grant
   });
 
 

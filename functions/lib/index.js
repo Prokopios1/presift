@@ -68,6 +68,12 @@ function demoConfig() {
     }
 }
 const allowAnonDemo = () => process.env.FUNCTIONS_EMULATOR === "true" || demoConfig().allow_anon === "true";
+// Pilot onboarding: free candidate credits granted to each NEW recruiter.
+// 0 disables the grant. Cap is enforced by simply granting this many credits once.
+const PILOT_SIGNUP_CREDITS = (() => {
+    const n = Number(process.env.PILOT_SIGNUP_CREDITS ?? "15");
+    return Number.isFinite(n) && n >= 0 ? n : 15;
+})();
 __exportStar(require("./seeder"), exports);
 __exportStar(require("./stripe"), exports);
 const auth_1 = require("./utils/auth");
@@ -220,6 +226,7 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
         return { uid, created: false, profile };
     }
     else {
+        const pilotCredits = PILOT_SIGNUP_CREDITS;
         const newUserData = {
             name: trimmedName,
             email: trimmedEmail,
@@ -227,7 +234,7 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
             vatId: trimmedVatId,
             billingAddress: trimmedBillingAddress,
             role: "recruiter",
-            credits: 0,
+            credits: pilotCredits,
             totalSpent: 0,
             totalPurchased: 0,
             createdAt: firestore_1.FieldValue.serverTimestamp(),
@@ -241,7 +248,7 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
             companyName: trimmedCompanyName,
             vatId: trimmedVatId,
             billingAddress: trimmedBillingAddress,
-            credits: 0,
+            credits: pilotCredits,
             totalSpent: 0,
             totalPurchased: 0,
             role: "recruiter",
