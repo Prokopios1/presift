@@ -114,7 +114,7 @@ export const ThankYouPage = () => {
         </Card>
       </main>
       <footer className="border-t border-slate-200/60 dark:border-slate-800/60 py-8 text-center text-sm text-slate-400">
-        <p>{t('landing.footer', `© ${new Date().getFullYear()} PreSift. All rights reserved. GDPR Compliant.`)}</p>
+        <p>{t('landing.footer', `© ${new Date().getFullYear()} PreSift. All rights reserved.`)}</p>
       </footer>
     </div>
   );

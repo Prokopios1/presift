@@ -1,23 +1,221 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { bank } from '../data/presift-bank';
+import { resolveSession, buildSessionKeys } from '../session';
+
+const {
+  sessionGetMock,
+  sessionDeleteMock,
+  candidateGetMock,
+  candidateSetMock,
+  userGetMock,
+  sendMailMock,
+} = vi.hoisted(() => ({
+  sessionGetMock: vi.fn(),
+  sessionDeleteMock: vi.fn(),
+  candidateGetMock: vi.fn(),
+  candidateSetMock: vi.fn(),
+  userGetMock: vi.fn(),
+  sendMailMock: vi.fn(),
+}));
+
+vi.mock('firebase-admin/firestore', () => ({
+  FieldValue: {
+    serverTimestamp: vi.fn(() => 'TIMESTAMP'),
+    increment: vi.fn((n: number) => `INCREMENT_${n}`),
+  },
+}));
 
 vi.mock('firebase-admin', () => {
-  const setMock = vi.fn();
-  const getMock = vi.fn();
-  const docMock = vi.fn(() => ({ get: getMock, set: setMock, ref: { delete: vi.fn() } }));
-  const collectionMock = vi.fn(() => ({ doc: docMock }));
-  const firestoreMock = () => ({ collection: collectionMock });
-  
+  const collectionMock = vi.fn((coll: string) => ({
+    doc: vi.fn(() => {
+      if (coll === 'sessions') {
+        return { get: sessionGetMock, ref: { delete: sessionDeleteMock } };
+      }
+      if (coll === 'candidates') {
+        return { get: candidateGetMock, set: candidateSetMock };
+      }
+      if (coll === 'users') {
+        return { get: userGetMock };
+      }
+      return { get: vi.fn(), set: vi.fn() };
+    }),
+  }));
+
   return {
     apps: ['mock'],
     initializeApp: vi.fn(),
-    firestore: Object.assign(firestoreMock, {
-      FieldValue: { serverTimestamp: vi.fn(() => 'TIMESTAMP') }
-    })
+    firestore: Object.assign(() => ({ collection: collectionMock }), {
+      FieldValue: { serverTimestamp: vi.fn(() => 'TIMESTAMP') },
+    }),
   };
 });
 
-describe('submitAssessment logic', () => {
+vi.mock('../mailer', async () => {
+  const actual = await vi.importActual<typeof import('../mailer')>('../mailer');
+  return {
+    ...actual,
+    sendMail: (...args: any[]) => sendMailMock(...args),
+  };
+});
+
+import { submitAssessment } from '../index';
+
+const ICAR_IDS = bank.cognitive.items.map((i) => i.id);
+const WLEIS_IDS = bank.wleis.items.map((i) => i.id);
+
+const validPayload = () => ({
+  sessionId: 'sess_notify_123',
+  icar: ICAR_IDS.map((itemId, i) => ({ itemId, selectedIndex: i % 4 })),
+  wleis: WLEIS_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
+});
+
+describe('submitAssessment logic and recruiter completion notification', () => {
+  let validKeys: any;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    const session = resolveSession('cand_notify_1', bank, () => 0);
+    validKeys = buildSessionKeys(session, bank, () => 0);
+    candidateSetMock.mockResolvedValue(undefined);
+    sessionDeleteMock.mockResolvedValue(undefined);
+    sendMailMock.mockResolvedValue({ status: 'sent', messageId: 'msg_1' });
+  });
+
   it('mocks successfully', () => {
+    // Arrange & Act & Assert
     expect(true).toBe(true);
+  });
+
+  it('attempts recruiter completion email once in candidate link language and sets notifiedRecruiterAt', async () => {
+    // Arrange
+    const assessmentId = 'cand_notify_1';
+    sessionGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        keys: validKeys,
+        assessmentId,
+        integrityEvents: [],
+      }),
+      ref: { delete: sessionDeleteMock },
+    });
+    candidateGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        name: 'Elena Papadopoulou',
+        appliedRole: 'Product Manager',
+        lang: 'el',
+        recruiterId: 'recruiter_1',
+      }),
+    });
+    userGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        email: 'hr@company.gr',
+        name: 'Nikos HR',
+      }),
+    });
+
+    // Act
+    const res: any = await (submitAssessment as any).run(validPayload(), { auth: null });
+
+    // Assert
+    expect(res.success).toBe(true);
+    expect(sendMailMock).toHaveBeenCalledTimes(1);
+    const mailArgs = sendMailMock.mock.calls[0][0];
+    expect(mailArgs.to).toBe('hr@company.gr');
+    expect(mailArgs.kind).toBe('result');
+    expect(mailArgs.lang).toBe('el');
+    expect(mailArgs.candidateId).toBe(assessmentId);
+    expect(mailArgs.recruiterId).toBe('recruiter_1');
+    expect(mailArgs.subject).toContain('Elena Papadopoulou');
+    expect(mailArgs.text).toContain('Product Manager');
+    expect(mailArgs.text).toContain(`/candidate/${assessmentId}`);
+    expect(candidateSetMock).toHaveBeenCalledWith(
+      { notifiedRecruiterAt: 'TIMESTAMP' },
+      { merge: true }
+    );
+  });
+
+  it('does not fail submitAssessment when sendMail throws and still sets notifiedRecruiterAt', async () => {
+    // Arrange
+    const assessmentId = 'cand_notify_throw';
+    sessionGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        keys: validKeys,
+        assessmentId,
+        integrityEvents: [],
+      }),
+      ref: { delete: sessionDeleteMock },
+    });
+    candidateGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        name: 'Alex Smith',
+        appliedRole: 'Backend Engineer',
+        lang: 'en',
+        recruiterId: 'recruiter_2',
+      }),
+    });
+    userGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        email: 'recruiter@corp.com',
+      }),
+    });
+    sendMailMock.mockRejectedValueOnce(new Error('SMTP connection refused'));
+
+    // Act
+    const res: any = await (submitAssessment as any).run(validPayload(), { auth: null });
+
+    // Assert
+    expect(res.success).toBe(true);
+    expect(sendMailMock).toHaveBeenCalledTimes(1);
+    expect(sendMailMock.mock.calls[0][0].lang).toBe('en');
+    expect(candidateSetMock).toHaveBeenCalledWith(
+      { notifiedRecruiterAt: 'TIMESTAMP' },
+      { merge: true }
+    );
+    expect(sessionDeleteMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips recruiter mail silently when recruiter doc has no email', async () => {
+    // Arrange
+    const assessmentId = 'cand_notify_no_email';
+    sessionGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        keys: validKeys,
+        assessmentId,
+        integrityEvents: [],
+      }),
+      ref: { delete: sessionDeleteMock },
+    });
+    candidateGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        name: 'Maria K.',
+        appliedRole: 'Analyst',
+        lang: 'el',
+        recruiterId: 'recruiter_no_mail',
+      }),
+    });
+    userGetMock.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        name: 'No Email Recruiter',
+      }),
+    });
+
+    // Act
+    const res: any = await (submitAssessment as any).run(validPayload(), { auth: null });
+
+    // Assert
+    expect(res.success).toBe(true);
+    expect(sendMailMock).not.toHaveBeenCalled();
+    expect(candidateSetMock).not.toHaveBeenCalledWith(
+      expect.objectContaining({ notifiedRecruiterAt: expect.anything() }),
+      expect.anything()
+    );
   });
 });

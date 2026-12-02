@@ -1,12 +1,24 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { EVENT_LANDING_VIEW, logEvent } from '@/lib/analytics';
 
 export const LandingPage = () => {
   const { user } = useAuth();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const isRegistered = !!user;
+  const loggedViewRef = useRef(false);
+
+  useEffect(() => {
+    if (loggedViewRef.current) return;
+    loggedViewRef.current = true;
+    void logEvent(EVENT_LANDING_VIEW, {
+      lang: language === 'gr' ? 'el' : 'en',
+      ...(user?.uid ? { uid: user.uid } : {}),
+    });
+  }, [language, user?.uid]);
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950 text-slate-900 dark:text-slate-50 selection:bg-blue-200">
@@ -45,7 +57,7 @@ export const LandingPage = () => {
 
         {/* Footer */}
         <footer className="border-t border-slate-200/60 dark:border-slate-800/60 py-8 text-center text-sm text-slate-400">
-          <p>{t('landing.footer', `© ${new Date().getFullYear()} PreSift. All rights reserved. GDPR Compliant.`)}</p>
+          <p>{t('landing.footer', `© ${new Date().getFullYear()} PreSift. All rights reserved.`)}</p>
         </footer>
       </main>
     </div>

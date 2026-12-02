@@ -110,7 +110,7 @@ describe('registerRecruiter callable', () => {
     };
 
     // Act
-    const res = await registerRecruiter(payload, AUTH_CTX);
+    const res = await registerRecruiter(payload, { auth: { uid: 'new_recruiter_1' } } as any);
 
     // Assert
     expect(res).toEqual({
@@ -168,8 +168,9 @@ describe('registerRecruiter callable', () => {
       });
 
     // Act
-    const first = await registerRecruiter(payload, AUTH_CTX);
-    const second = await registerRecruiter(payload, AUTH_CTX);
+    const pilotCtx = { auth: { uid: 'pilot_cap_recruiter' } } as any;
+    const first = await registerRecruiter(payload, pilotCtx);
+    const second = await registerRecruiter(payload, pilotCtx);
 
     // Assert
     expect(first.created).toBe(true);
@@ -204,7 +205,7 @@ describe('registerRecruiter callable', () => {
     };
 
     // Act
-    const res = await registerRecruiter(payload, AUTH_CTX);
+    const res = await registerRecruiter(payload, { auth: { uid: 'existing_recruiter_1' } } as any);
 
     // Assert
     expect(res).toEqual({
@@ -359,13 +360,110 @@ describe('registerRecruiter callable', () => {
     await expect(registerRecruiter(payloadInvalid, AUTH_CTX)).rejects.toMatchObject({ code: 'invalid-argument' });
   });
 
-  it('rejects missing or empty company name with invalid-argument', async () => {
-    const payload = { name: 'John Doe', email: 'john@company.com', companyName: '' };
-    await expect(registerRecruiter(payload, AUTH_CTX)).rejects.toMatchObject({ code: 'invalid-argument' });
+  it('accepts empty or absent companyName and stores empty string', async () => {
+    // Arrange
+    getMock.mockResolvedValueOnce({ exists: false }).mockResolvedValueOnce({ exists: false });
+    const payloadEmpty = { name: 'John Doe', email: 'john@company.com', companyName: '' };
+    const payloadAbsent = { name: 'Jane Doe', email: 'jane@company.com' };
+
+    // Act
+    const resEmpty = await registerRecruiter(payloadEmpty, AUTH_CTX);
+    const resAbsent = await registerRecruiter(payloadAbsent, AUTH_CTX);
+
+    // Assert
+    expect(resEmpty.created).toBe(true);
+    expect(resEmpty.profile.companyName).toBe('');
+    expect(setMock).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ companyName: '' })
+    );
+    expect(resAbsent.created).toBe(true);
+    expect(resAbsent.profile.companyName).toBe('');
+    expect(setMock).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ companyName: '' })
+    );
+  });
+
+  it('rejects clientUid differing from authenticated uid with permission-denied', async () => {
+    // Arrange
+    const payload = {
+      uid: 'someone_elses_uid',
+      name: 'Mallory',
+      email: 'mallory@evil.com',
+      companyName: 'Evil Corp',
+    };
+
+    // Act & Assert
+    await expect(registerRecruiter(payload, AUTH_CTX)).rejects.toMatchObject({
+      code: 'permission-denied',
+    });
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('allows caller-provided uid under anonymous demo mode when _context.auth is absent', async () => {
+    // Arrange
+    getMock.mockResolvedValueOnce({ exists: false });
+    const payload = {
+      uid: 'demo_recruiter_42',
+      name: 'Demo User',
+      email: 'demo@company.com',
+      companyName: '',
+    };
+
+    // Act
+    const res = await registerRecruiter(payload, ANON_CTX);
+
+    // Assert
+    expect(res.uid).toBe('demo_recruiter_42');
+    expect(res.created).toBe(true);
+    expect(res.profile.companyName).toBe('');
+  });
+
+  it('allows empty name on passwordless email-link path and preserves existing profile on repeat sign-in', async () => {
+    // Arrange
+    getMock
+      .mockResolvedValueOnce({ exists: false })
+      .mockResolvedValueOnce({
+        exists: true,
+        data: () => ({
+          name: 'Existing Name',
+          email: 'link@company.com',
+          companyName: 'Existing Corp',
+          credits: 12,
+          totalSpent: 0,
+          totalPurchased: 0,
+          role: 'recruiter',
+        }),
+      });
+    const payload = {
+      uid: 'auth_recruiter_123',
+      email: 'link@company.com',
+      name: '',
+      companyName: '',
+      authMethod: 'email-link',
+    };
+
+    // Act
+    const first = await registerRecruiter(payload, AUTH_CTX);
+    const second = await registerRecruiter(payload, AUTH_CTX);
+
+    // Assert
+    expect(first.created).toBe(true);
+    expect(first.profile.name).toBe('');
+    expect(first.profile.companyName).toBe('');
+    expect(first.profile.credits).toBe(15);
+    expect(second.created).toBe(false);
+    expect(second.profile.credits).toBe(12);
+    expect(second.profile.name).toBe('Existing Name');
+    expect(second.profile.companyName).toBe('Existing Corp');
   });
 
   it('rejects invalid uid type or empty string with invalid-argument', async () => {
+    // Arrange
     const payload = { uid: '   ', name: 'John Doe', email: 'john@company.com', companyName: 'Company Inc' };
+
+    // Act & Assert
     await expect(registerRecruiter(payload, ANON_CTX)).rejects.toMatchObject({ code: 'invalid-argument' });
   });
 });

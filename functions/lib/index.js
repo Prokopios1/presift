@@ -81,12 +81,18 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
     if (!_context.auth && !allowAnonDemo()) {
         throw new functions.https.HttpsError("unauthenticated", "Must be logged in or running in demo mode");
     }
-    const { name, email, companyName, vatId, billingAddress, uid: clientUid } = data || {};
-    // Validate name
-    if (!name || typeof name !== "string" || !name.trim()) {
-        throw new functions.https.HttpsError("invalid-argument", "Full name is required");
+    const { name, email, companyName, vatId, billingAddress, uid: clientUid, authMethod } = data || {};
+    const isEmailLink = authMethod === "email-link";
+    // Validate name (optional only on passwordless email-link path)
+    if (!isEmailLink) {
+        if (!name || typeof name !== "string" || !name.trim()) {
+            throw new functions.https.HttpsError("invalid-argument", "Full name is required");
+        }
     }
-    const trimmedName = name.trim();
+    else if (name !== undefined && name !== null && typeof name !== "string") {
+        throw new functions.https.HttpsError("invalid-argument", "Invalid name");
+    }
+    const trimmedName = typeof name === "string" ? name.trim() : "";
     // Validate email
     if (!email || typeof email !== "string" || !email.trim()) {
         throw new functions.https.HttpsError("invalid-argument", "Business email is required");
@@ -95,11 +101,11 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
     if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
         throw new functions.https.HttpsError("invalid-argument", "Invalid email format");
     }
-    // Validate companyName
-    if (!companyName || typeof companyName !== "string" || !companyName.trim()) {
-        throw new functions.https.HttpsError("invalid-argument", "Company name is required");
+    // Optional companyName — empty/absent stores ""
+    if (companyName !== undefined && companyName !== null && typeof companyName !== "string") {
+        throw new functions.https.HttpsError("invalid-argument", "Invalid companyName");
     }
-    const trimmedCompanyName = companyName.trim();
+    const trimmedCompanyName = typeof companyName === "string" ? companyName.trim() : "";
     // Optional fields validation
     if (vatId !== undefined && typeof vatId !== "string") {
         throw new functions.https.HttpsError("invalid-argument", "Invalid vatId");
@@ -115,7 +121,11 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
         if (typeof clientUid !== "string" || !clientUid.trim()) {
             throw new functions.https.HttpsError("invalid-argument", "Invalid uid");
         }
-        uid = clientUid.trim();
+        const trimmedClientUid = clientUid.trim();
+        if (_context.auth && trimmedClientUid !== _context.auth.uid) {
+            throw new functions.https.HttpsError("permission-denied", "Cannot register a different user UID");
+        }
+        uid = trimmedClientUid;
     }
     else if (_context.auth?.uid) {
         uid = _context.auth.uid;
@@ -199,12 +209,16 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
     const userDoc = await userRef.get();
     if (userDoc.exists) {
         const existingData = userDoc.data() || {};
+        const resolvedName = trimmedName || existingData.name || "";
+        const resolvedCompanyName = trimmedCompanyName || existingData.companyName || "";
+        const resolvedVatId = trimmedVatId || existingData.vatId || "";
+        const resolvedBillingAddress = trimmedBillingAddress || existingData.billingAddress || "";
         const updates = {
-            name: trimmedName,
+            name: resolvedName,
             email: trimmedEmail,
-            companyName: trimmedCompanyName,
-            vatId: trimmedVatId,
-            billingAddress: trimmedBillingAddress,
+            companyName: resolvedCompanyName,
+            vatId: resolvedVatId,
+            billingAddress: resolvedBillingAddress,
             updatedAt: firestore_1.FieldValue.serverTimestamp(),
         };
         if (!existingData.role) {
@@ -213,11 +227,11 @@ exports.registerRecruiter = functions.https.onCall(async (data, _context) => {
         await userRef.set(updates, { merge: true });
         const profile = {
             uid,
-            name: trimmedName,
+            name: resolvedName,
             email: trimmedEmail,
-            companyName: trimmedCompanyName,
-            vatId: trimmedVatId,
-            billingAddress: trimmedBillingAddress,
+            companyName: resolvedCompanyName,
+            vatId: resolvedVatId,
+            billingAddress: resolvedBillingAddress,
             credits: existingData.credits ?? 0,
             totalSpent: existingData.totalSpent ?? 0,
             totalPurchased: existingData.totalPurchased ?? 0,
@@ -865,6 +879,101 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
                 createdAt: firestore_1.FieldValue.serverTimestamp(),
                 ...resultPayload,
             }, { merge: true });
+        }
+        // Notify recruiter of completion (best-effort; never fail submission on mail errors)
+        try {
+            const existingCandData = candDoc.exists && typeof candDoc.data === "function" ? candDoc.data() || {} : {};
+            const notifyRecruiterId = existingCandData.recruiterId || candidateRecruiterId || "";
+            if (notifyRecruiterId) {
+                const recruiterDoc = await admin.firestore().collection("users").doc(notifyRecruiterId).get();
+                const recruiterData = recruiterDoc?.exists && typeof recruiterDoc.data === "function" ? recruiterDoc.data() || {} : {};
+                const recruiterEmail = typeof recruiterData.email === "string" ? recruiterData.email.trim() : "";
+                if (recruiterEmail) {
+                    const notifyLang = existingCandData.lang === "en" ? "en" : "el";
+                    const displayCandidateName = (existingCandData.name || candidateName || "").trim() ||
+                        (notifyLang === "el" ? "Υποψήφιος" : "Candidate");
+                    const displayRole = (existingCandData.appliedRole || appliedRole || "").trim();
+                    const origin = (demoConfig().origin || "http://localhost:5173").replace(/\/$/, "");
+                    const reportUrl = `${origin}/candidate/${assessmentId}`;
+                    const escHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    const subject = notifyLang === "el"
+                        ? displayRole
+                            ? `Ολοκληρώθηκε η αξιολόγηση — ${displayCandidateName} (${displayRole})`
+                            : `Ολοκληρώθηκε η αξιολόγηση — ${displayCandidateName}`
+                        : displayRole
+                            ? `Assessment completed — ${displayCandidateName} (${displayRole})`
+                            : `Assessment completed — ${displayCandidateName}`;
+                    const text = notifyLang === "el"
+                        ? [
+                            displayRole
+                                ? `Ο/Η ${displayCandidateName} ολοκλήρωσε την αξιολόγηση για τη θέση «${displayRole}».`
+                                : `Ο/Η ${displayCandidateName} ολοκλήρωσε την αξιολόγηση.`,
+                            "",
+                            `Καταλληλότητα: ${fitBadge}`,
+                            "",
+                            "Δείτε την αναφορά:",
+                            reportUrl,
+                        ].join("\n")
+                        : [
+                            displayRole
+                                ? `${displayCandidateName} has completed the assessment for the role "${displayRole}".`
+                                : `${displayCandidateName} has completed the assessment.`,
+                            "",
+                            `Fit: ${fitBadge}`,
+                            "",
+                            "View the report:",
+                            reportUrl,
+                        ].join("\n");
+                    const introLine = notifyLang === "el"
+                        ? displayRole
+                            ? `Ο/Η ${displayCandidateName} ολοκλήρωσε την αξιολόγηση για τη θέση «${displayRole}».`
+                            : `Ο/Η ${displayCandidateName} ολοκλήρωσε την αξιολόγηση.`
+                        : displayRole
+                            ? `${displayCandidateName} has completed the assessment for the role "${displayRole}".`
+                            : `${displayCandidateName} has completed the assessment.`;
+                    const fitLine = notifyLang === "el" ? `Καταλληλότητα: ${fitBadge}` : `Fit: ${fitBadge}`;
+                    const ctaLabel = notifyLang === "el" ? "Προβολή αναφοράς" : "View report";
+                    const html = `<!doctype html>
+<html lang="${notifyLang}">
+<body style="margin:0;padding:24px;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#111827">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px">
+    <tr><td>
+      <p style="margin:0 0 16px">${escHtml(introLine)}</p>
+      <p style="margin:0 0 24px"><strong>${escHtml(fitLine)}</strong></p>
+      <p style="margin:0 0 24px">
+        <a href="${escHtml(reportUrl)}" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none">${escHtml(ctaLabel)}</a>
+      </p>
+      <p style="margin:0;font-size:13px;word-break:break-all"><a href="${escHtml(reportUrl)}">${escHtml(reportUrl)}</a></p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+                    try {
+                        await (0, mailer_1.sendMail)({
+                            to: recruiterEmail,
+                            subject,
+                            text,
+                            html,
+                            kind: "result",
+                            lang: notifyLang,
+                            candidateId: assessmentId,
+                            recruiterId: notifyRecruiterId,
+                        });
+                    }
+                    catch (mailErr) {
+                        console.error("Recruiter completion notification mail failed:", mailErr);
+                    }
+                    try {
+                        await candRef.set({ notifiedRecruiterAt: firestore_1.FieldValue.serverTimestamp() }, { merge: true });
+                    }
+                    catch (notifyWriteErr) {
+                        console.error("Failed to record notifiedRecruiterAt:", notifyWriteErr);
+                    }
+                }
+            }
+        }
+        catch (notifyErr) {
+            console.error("Recruiter completion notification failed:", notifyErr);
         }
         // Mark session as used or delete it
         await sessionDoc.ref.delete();

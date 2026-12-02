@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { sendSignInLinkToEmail, signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
@@ -10,6 +10,8 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
+const EMAIL_FOR_SIGNIN_KEY = 'presift_email_for_signin';
+
 export const LoginPage = () => {
   const navigate = useNavigate();
   const { user, role, loading: authLoading } = useAuth();
@@ -17,6 +19,8 @@ export const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [linkLoading, setLinkLoading] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,6 +37,7 @@ export const LoginPage = () => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setLinkSent(false);
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
@@ -41,6 +46,41 @@ export const LoginPage = () => {
       setError(err.message || t('login.error.default', 'Failed to login. Please check your credentials.'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEmailLink = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+      setError(t('auth.email_link.email_required', 'Please enter a valid email address first.'));
+      setLinkSent(false);
+      return;
+    }
+
+    setLinkLoading(true);
+    setError(null);
+    setLinkSent(false);
+
+    try {
+      await sendSignInLinkToEmail(auth, trimmedEmail, {
+        url: `${window.location.origin}/finish-signin`,
+        handleCodeInApp: true,
+      });
+      localStorage.setItem(EMAIL_FOR_SIGNIN_KEY, trimmedEmail);
+      setLinkSent(true);
+    } catch (err: any) {
+      if (err?.code === 'auth/operation-not-allowed') {
+        setError(
+          t(
+            'auth.email_link.not_enabled',
+            'Email-link sign-in is not enabled yet. Please sign in with email and password.'
+          )
+        );
+      } else {
+        setError(err?.message || t('login.error.default', 'Failed to login. Please check your credentials.'));
+      }
+    } finally {
+      setLinkLoading(false);
     }
   };
 
@@ -59,8 +99,13 @@ export const LoginPage = () => {
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
             {error && (
-              <div className="p-3 bg-red-100 text-red-700 rounded-md text-sm">
+              <div role="alert" className="p-3 bg-red-100 text-red-700 rounded-md text-sm">
                 {error}
+              </div>
+            )}
+            {linkSent && (
+              <div role="status" className="p-3 bg-emerald-100 text-emerald-800 rounded-md text-sm">
+                {t('auth.email_link.sent', 'Check your email for the sign-in link.')}
               </div>
             )}
             <div className="space-y-2">
@@ -86,8 +131,24 @@ export const LoginPage = () => {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full" disabled={loading || linkLoading}>
               {loading ? t('login.submitting', 'Signing in...') : t('login.submit', 'Sign in')}
+            </Button>
+            <div className="flex items-center gap-2 w-full text-xs text-slate-400">
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+              <span>{t('auth.email_link.or', 'or')}</span>
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={loading || linkLoading}
+              onClick={handleEmailLink}
+            >
+              {linkLoading
+                ? t('auth.email_link.sending', 'Sending sign-in link...')
+                : t('auth.email_link.button', 'Email me a sign-in link')}
             </Button>
             <div className="text-sm text-center text-slate-500">
               {t('login.no_account', 'Don\'t have an account?')} {' '}

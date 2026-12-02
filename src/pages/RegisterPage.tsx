@@ -10,10 +10,13 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter }
 import { Building2, User, Mail, Briefcase, Lock } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { EVENT_REGISTER_COMPLETE, logEvent } from '@/lib/analytics';
+
+const EMAIL_FOR_SIGNIN_KEY = 'presift_email_for_signin';
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -22,12 +25,15 @@ export const RegisterPage = () => {
     jobTitle: ''
   });
   const [loading, setLoading] = useState(false);
+  const [linkLoading, setLinkLoading] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setLinkSent(false);
 
     try {
       // 1. Create auth user
@@ -47,12 +53,54 @@ export const RegisterPage = () => {
         jobTitle: formData.jobTitle
       });
 
+      void logEvent(EVENT_REGISTER_COMPLETE, {
+        lang: language === 'gr' ? 'el' : 'en',
+        uid: user.uid,
+      });
+
       navigate('/dashboard');
     } catch (err: any) {
       setError(err.message || t('register.error.default', 'Failed to create account.'));
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleEmailLink = async () => {
+    const trimmedEmail = formData.email.trim();
+    if (!trimmedEmail || !/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
+      setError(t('auth.email_link.email_required', 'Please enter a valid email address first.'));
+      setLinkSent(false);
+      return;
+    }
+
+    setLinkLoading(true);
+    setError(null);
+    setLinkSent(false);
+
+    try {
+      const { sendSignInLinkToEmail } = await import('firebase/auth');
+      await sendSignInLinkToEmail(auth, trimmedEmail, {
+        url: `${window.location.origin}/finish-signin`,
+        handleCodeInApp: true,
+      });
+      localStorage.setItem(EMAIL_FOR_SIGNIN_KEY, trimmedEmail);
+      setLinkSent(true);
+    } catch (err: any) {
+      if (err?.code === 'auth/operation-not-allowed') {
+        setError(
+          t(
+            'auth.email_link.not_enabled',
+            'Email-link sign-in is not enabled yet. Please sign in with email and password.'
+          )
+        );
+      } else {
+        setError(err?.message || t('register.error.default', 'Failed to create account.'));
+      }
+      console.error(err);
+    } finally {
+      setLinkLoading(false);
     }
   };
 
@@ -73,6 +121,11 @@ export const RegisterPage = () => {
             {error && (
               <div role="alert" className="p-3 bg-red-100 text-red-700 rounded-md text-sm">
                 {error}
+              </div>
+            )}
+            {linkSent && (
+              <div role="status" className="p-3 bg-emerald-100 text-emerald-800 rounded-md text-sm">
+                {t('auth.email_link.sent', 'Check your email for the sign-in link.')}
               </div>
             )}
             
@@ -129,7 +182,6 @@ export const RegisterPage = () => {
                 <Input
                   id="companyName"
                   placeholder={t('register.company_placeholder', 'Acme Corp')}
-                  required
                   className="pl-9"
                   value={formData.companyName}
                   onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
@@ -152,8 +204,24 @@ export const RegisterPage = () => {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full" disabled={loading || linkLoading}>
               {loading ? t('register.submitting', 'Creating account...') : t('register.submit', 'Create account')}
+            </Button>
+            <div className="flex items-center gap-2 w-full text-xs text-slate-400">
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+              <span>{t('auth.email_link.or', 'or')}</span>
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={loading || linkLoading}
+              onClick={handleEmailLink}
+            >
+              {linkLoading
+                ? t('auth.email_link.sending', 'Sending sign-in link...')
+                : t('auth.email_link.button', 'Email me a sign-in link')}
             </Button>
             <div className="text-sm text-center text-slate-500">
               {t('register.has_account', 'Already have an account?')} {' '}

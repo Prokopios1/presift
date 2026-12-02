@@ -7,6 +7,7 @@ import { LandingPage } from './pages/LandingPage';
 import { PaymentPage } from './pages/PaymentPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { LoginPage } from './pages/LoginPage';
+import { FinishSignInPage } from './pages/FinishSignInPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TestPage } from './pages/TestPage';
 import { DemoPage } from './pages/DemoPage';
@@ -57,6 +58,7 @@ function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/finish-signin" element={<FinishSignInPage />} />
                 <Route path="/admin" element={<AdminGuard><AdminPage /></AdminGuard>} />
                 <Route path="/admin/clients/:clientId" element={<AdminGuard><AdminClientPage /></AdminGuard>} />
                 <Route path="/dashboard" element={<RecruiterGuard><DashboardPage /></RecruiterGuard>} />

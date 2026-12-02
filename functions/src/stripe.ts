@@ -45,11 +45,16 @@ export const createCheckoutSession = functions.https.onCall(async (data, _contex
     : (typeof data?.vat === "string" && data.vat.trim() ? data.vat.trim() : undefined);
   let resolvedBillingAddress = typeof data?.billingAddress === "string" && data.billingAddress.trim() ? data.billingAddress.trim() : undefined;
 
-  if (recipient) {
+  let promoAlreadyUsed = false;
+  const userRef = recipient ? admin.firestore().collection("users").doc(recipient) : null;
+  if (userRef) {
     try {
-      const userDoc = await admin.firestore().collection("users").doc(recipient).get();
+      const userDoc = await userRef.get();
       if (userDoc.exists) {
         const userData = userDoc.data() || {};
+        if (userData.promoUsedAt) {
+          promoAlreadyUsed = true;
+        }
         if (!resolvedEmail && typeof userData.email === "string" && userData.email.includes("@")) {
           resolvedEmail = userData.email.trim();
         }
@@ -66,6 +71,10 @@ export const createCheckoutSession = functions.https.onCall(async (data, _contex
     } catch (err) {
       console.warn("createCheckoutSession: profile lookup error for", recipient, err);
     }
+  }
+
+  if (isPromo && promoAlreadyUsed) {
+    throw new functions.https.HttpsError("failed-precondition", "promo already used");
   }
 
   const stripe = getStripe();
@@ -94,6 +103,10 @@ export const createCheckoutSession = functions.https.onCall(async (data, _contex
       email: resolvedEmail || "",
     },
   });
+
+  if (isPromo && userRef) {
+    await userRef.set({ promoUsedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
 
   return { url: session.url };
 });

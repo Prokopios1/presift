@@ -78,11 +78,16 @@ exports.createCheckoutSession = functions.https.onCall(async (data, _context) =>
         ? data.vatId.trim()
         : (typeof data?.vat === "string" && data.vat.trim() ? data.vat.trim() : undefined);
     let resolvedBillingAddress = typeof data?.billingAddress === "string" && data.billingAddress.trim() ? data.billingAddress.trim() : undefined;
-    if (recipient) {
+    let promoAlreadyUsed = false;
+    const userRef = recipient ? admin.firestore().collection("users").doc(recipient) : null;
+    if (userRef) {
         try {
-            const userDoc = await admin.firestore().collection("users").doc(recipient).get();
+            const userDoc = await userRef.get();
             if (userDoc.exists) {
                 const userData = userDoc.data() || {};
+                if (userData.promoUsedAt) {
+                    promoAlreadyUsed = true;
+                }
                 if (!resolvedEmail && typeof userData.email === "string" && userData.email.includes("@")) {
                     resolvedEmail = userData.email.trim();
                 }
@@ -100,6 +105,9 @@ exports.createCheckoutSession = functions.https.onCall(async (data, _context) =>
         catch (err) {
             console.warn("createCheckoutSession: profile lookup error for", recipient, err);
         }
+    }
+    if (isPromo && promoAlreadyUsed) {
+        throw new functions.https.HttpsError("failed-precondition", "promo already used");
     }
     const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
@@ -127,6 +135,9 @@ exports.createCheckoutSession = functions.https.onCall(async (data, _context) =>
             email: resolvedEmail || "",
         },
     });
+    if (isPromo && userRef) {
+        await userRef.set({ promoUsedAt: firestore_1.FieldValue.serverTimestamp() }, { merge: true });
+    }
     return { url: session.url };
 });
 exports.stripeWebhook = functions.https.onRequest(async (req, res) => {
