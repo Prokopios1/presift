@@ -589,5 +589,10 @@
   "payment.feature.percentile": "Percentile scores + fit badge",
   "payment.feature.prompts": "Tailored behavioral interview prompts",
   "payment.feature.pdf": "Executive summary PDF export",
-  "payment.feature.refund": "Auto-refund for abandoned sessions"
+  "payment.feature.refund": "Auto-refund for abandoned sessions",
+  "dashboard.btn.share_whatsapp": "Send via WhatsApp",
+  "dashboard.btn.share_email": "Send via Email",
+  "dashboard.share.message": "Hi, here is the link for the PreSift assessment (10 minutes): {link}",
+  "dashboard.share.email_subject": "PreSift Assessment",
+  "admin.stat.companies_completed_screen": "Companies with a completed screen"
 }

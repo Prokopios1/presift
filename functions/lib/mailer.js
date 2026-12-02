@@ -41,6 +41,7 @@ exports.buildBenchmarkInvite = buildBenchmarkInvite;
 exports.buildInvite = buildInvite;
 exports.sendCandidateInvite = sendCandidateInvite;
 const admin = __importStar(require("firebase-admin"));
+const firestore_1 = require("firebase-admin/firestore");
 const nodemailer = __importStar(require("nodemailer"));
 /** Optional hard cap for the pilot channel. 0 or unset = no cap. */
 const dailyCap = () => {
@@ -103,7 +104,7 @@ async function logEmail(args, result) {
             messageId: result.messageId || null,
             candidateId: args.candidateId || null,
             recruiterId: args.recruiterId || null,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: firestore_1.FieldValue.serverTimestamp(),
         });
     }
     catch (err) {

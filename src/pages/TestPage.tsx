@@ -11,6 +11,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { httpsCallable } from 'firebase/functions';
 import { functions, db } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
+import { EVENT_SCREEN_STARTED, EVENT_SCREEN_COMPLETE, logEvent } from '@/lib/analytics';
 
 interface SessionItem {
   itemId: string;
@@ -40,6 +41,7 @@ interface SessionData {
   items: SessionItem[];
   wleisItems: SessionItem[];
   lang?: 'el' | 'en';
+  purpose?: 'hire' | 'benchmark';
   smileTask?: SmileTaskConfig;
 }
 
@@ -60,6 +62,7 @@ export const TestPage = () => {
 
   const [loadingSession, setLoadingSession] = useState(true);
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
+  const [screenPurpose, setScreenPurpose] = useState<'hire' | 'benchmark'>('hire');
   const [error, setError] = useState<string | null>(null);
 
   const [started, setStarted] = useState(() => {
@@ -163,6 +166,16 @@ export const TestPage = () => {
           if (currentSession.lang === 'el' || currentSession.lang === 'en') {
             setLanguage(currentSession.lang === 'el' ? 'gr' : 'en');
           }
+          if (currentSession.purpose === 'benchmark' || currentSession.purpose === 'hire') {
+            setScreenPurpose(currentSession.purpose);
+          } else if (assessmentId) {
+            try {
+              const candSnap = await getDoc(doc(db, 'candidates', assessmentId));
+              if (candSnap.exists() && candSnap.data()?.purpose === 'benchmark') {
+                setScreenPurpose('benchmark');
+              }
+            } catch {}
+          }
           try {
             const docSnap = await getDoc(doc(db, 'sessions', currentSession.sessionId));
             if (docSnap.exists()) {
@@ -264,7 +277,12 @@ export const TestPage = () => {
         ...(finalSmile ? { smileAnswers: finalSmile } : {}),
       });
       const resData = response.data as any;
-      const langParam = sessionData.lang || 'el';
+      const langParam: 'el' | 'en' = sessionData.lang === 'en' ? 'en' : 'el';
+      void logEvent(EVENT_SCREEN_COMPLETE, {
+        lang: langParam,
+        purpose: screenPurpose,
+        candidate_id: assessmentId,
+      });
       localStorage.setItem(`assessment_${assessmentId}_submittedResult`, JSON.stringify(resData?.scoreResult ?? null));
       clearLocalStorage();
       navigate(`/thank-you?lang=${langParam}&c=${assessmentId}`);
@@ -357,6 +375,12 @@ export const TestPage = () => {
     setStarted(true);
     setAckChecked(false);
     setIcarConsent(false);
+    const eventLang: 'el' | 'en' = sessionData?.lang === 'en' ? 'en' : 'el';
+    void logEvent(EVENT_SCREEN_STARTED, {
+      lang: eventLang,
+      purpose: screenPurpose,
+      candidate_id: assessmentId,
+    });
     if (sessionData && sessionData.items.length > 0) {
       setStage('icar_intro');
     } else if (sessionData && sessionData.wleisItems.length > 0) {
@@ -542,7 +566,10 @@ export const TestPage = () => {
   // Active Stage 3: Smile Task UI
   if ((stage === 'smile_intro' || stage === 'smile_trials' || stage === 'smile_summary' || currentQuestion >= totalQuestions) && sessionData.smileTask) {
     const smileTask = sessionData.smileTask;
-    const totalSmileTrials = smileTask.trials.length;
+    const scoredTrials = smileTask.trials.filter((t) => !t.isPractice).length;
+    const totalDisplayTrials = scoredTrials > 0 ? scoredTrials : smileTask.trials.length;
+    const scoredPosition = smileTask.trials.slice(0, smileTrialIndex + 1).filter((t) => !t.isPractice).length;
+    const currentDisplayTrial = Math.min(Math.max(1, scoredPosition), totalDisplayTrials);
 
     if (stage === 'smile_intro' || smileStage === 'instructions') {
       return (
@@ -606,10 +633,10 @@ export const TestPage = () => {
                 <Button variant="outline" size="sm" className="bg-slate-800 text-slate-100 border-slate-600 hover:bg-slate-700 hover:text-white disabled:text-slate-500" onClick={() => navigate(1)}>{t("test_page.forward", "Forward ")}<ArrowRight className="w-4 h-4 ml-1" /></Button>
               </div>
               <div className="font-mono text-sm text-slate-400">
-                {t("test_page.smile_trial_of", "Smile Perception: Trial {current} of {total}").replace("{current}", String(smileTrialIndex + 1)).replace("{total}", String(totalSmileTrials))}
+                {t("test_page.smile_trial_of", "Smile Perception: Trial {current} of {total}").replace("{current}", String(currentDisplayTrial)).replace("{total}", String(totalDisplayTrials))}
               </div>
             </div>
-            <Progress value={((smileTrialIndex + 1) / totalSmileTrials) * 100} className="w-1/3 h-2 bg-slate-800" />
+            <Progress value={(currentDisplayTrial / totalDisplayTrials) * 100} className="w-1/3 h-2 bg-slate-800" />
           </header>
 
           <main className="flex-1 flex flex-col items-center justify-center p-6 space-y-6 max-w-4xl mx-auto w-full">

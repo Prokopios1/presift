@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import { FieldValue } from "firebase-admin/firestore";
 import * as nodemailer from "nodemailer";
 
 /**
@@ -98,7 +99,7 @@ async function logEmail(args: SendMailArgs, result: SendMailResult) {
         messageId: result.messageId || null,
         candidateId: args.candidateId || null,
         recruiterId: args.recruiterId || null,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
   } catch (err) {
     // Logging must never break the send path.

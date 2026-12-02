@@ -885,6 +885,15 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
     if (scoreResult.icar.percentile >= 80) fitBadge = "🟢 Strong Fit";
     else if (scoreResult.icar.percentile >= 50) fitBadge = "🟡 Conditional Fit";
 
+    const finalIntegrityEvents = Array.isArray(integrityEvents) ? [...integrityEvents] : [];
+    if (typeof duration === "number" && duration < 90) {
+      finalIntegrityEvents.push({
+        type: "implausible-speed",
+        durationSeconds: duration,
+        at: new Date().toISOString(),
+      });
+    }
+
     const resultPayload = {
       scoreResult: {
         ...scoreResult,
@@ -900,7 +909,7 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
       reportStatus: "completed",
       completedAt: FieldValue.serverTimestamp(),
       completionDate: new Date().toISOString(),
-      integrityEvents: integrityEvents || [],
+      integrityEvents: finalIntegrityEvents,
       ...(duration !== undefined ? { duration } : {}),
     };
 

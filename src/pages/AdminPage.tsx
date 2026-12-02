@@ -152,6 +152,7 @@ export const AdminPage = () => {
   const { setTargetId } = useImpersonation();
   const [recruiters, setRecruiters] = useState<RecruiterAccount[]>([]);
   const [candidateCounts, setCandidateCounts] = useState<Record<string, number | string>>({});
+  const [companiesWithCompletedScreen, setCompaniesWithCompletedScreen] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [showArchived, setShowArchived] = useState(false);
 
@@ -203,6 +204,22 @@ export const AdminPage = () => {
         const counts: Record<string, number | string> = {};
         for (const { id, count } of countResults) counts[id] = count;
         setCandidateCounts(counts);
+
+        try {
+          const completedSnap = await getDocs(
+            query(collection(db, 'candidates'), where('status', '==', 'Completed'))
+          );
+          const distinctRecruiters = new Set<string>();
+          for (const d of completedSnap.docs) {
+            const data = d.data() as { recruiterId?: unknown; status?: unknown };
+            if (data.status === 'Completed' && typeof data.recruiterId === 'string' && data.recruiterId.trim()) {
+              distinctRecruiters.add(data.recruiterId.trim());
+            }
+          }
+          setCompaniesWithCompletedScreen(distinctRecruiters.size);
+        } catch (completedErr) {
+          console.error(completedErr);
+        }
       } catch (err) { console.error(err); }
       finally { setLoading(false); }
     })();
@@ -334,11 +351,12 @@ export const AdminPage = () => {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: t('admin.stat.total_customers', 'Total Customers'), value: recruiters.length },
             { label: t('admin.stat.credits_outstanding', 'Credits Outstanding'), value: totalCreds },
             { label: t('admin.stat.total_revenue', 'Total Revenue'), value: `€${totalRev.toFixed(2)}` },
+            { label: t('admin.stat.companies_completed_screen', 'Companies with a completed screen'), value: companiesWithCompletedScreen },
           ].map((s, i) => (
             <Card key={i} className="shadow-sm">
               <CardHeader className="pb-2"><CardDescription className="text-xs uppercase tracking-wider font-semibold">{s.label}</CardDescription></CardHeader>

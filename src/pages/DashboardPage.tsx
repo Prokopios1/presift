@@ -23,6 +23,7 @@ import { httpsCallable } from 'firebase/functions';
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip as ChartTooltip, ResponsiveContainer, LabelList, BarChart, Bar, Legend } from 'recharts';
 import { fitBadgeLabel } from '@/lib/fitBadge';
 import { calculatePearsonCorrelation, getCorrelationDescriptor } from '@/lib/psychometrics';
+import { EVENT_LINK_CREATED, logEvent } from '@/lib/analytics';
 
 export const toggleSelectAll = (
   currentSelected: Set<string>,
@@ -80,7 +81,7 @@ export const DashboardPage = () => {
   const [selectedCandidateIds, setSelectedCandidateIds] = useState<Set<string>>(new Set());
   const [editCandidateDialog, setEditCandidateDialog] = useState<any>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [generatedLinkData, setGeneratedLinkData] = useState<{url: string} | null>(null);
+  const [generatedLinkData, setGeneratedLinkData] = useState<{ url: string; emailStatus?: string } | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const [creatingLink, setCreatingLink] = useState(false);
   const [linkLang, setLinkLang] = useState<'el' | 'en'>('el');
@@ -791,7 +792,12 @@ export const DashboardPage = () => {
                 if (role !== 'admin') {
                   setBalance(b => b - 1);
                 }
-                setGeneratedLinkData({ url: data.url });
+                setGeneratedLinkData({ url: data.url, emailStatus: data.emailStatus });
+                void logEvent(EVENT_LINK_CREATED, {
+                  lang: linkLang === 'en' ? 'en' : 'el',
+                  purpose: linkPurpose,
+                  uid: recruiterId,
+                });
                 if (data.emailStatus === 'failed') {
                   alert(t('dashboard.alert.email_failed', 'Link created, but the invitation e-mail could not be sent. Copy the link and send it yourself.'));
                 } else if (data.emailStatus && String(data.emailStatus).startsWith('skipped')) {
@@ -854,6 +860,36 @@ export const DashboardPage = () => {
               </TooltipTrigger>
               <TooltipContent>{t("dashboard.tooltip.copy_share", "Copy the link to share with the candidate")}</TooltipContent>
             </Tooltip>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => {
+                if (!generatedLinkData) return;
+                const message = t(
+                  'dashboard.share.message',
+                  'Hi, here is the link for the PreSift assessment (10 minutes): {link}'
+                ).replace('{link}', generatedLinkData.url);
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+                window.open(waUrl, '_blank', 'noopener');
+              }}
+            >
+              {t("dashboard.btn.share_whatsapp", "Send via WhatsApp")}
+            </Button>
+            {generatedLinkData && generatedLinkData.emailStatus !== 'sent' && (
+              <Button variant="outline" className="w-full" asChild>
+                <a
+                  href={`mailto:?subject=${encodeURIComponent(t('dashboard.share.email_subject', 'PreSift Assessment'))}&body=${encodeURIComponent(
+                    t(
+                      'dashboard.share.message',
+                      'Hi, here is the link for the PreSift assessment (10 minutes): {link}'
+                    ).replace('{link}', generatedLinkData.url)
+                  )}`}
+                >
+                  {t("dashboard.btn.share_email", "Send via Email")}
+                </a>
+              </Button>
+            )}
           </div>
           <DialogFooter>
             <Tooltip>

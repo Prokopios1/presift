@@ -838,6 +838,14 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
             fitBadge = "🟢 Strong Fit";
         else if (scoreResult.icar.percentile >= 50)
             fitBadge = "🟡 Conditional Fit";
+        const finalIntegrityEvents = Array.isArray(integrityEvents) ? [...integrityEvents] : [];
+        if (typeof duration === "number" && duration < 90) {
+            finalIntegrityEvents.push({
+                type: "implausible-speed",
+                durationSeconds: duration,
+                at: new Date().toISOString(),
+            });
+        }
         const resultPayload = {
             scoreResult: {
                 ...scoreResult,
@@ -853,7 +861,7 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
             reportStatus: "completed",
             completedAt: firestore_1.FieldValue.serverTimestamp(),
             completionDate: new Date().toISOString(),
-            integrityEvents: integrityEvents || [],
+            integrityEvents: finalIntegrityEvents,
             ...(duration !== undefined ? { duration } : {}),
         };
         const candRef = admin.firestore().collection("candidates").doc(assessmentId);

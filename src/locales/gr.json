@@ -589,5 +589,10 @@
   "payment.feature.percentile": "Εκατοστημόρια βαθμολογίας + ένδειξη καταλληλότητας",
   "payment.feature.prompts": "Εξατομικευμένες ερωτήσεις συμπεριφορικής συνέντευξης",
   "payment.feature.pdf": "Εξαγωγή συνοπτικής αναφοράς σε PDF",
-  "payment.feature.refund": "Αυτόματη επιστροφή μονάδας για εγκαταλελειμμένες συνεδρίες"
+  "payment.feature.refund": "Αυτόματη επιστροφή μονάδας για εγκαταλελειμμένες συνεδρίες",
+  "dashboard.btn.share_whatsapp": "Αποστολή μέσω WhatsApp",
+  "dashboard.btn.share_email": "Αποστολή μέσω Email",
+  "dashboard.share.message": "Γεια σας, ορίστε ο σύνδεσμος για την αξιολόγηση PreSift (10 λεπτά): {link}",
+  "dashboard.share.email_subject": "Αξιολόγηση PreSift",
+  "admin.stat.companies_completed_screen": "Εταιρείες με ολοκληρωμένη αξιολόγηση"
 }
