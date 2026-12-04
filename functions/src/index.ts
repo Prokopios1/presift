@@ -903,6 +903,9 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
         },
         ...(smileScoringResult ? { smile: smileScoringResult } : {}),
       },
+      ...(Array.isArray(validData.wleis) && validData.wleis.length > 0
+        ? { wleisAnswers: validData.wleis.map((a: any) => ({ itemId: a.itemId, value: a.value })) }
+        : {}),
       ...(smileScoringResult ? { smileResult: smileScoringResult } : {}),
       fitBadge,
       status: "Completed",
