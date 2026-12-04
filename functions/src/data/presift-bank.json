@@ -1492,151 +1492,151 @@
         "trialId": "smile_01",
         "start": 0,
         "end": 6.0,
-        "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real3.mp4",
+        "groundTruth": "fake",
+        "videoUrl": "/assets/video/Fake1.mp4",
         "isPractice": true
       },
       {
         "trialId": "smile_02",
         "start": 0,
-        "end": 5.802,
-        "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake6-2.mp4"
+        "end": 6.0,
+        "groundTruth": "genuine",
+        "videoUrl": "/assets/video/real26.mp4"
       },
       {
         "trialId": "smile_03",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake12.mp4"
+        "videoUrl": "/assets/video/Fake13.mp4"
       },
       {
         "trialId": "smile_04",
         "start": 0,
-        "end": 6,
-        "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake5.mp4"
+        "end": 6.0,
+        "groundTruth": "genuine",
+        "videoUrl": "/assets/video/real14.mp4"
       },
       {
         "trialId": "smile_05",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake21.mp4"
+        "videoUrl": "/assets/video/Fake7.mp4"
       },
       {
         "trialId": "smile_06",
         "start": 0,
-        "end": 6,
-        "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake2.mp4"
+        "end": 6.0,
+        "groundTruth": "genuine",
+        "videoUrl": "/assets/video/real9.mp4"
       },
       {
         "trialId": "smile_07",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake29.mp4"
+        "videoUrl": "/assets/video/Fake34.mp4"
       },
       {
         "trialId": "smile_08",
         "start": 0,
-        "end": 6,
-        "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake32.mp4"
+        "end": 6.0,
+        "groundTruth": "genuine",
+        "videoUrl": "/assets/video/real20.mp4"
       },
       {
         "trialId": "smile_09",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake16.mp4"
+        "videoUrl": "/assets/video/Fake10.mp4"
       },
       {
         "trialId": "smile_10",
         "start": 0,
-        "end": 6,
-        "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake23.mp4"
+        "end": 6.0,
+        "groundTruth": "genuine",
+        "videoUrl": "/assets/video/real16.mp4"
       },
       {
         "trialId": "smile_11",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "fake",
-        "videoUrl": "/assets/video/Fake30.mp4"
+        "videoUrl": "/assets/video/Fake28.mp4"
       },
       {
         "trialId": "smile_12",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real25.mp4"
+        "videoUrl": "/assets/video/real8.mp4"
       },
       {
         "trialId": "smile_13",
         "start": 0,
-        "end": 6,
-        "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real23.mp4"
+        "end": 6.0,
+        "groundTruth": "fake",
+        "videoUrl": "/assets/video/Fake30.mp4"
       },
       {
         "trialId": "smile_14",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "genuine",
         "videoUrl": "/assets/video/real7.mp4"
       },
       {
         "trialId": "smile_15",
         "start": 0,
-        "end": 6,
-        "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real8.mp4"
+        "end": 6.0,
+        "groundTruth": "fake",
+        "videoUrl": "/assets/video/Fake23.mp4"
       },
       {
         "trialId": "smile_16",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "genuine",
         "videoUrl": "/assets/video/real24.mp4"
       },
       {
         "trialId": "smile_17",
         "start": 0,
-        "end": 6,
-        "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real9.mp4"
+        "end": 6.0,
+        "groundTruth": "fake",
+        "videoUrl": "/assets/video/Fake29.mp4"
       },
       {
         "trialId": "smile_18",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real31.mp4"
+        "videoUrl": "/assets/video/real23.mp4"
       },
       {
         "trialId": "smile_19",
         "start": 0,
-        "end": 6,
-        "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real15.mp4"
+        "end": 6.0,
+        "groundTruth": "fake",
+        "videoUrl": "/assets/video/Fake21.mp4"
       },
       {
         "trialId": "smile_20",
         "start": 0,
-        "end": 6,
+        "end": 6.0,
         "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real28.mp4"
+        "videoUrl": "/assets/video/real6.mp4"
       },
       {
         "trialId": "smile_21",
         "start": 0,
-        "end": 6,
-        "groundTruth": "genuine",
-        "videoUrl": "/assets/video/real22.mp4"
+        "end": 6.0,
+        "groundTruth": "fake",
+        "videoUrl": "/assets/video/Fake5.mp4"
       }
     ],
-    "notes": "V2: 1 practice (real3) + 20 test clips, each played individually. Ground truth: Fake* = fake, real* = genuine."
+    "notes": "V3: 1 practice (Fake1) + 20 scored clips (10 genuine / 10 fake), balanced difficulty (human mean pass .750 genuine vs .705 fake). Ground truth: Fake* = fake, real* = genuine."
   }
 }

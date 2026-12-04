@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import * as fs from 'fs';
+import * as path from 'path';
 import { validateSmileAnswers, calibrateWLEIS, scoreSmileTask } from '../smile';
 import { bank } from '../data/presift-bank';
 
@@ -396,6 +398,65 @@ describe('Smile Perception Module (smile.ts)', () => {
       expect(underClaimer.level).toBe('High');
       expect(underClaimer.notes).toMatch(/Outperformed self-report/);
       expect(overClaimer.level).toBe('Slight');
+    });
+
+    it('anchors chance accuracy (0.5) at rawOea 3.0 to bias ≈ 0, High level, and calibratedOeaScore ≈ 3.0', () => {
+      // Arrange
+      const rawOea = 3.0;
+      const chanceAccuracy = 0.5;
+
+      // Act
+      const cal = calibrateWLEIS(rawOea, chanceAccuracy);
+
+      // Assert
+      expect(cal.bias).toBeCloseTo(0, 6);
+      expect(cal.level).toBe('High');
+      expect(cal.calibratedOeaScore).toBeCloseTo(3.0, 6);
+    });
+
+    it('maintains strictly decreasing calibratedOeaScore across measured archetype accuracies at rawOea 3.0', () => {
+      // Arrange
+      const rawOea = 3.0;
+      const archetypeAccuracies = [0.8632, 0.6551, 0.5805, 0.4972];
+
+      // Act
+      const scores = archetypeAccuracies.map((acc) => calibrateWLEIS(rawOea, acc).calibratedOeaScore);
+
+      // Assert
+      for (let i = 0; i < scores.length - 1; i++) {
+        expect(scores[i]).toBeGreaterThan(scores[i + 1]);
+      }
+    });
+  });
+
+  describe('bank ↔ asset contract', () => {
+    it('enforces 21-clip bank structure (1 practice, 10 genuine + 10 fake scored) and resolves all video assets on disk', () => {
+      // Arrange
+      const trials = bank.smileTask?.trials ?? [];
+      const repoRoot = path.resolve(__dirname, '../../..');
+      const videoDir = path.join(repoRoot, 'public', 'assets', 'video');
+
+      // Act
+      const practiceTrials = trials.filter((t: any) => Boolean(t.isPractice));
+      const scoredTrials = trials.filter((t: any) => !t.isPractice);
+      const genuineScored = scoredTrials.filter((t: any) => t.groundTruth === 'genuine');
+      const fakeScored = scoredTrials.filter((t: any) => t.groundTruth === 'fake');
+
+      // Assert
+      expect(trials).toHaveLength(21);
+      expect(practiceTrials).toHaveLength(1);
+      expect(scoredTrials).toHaveLength(20);
+      expect(genuineScored).toHaveLength(10);
+      expect(fakeScored).toHaveLength(10);
+      expect(fs.existsSync(videoDir)).toBe(true);
+
+      for (const trial of trials) {
+        expect(trial.videoUrl.startsWith('/assets/video/')).toBe(true);
+        const filename = trial.videoUrl.slice('/assets/video/'.length);
+        expect(filename.length).toBeGreaterThan(0);
+        const assetPath = path.join(videoDir, filename);
+        expect(fs.existsSync(assetPath)).toBe(true);
+      }
     });
   });
 });
