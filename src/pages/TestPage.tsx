@@ -47,6 +47,16 @@ interface SessionData {
 
 type TestStage = 'landing' | 'icar_intro' | 'icar' | 'wleis_intro' | 'wleis' | 'smile_intro' | 'smile_trials' | 'smile_summary';
 
+interface SmileAnswerEntry {
+  trialId: string;
+  perceived: 'genuine' | 'fake' | null;
+  rtMs: number | null;
+  status?: 'answered' | 'timeout';
+}
+
+const SMILE_RESPONSE_WINDOW_MS = 7000;
+const SMILE_RESPONSE_WINDOW_SEC = Math.ceil(SMILE_RESPONSE_WINDOW_MS / 1000);
+
 const wleisOptions = (t: (k: string, fb?: string) => string) => [
   t('test.wleis.opt.1', '1 Strongly disagree'),
   t('test.wleis.opt.2', '2 Disagree'),
@@ -99,10 +109,11 @@ export const TestPage = () => {
     const saved = localStorage.getItem(`assessment_${assessmentId}_smileTrialIndex`);
     return saved ? JSON.parse(saved) : 0;
   });
-  const [smileAnswers, setSmileAnswers] = useState<{ trialId: string; perceived: 'genuine' | 'fake'; rtMs: number }[]>(() => {
+  const [smileAnswers, setSmileAnswers] = useState<SmileAnswerEntry[]>(() => {
     const saved = localStorage.getItem(`assessment_${assessmentId}_smile`);
     return saved ? JSON.parse(saved) : [];
   });
+  const [smileTimeLeft, setSmileTimeLeft] = useState(SMILE_RESPONSE_WINDOW_SEC);
   const [stage, setStage] = useState<TestStage>(() => {
     const savedStage = localStorage.getItem(`assessment_${assessmentId}_stage`);
     if (savedStage) return savedStage as TestStage;
@@ -118,6 +129,8 @@ export const TestPage = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const trialStartTimeRef = useRef<number>(Date.now());
+  const recordedSmileTrialIdRef = useRef<string | null>(null);
+  const recordSmileAnswerRef = useRef<(perceived: 'genuine' | 'fake' | null) => Promise<void> | void>(() => {});
 
   const clearLocalStorage = () => {
     localStorage.removeItem(`assessment_${assessmentId}_icar`);
@@ -257,11 +270,40 @@ export const TestPage = () => {
 
   // Video trial control
   const currentSmileTrial = sessionData?.smileTask?.trials?.[smileTrialIndex];
+  const currentSmileTrialId = currentSmileTrial?.trialId ?? null;
+  const inSmileTrials =
+    started &&
+    stage !== 'landing' &&
+    stage !== 'smile_intro' &&
+    smileStage !== 'instructions' &&
+    stage !== 'smile_summary' &&
+    smileStage !== 'summary' &&
+    (stage === 'smile_trials' || smileStage === 'trials') &&
+    Boolean(currentSmileTrialId);
 
   useEffect(() => {
-    if ((stage !== 'smile_trials' && smileStage !== 'trials') || !currentSmileTrial) return;
+    if (!inSmileTrials || !currentSmileTrialId) return;
     trialStartTimeRef.current = Date.now();
-  }, [stage, smileStage, smileTrialIndex, currentSmileTrial]);
+    if (recordedSmileTrialIdRef.current !== currentSmileTrialId) {
+      recordedSmileTrialIdRef.current = null;
+    }
+    setSmileTimeLeft(SMILE_RESPONSE_WINDOW_SEC);
+
+    const timeoutId = setTimeout(() => {
+      void recordSmileAnswerRef.current(null);
+    }, SMILE_RESPONSE_WINDOW_MS);
+
+    const intervalId = setInterval(() => {
+      const elapsed = Date.now() - trialStartTimeRef.current;
+      const remaining = Math.max(0, Math.ceil((SMILE_RESPONSE_WINDOW_MS - elapsed) / 1000));
+      setSmileTimeLeft(remaining);
+    }, 250);
+
+    return () => {
+      clearTimeout(timeoutId);
+      clearInterval(intervalId);
+    };
+  }, [inSmileTrials, currentSmileTrialId, smileTrialIndex]);
 
 
 
@@ -351,14 +393,32 @@ export const TestPage = () => {
     }
   };
 
-  const handleSmileChoice = async (choice: 'genuine' | 'fake') => {
+  const recordSmileAnswer = async (perceived: 'genuine' | 'fake' | null) => {
     if (!currentSmileTrial || !sessionData?.smileTask) return;
-    if (currentSmileTrial?.isPractice) {
+    if (recordedSmileTrialIdRef.current === currentSmileTrial.trialId) return;
+    recordedSmileTrialIdRef.current = currentSmileTrial.trialId;
+
+    if (currentSmileTrial.isPractice) {
       setSmileTrialIndex((prev) => prev + 1);
       return;
     }
-    const rtMs = Math.max(100, Date.now() - trialStartTimeRef.current);
-    const newAnswers = [...smileAnswers, { trialId: currentSmileTrial.trialId, perceived: choice, rtMs }];
+
+    const entry: SmileAnswerEntry =
+      perceived === null
+        ? {
+            trialId: currentSmileTrial.trialId,
+            perceived: null,
+            rtMs: null,
+            status: 'timeout',
+          }
+        : {
+            trialId: currentSmileTrial.trialId,
+            perceived,
+            rtMs: Math.max(100, Date.now() - trialStartTimeRef.current),
+            status: 'answered',
+          };
+
+    const newAnswers = [...smileAnswers, entry];
     setSmileAnswers(newAnswers);
 
     const totalTrials = sessionData.smileTask.trials.length;
@@ -370,6 +430,7 @@ export const TestPage = () => {
       setSmileTrialIndex((prev) => prev + 1);
     }
   };
+  recordSmileAnswerRef.current = recordSmileAnswer;
 
   const startTest = () => {
     setStarted(true);
@@ -636,7 +697,15 @@ export const TestPage = () => {
                 {t("test_page.smile_trial_of", "Smile Perception: Trial {current} of {total}").replace("{current}", String(currentDisplayTrial)).replace("{total}", String(totalDisplayTrials))}
               </div>
             </div>
-            <Progress value={(currentDisplayTrial / totalDisplayTrials) * 100} className="w-1/3 h-2 bg-slate-800" />
+            <div className="flex items-center gap-4 w-1/3 justify-end">
+              <div
+                data-testid="smile-countdown"
+                className={`font-mono text-sm shrink-0 ${smileTimeLeft <= 2 ? 'text-red-500 animate-pulse' : 'text-white'}`}
+              >
+                {t("test_page.smile_time_left", "{seconds}s left").replace("{seconds}", String(smileTimeLeft))}
+              </div>
+              <Progress value={(currentDisplayTrial / totalDisplayTrials) * 100} className="flex-1 h-2 bg-slate-800" />
+            </div>
           </header>
 
           <main className="flex-1 flex flex-col items-center justify-center p-6 space-y-6 max-w-4xl mx-auto w-full">
@@ -666,7 +735,7 @@ export const TestPage = () => {
                     <Button
                       variant="outline"
                       className="h-auto min-h-16 py-3 text-base leading-tight whitespace-normal text-center border-emerald-500/50 bg-emerald-950/40 hover:bg-emerald-600 text-emerald-100 font-semibold"
-                      onClick={() => handleSmileChoice('genuine')}
+                      onClick={() => recordSmileAnswer('genuine')}
                     >
                       {t("test_page.genuine", "Spontaneous")}
                     </Button>
@@ -679,7 +748,7 @@ export const TestPage = () => {
                     <Button
                       variant="outline"
                       className="h-auto min-h-16 py-3 text-base leading-tight whitespace-normal text-center border-rose-500/50 bg-rose-950/40 hover:bg-rose-600 text-rose-100 font-semibold"
-                      onClick={() => handleSmileChoice('fake')}
+                      onClick={() => recordSmileAnswer('fake')}
                     >
                       {t("test_page.fake", "Posed")}
                     </Button>

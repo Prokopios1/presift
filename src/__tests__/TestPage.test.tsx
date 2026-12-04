@@ -173,4 +173,127 @@ describe('TestPage pre-test gate', () => {
     expect(await screen.findByRole('button', { name: /Spontaneous/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Posed/i })).toBeTruthy();
   });
+
+  it('records timeout entry and submits after 7000 ms with no click on scored smile trial', async () => {
+    // Arrange
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const startMock = vi.fn().mockResolvedValue({
+        data: {
+          sessionId: 'sess_smile_timeout',
+          items: [],
+          wleisItems: [],
+          smileTask: {
+            videoId: 'smile.mp4',
+            videoUrl: 'http://example.com/smile.mp4',
+            totalTrials: 1,
+            trials: [{ trialId: 's1', start: 0, end: 1, groundTruth: 'genuine' }],
+          },
+        },
+      });
+      const submitMock = vi.fn().mockResolvedValue({ data: { scoreResult: {} } });
+      vi.mocked(httpsCallable)
+        .mockReturnValueOnce(startMock as any)
+        .mockReturnValueOnce(submitMock as any);
+
+      renderTest();
+
+      const checkbox = await screen.findByRole('checkbox');
+      const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
+      fireEvent.click(checkbox);
+      fireEvent.click(btn);
+
+      const goBtn = await screen.findByRole('button', { name: /Go/i });
+      const ack = await screen.findByRole('checkbox', { name: /I have read/i });
+      fireEvent.click(ack);
+      fireEvent.click(goBtn);
+
+      await screen.findByRole('button', { name: /Spontaneous/i });
+      expect(screen.getByTestId('smile-countdown').textContent).toContain('7s left');
+
+      // Act
+      await act(async () => {
+        vi.advanceTimersByTime(7100);
+      });
+
+      // Assert
+      expect(submitMock).toHaveBeenCalledTimes(1);
+      expect(submitMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sessionId: 'sess_smile_timeout',
+          smileAnswers: [
+            {
+              trialId: 's1',
+              perceived: null,
+              rtMs: null,
+              status: 'timeout',
+            },
+          ],
+        })
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('records click entry with perceived genuine and numeric rtMs and blocks duplicate timer record', async () => {
+    // Arrange
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const startMock = vi.fn().mockResolvedValue({
+        data: {
+          sessionId: 'sess_smile_click',
+          items: [],
+          wleisItems: [],
+          smileTask: {
+            videoId: 'smile.mp4',
+            videoUrl: 'http://example.com/smile.mp4',
+            totalTrials: 1,
+            trials: [{ trialId: 's1', start: 0, end: 1, groundTruth: 'genuine' }],
+          },
+        },
+      });
+      const submitMock = vi.fn().mockResolvedValue({ data: { scoreResult: {} } });
+      vi.mocked(httpsCallable)
+        .mockReturnValueOnce(startMock as any)
+        .mockReturnValueOnce(submitMock as any);
+
+      renderTest();
+
+      const checkbox = await screen.findByRole('checkbox');
+      const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
+      fireEvent.click(checkbox);
+      fireEvent.click(btn);
+
+      const goBtn = await screen.findByRole('button', { name: /Go/i });
+      const ack = await screen.findByRole('checkbox', { name: /I have read/i });
+      fireEvent.click(ack);
+      fireEvent.click(goBtn);
+
+      const spontaneousBtn = await screen.findByRole('button', { name: /Spontaneous/i });
+
+      // Act
+      await act(async () => {
+        vi.advanceTimersByTime(1200);
+      });
+      await act(async () => {
+        fireEvent.click(spontaneousBtn);
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(7000);
+      });
+
+      // Assert
+      expect(submitMock).toHaveBeenCalledTimes(1);
+      const callArg = submitMock.mock.calls[0][0];
+      expect(callArg.smileAnswers).toHaveLength(1);
+      expect(callArg.smileAnswers[0].trialId).toBe('s1');
+      expect(callArg.smileAnswers[0].perceived).toBe('genuine');
+      expect(callArg.smileAnswers[0].status).toBe('answered');
+      expect(typeof callArg.smileAnswers[0].rtMs).toBe('number');
+      expect(callArg.smileAnswers[0].rtMs).toBeGreaterThanOrEqual(100);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
