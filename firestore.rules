@@ -62,5 +62,22 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+
+    // ── Research pilot: 4-point smile task ──────────────────────────────
+    // Anonymous create only, from the pilot page (presift-pilot.web.app).
+    // No read, no update, no delete from clients: the researcher reads with
+    // an admin token. Payload shape is validated so the collection cannot be
+    // used as free storage.
+    match /smile4_pilot/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(
+                        ['task','clientId','startedAt','finishedAt','seconds','screen','responses'])
+                    && request.resource.data.task == 'smile-4point-v1'
+                    && request.resource.data.responses.size() >= 15
+                    && request.resource.data.responses.size() <= 30
+                    && request.resource.data.seconds is int
+                    && request.resource.data.seconds > 20
+                    && request.resource.data.seconds < 3600;
+      allow read, update, delete: if false;
+    }
   }
 }

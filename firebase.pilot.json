@@ -1,0 +1,15 @@
+{
+  "hosting": [
+    {
+      "site": "presift-pilot",
+      "public": "pilot_site",
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "headers": [
+        {
+          "source": "**/*.@(webm|mp4)",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+        }
+      ]
+    }
+  ]
+}

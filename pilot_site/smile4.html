@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>preSift — Δοκιμή αναγνώρισης εκφράσεων (4 σημεία)</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#2563eb; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px 96px; }
+  h1 { font-size:1.2rem; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:.9rem; margin:0 0 16px; }
+  .stage { background:#000; border-radius:14px; overflow:hidden; position:relative; aspect-ratio:16/9; }
+  video { width:100%; height:100%; display:block; object-fit:cover; background:#000; }
+  .hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+          color:#fff; font-size:.95rem; text-align:center; padding:16px; background:rgba(0,0,0,.55);
+          pointer-events:none; }
+  .hint.hidden { display:none; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:12px;
+           padding:16px 12px; font-size:1rem; cursor:pointer; }
+  button:active { transform:scale(.99); }
+  button[disabled] { opacity:.45; cursor:not-allowed; }
+  .gen { border-color:#bbf7d0; } .fake { border-color:#fecaca; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 16px; }
+  .inner { max-width:640px; margin:0 auto; display:flex; align-items:center; gap:12px; }
+  .prog { flex:1; height:8px; background:var(--line); border-radius:999px; overflow:hidden; }
+  .prog i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .count { font-size:.85rem; color:var(--muted); min-width:64px; text-align:right; }
+  #out { display:none; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; overflow:auto; font-size:.75rem; }
+  .row { display:flex; gap:10px; margin-top:12px; }
+  .row button { flex:1; background:var(--accent); color:#fff; border:0; }
+  .row button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Δοκιμή αναγνώρισης εκφράσεων</h1>
+  <p class="sub">21 σύντομα βίντεο · περίπου 3 λεπτά · ανώνυμο</p>
+
+  <div class="stage">
+    <video id="v" playsinline preload="auto" muted></video>
+    <div class="hint" id="hint">Πατήστε για να ξεκινήσει το βίντεο</div>
+  </div>
+
+  <div class="btns">
+    <button id="b1" class="gen" disabled>Σίγουρα αληθινό</button>
+    <button id="b2" class="gen" disabled>Μάλλον αληθινό</button>
+    <button id="b3" class="fake" disabled>Μάλλον ψεύτικο</button>
+    <button id="b4" class="fake" disabled>Σίγουρα ψεύτικο</button>
+  </div>
+
+  <div id="out">
+    <p class="sub" id="status">Αποστολή…</p>
+    <p class="sub">Αν θέλετε, κρατήστε και ένα αντίγραφο:</p>
+    <div class="row"><button id="dl">Λήψη JSON</button><button class="ghost" id="cp">Αντιγραφή</button></div>
+    <pre id="json"></pre>
+  </div>
+</div>
+
+<div class="bar"><div class="inner">
+  <div class="prog"><i id="p"></i></div><span class="count" id="c">0 / 21</span>
+</div></div>
+
+<script>
+// Clip list only. Truth labels are NOT in this file — scoring happens on the researcher's machine.
+const CLIPS = [
+  ["smile_01","Fake1.mp4",true],
+  ["smile_02","real26.mp4",false],["smile_03","Fake13.mp4",false],["smile_04","real14.mp4",false],
+  ["smile_05","Fake7.mp4",false],["smile_06","real9.mp4",false],["smile_07","Fake34.mp4",false],
+  ["smile_08","real20.mp4",false],["smile_09","Fake10.mp4",false],["smile_10","real16.mp4",false],
+  ["smile_11","Fake28.mp4",false],["smile_12","real8.mp4",false],["smile_13","Fake30.mp4",false],
+  ["smile_14","real7.mp4",false],["smile_15","Fake23.mp4",false],["smile_16","real24.mp4",false],
+  ["smile_17","Fake29.mp4",false],["smile_18","real23.mp4",false],["smile_19","Fake21.mp4",false],
+  ["smile_20","real6.mp4",false],["smile_21","Fake5.mp4",false]
+];
+const BASE = "https://presift.web.app/assets/video/";
+const v = document.getElementById('v'), hint = document.getElementById('hint');
+const btns = [1,2,3,4].map(i=>document.getElementById('b'+i));
+let i = 0, started = 0, shownAt = 0, responses = [], t0 = Date.now();
+
+function enable(on){ btns.forEach(b=>b.disabled=!on); }
+function load(){
+  const [id,file,practice] = CLIPS[i];
+  // WebM first (same origin, VP9 — plays in browsers without H.264), MP4 as fallback.
+  v.innerHTML = '';
+  const s1 = document.createElement('source');
+  s1.src = 'clips/' + file.replace(/\.mp4$/i, '.webm'); s1.type = 'video/webm';
+  const s2 = document.createElement('source');
+  s2.src = BASE + file; s2.type = 'video/mp4';
+  v.append(s1, s2);
+  v.load();
+  hint.textContent = practice ? "Δοκιμαστικό βίντεο — πατήστε για αναπαραγωγή" : "Πατήστε για αναπαραγωγή";
+  hint.classList.remove('hidden');
+  enable(false);
+  document.getElementById('c').textContent = `${i} / ${CLIPS.length}`;
+  document.getElementById('p').style.width = (i/CLIPS.length*100)+'%';
+}
+document.querySelector('.stage').addEventListener('click', async ()=>{
+  hint.classList.add('hidden');
+  try { await v.play(); } catch(e){ hint.textContent = "Πατήστε ξανά"; hint.classList.remove('hidden'); return; }
+  shownAt = performance.now(); started = 1;
+  enable(true);
+});
+v.addEventListener('ended', ()=>{ if(!started){ hint.classList.remove('hidden'); } });
+btns.forEach((b,idx)=>b.addEventListener('click', ()=>{
+  if(!started) return;
+  const rt = Math.round(performance.now() - shownAt);
+  responses.push({ trialId: CLIPS[i][0], choice: idx+1, rtMs: rt, at: new Date().toISOString() });
+  i++; started = 0;
+  if(i >= CLIPS.length) finish(); else load();
+}));
+function finish(){
+  enable(false); v.removeAttribute('src'); v.load();
+  hint.textContent = "Τέλος"; hint.classList.remove('hidden');
+  document.getElementById('c').textContent = `${CLIPS.length} / ${CLIPS.length}`;
+  document.getElementById('p').style.width = '100%';
+  const payload = { task:"smile-4point-v1", clientId: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)),
+                    startedAt:new Date(t0).toISOString(), finishedAt:new Date().toISOString(),
+                    seconds:Math.round((Date.now()-t0)/1000), screen: Math.min(window.innerWidth, 999),
+                    responses };
+  const json = JSON.stringify(payload);
+  submit(payload);
+  document.getElementById('json').textContent = json;
+  document.getElementById('out').style.display = 'block';
+  document.getElementById('dl').onclick = ()=>{
+    const blob = new Blob([json],{type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'smile4_' + payload.finishedAt.replace(/[:.]/g,'-') + '.json'; a.click();
+  };
+  document.getElementById('cp').onclick = ()=> navigator.clipboard.writeText(json);
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+}
+// ── silent upload to Firestore (no name, no email, no cookies) ──────────────
+const FS_URL = "https://firestore.googleapis.com/v1/projects/presift/databases/(default)/documents/smile4_pilot?key=AIzaSyBN3-zIKEyHrT8TS0HFsAdbDLbPEmXYEw8";
+function toFields(o){
+  const f = {};
+  for (const [k,val] of Object.entries(o)){
+    if (typeof val === 'number') f[k] = Number.isInteger(val) ? {integerValue:String(val)} : {doubleValue:val};
+    else if (Array.isArray(val)) f[k] = {arrayValue:{values: val.map(v => ({mapValue:{fields: toFields(v)}}))}};
+    else f[k] = {stringValue: String(val)};
+  }
+  return f;
+}
+function submit(payload){
+  const st = document.getElementById('status');
+  if (st) st.textContent = 'Αποστολή…';
+  fetch(FS_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+                  body: JSON.stringify({fields: toFields(payload)}) })
+    .then(r => { if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(() => { if (st) st.textContent = 'Οι απαντήσεις καταγράφηκαν. Ευχαριστούμε!'; })
+    .catch(e => { if (st) st.textContent = 'Η αποστολή απέτυχε (' + e.message + '). Κατεβάστε το αρχείο και στείλτε το.'; });
+}
+load();
+</script>
+</body>
+</html>

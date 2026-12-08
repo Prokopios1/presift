@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>preSift — Πιλοτικό ερωτηματολόγιο (24 στοιχεία)</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#2563eb; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+         line-height:1.55; }
+  .wrap { max-width:720px; margin:0 auto; padding:28px 20px 80px; }
+  h1 { font-size:1.35rem; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:.92rem; margin:0 0 20px; }
+  .intro { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 18px 6px; margin-bottom:18px; }
+  .intro p { margin:0 0 12px; font-size:.95rem; }
+  .scale { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+  .scale span { font-size:.8rem; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:3px 9px; background:var(--bg); }
+  .q { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:10px; }
+  .q.done { border-color:#bae6fd; }
+  .q .txt { font-size:1rem; margin-bottom:12px; }
+  .q .num { color:var(--muted); font-size:.8rem; margin-right:6px; }
+  .opts { display:flex; gap:8px; }
+  .opts label { flex:1; text-align:center; border:1px solid var(--line); border-radius:10px; padding:10px 4px;
+                cursor:pointer; font-size:.9rem; color:var(--muted); background:#fff; user-select:none; }
+  .opts input { position:absolute; opacity:0; pointer-events:none; }
+  .opts input:checked + span { color:#fff; }
+  .opts label:has(input:checked) { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .bar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:12px 20px; }
+  .bar .inner { max-width:720px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .prog { flex:1; height:8px; background:var(--line); border-radius:999px; overflow:hidden; }
+  .prog i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .count { font-size:.85rem; color:var(--muted); min-width:74px; text-align:right; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:12px 18px;
+           font-size:1rem; cursor:pointer; }
+  button[disabled] { background:#94a3b8; cursor:not-allowed; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  #out { display:none; }
+  #out h2 { font-size:1.1rem; margin:0 0 12px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:.92rem; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); }
+  th { background:var(--bg); font-weight:600; color:var(--muted); font-size:.82rem; text-transform:uppercase; letter-spacing:.02em; }
+  tr:last-child td { border-bottom:0; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:10px; overflow:auto; font-size:.78rem; }
+  .note { font-size:.85rem; color:var(--muted); margin:14px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ερωτηματολόγιο αυτο-περιγραφής</h1>
+  <p class="sub">24 προτάσεις · περίπου 4 λεπτά · ανώνυμο</p>
+
+  <div class="intro">
+    <p>Παρακαλώ περιγράψτε τον εαυτό σας όπως είστε συνήθως τώρα, όχι όπως θα θέλατε να είστε. Απαντήστε με ειλικρίνεια, σε σχέση με άλλους ανθρώπους που γνωρίζετε, ίδιου φύλου και περίπου ίδιας ηλικίας με εσάς. Οι απαντήσεις σας θα παραμείνουν εμπιστευτικές.</p>
+    <div class="scale">
+      <span>1 Καθόλου ακριβές</span><span>2 Λίγο ακριβές</span><span>3 Ούτε/ούτε</span><span>4 Αρκετά ακριβές</span><span>5 Απόλυτα ακριβές</span>
+    </div>
+  </div>
+
+  <form id="f"></form>
+
+  <div class="bar"><div class="inner">
+    <div class="prog"><i id="p"></i></div>
+    <span class="count" id="c">0 / 24</span>
+    <button id="s" disabled>Αποστολή</button>
+  </div></div>
+
+  <div id="out">
+    <h2>Οι απαντήσεις καταγράφηκαν</h2>
+    <table id="tbl"></table>
+    <p class="note">Στείλτε το παρακάτω αρχείο ή το κείμενο στον ερευνητή. Δεν περιέχει όνομα ή email.</p>
+    <p><button class="ghost" id="dl">Λήψη JSON</button> <button class="ghost" id="cp">Αντιγραφή JSON</button></p>
+    <pre id="json"></pre>
+  </div>
+</div>
+
+<script>
+const ITEMS = [
+ [1,"PROS","+","Σκέφτομαι τις αιτίες των συναισθημάτων μου."],
+ [2,"PROS","+","Παρατηρώ τα συναισθήματά μου."],
+ [3,"PROS","+","Συνήθως ξέρω τι νιώθω."],
+ [4,"PROS","-","Συχνά αγνοώ τα συναισθήματά μου."],
+ [5,"CARE","+","Νοιάζομαι για τους άλλους."],
+ [6,"CARE","+","Νιώθω συμπόνια για ανθρώπους σε χειρότερη θέση από τη δική μου."],
+ [7,"CARE","+","Νιώθω συμπόνια για τους άστεγους."],
+ [8,"CARE","-","Δεν με νοιάζουν οι άλλοι."],
+ [9,"JOY","+","Νιώθω τη χαρά των άλλων."],
+ [10,"JOY","+","Παρασύρομαι από τον ενθουσιασμό όταν οι άλλοι γιορτάζουν."],
+ [11,"JOY","-","Δεν με επηρεάζει η χαρά των άλλων."],
+ [12,"DIST","+","Συγκινούμαι βαθιά από τις ατυχίες των άλλων."],
+ [13,"DIST","+","Αναστατώνομαι από τις ατυχίες αγνώστων."],
+ [14,"DIST","-","Διατηρώ την ψυχραιμία μου σε καταστάσεις έκτακτης ανάγκης."],
+ [15,"POSEX","+","Δείχνω τα συναισθήματά μου όταν χαίρομαι."],
+ [16,"POSEX","+","Αγκαλιάζω τους στενούς μου φίλους."],
+ [17,"POSEX","-","Μου είναι δύσκολο να δείξω στοργή."],
+ [18,"NEGEX","+","Δεν μπορώ να κρύψω ότι αναστατώνομαι όταν κάτι πάει στραβά."],
+ [19,"NEGEX","+","Δείχνω τη λύπη μου."],
+ [20,"NEGEX","-","Σπάνια δείχνω τον θυμό μου."],
+ [21,"EBDM","+","Ακούω τα συναισθήματά μου όταν παίρνω σημαντικές αποφάσεις."],
+ [22,"EBDM","+","Πιστεύω ότι τα συναισθήματα δίνουν κατεύθυνση στη ζωή."],
+ [23,"EBDM","-","Σχεδιάζω τη ζωή μου με τη λογική μου."],
+ [24,"EBDM","-","Παίρνω αποφάσεις με βάση τα γεγονότα, όχι τα συναισθήματα."]
+];
+const LABELS = { PROS:"Προσοχή στα συναισθήματα", CARE:"Ενδιαφέρον για τους άλλους", JOY:"Χαρά των άλλων",
+                 DIST:"Αναστάτωση από τους άλλους", POSEX:"Θετική έκφραση", NEGEX:"Αρνητική έκφραση",
+                 EBDM:"Αποφάσεις με συναίσθημα" };
+const form = document.getElementById('f');
+ITEMS.forEach(([id,facet,key,txt])=>{
+  const d = document.createElement('div');
+  d.className='q'; d.id='q'+id;
+  let opts='';
+  for(let v=1; v<=5; v++){
+    opts += `<label><input type="radio" name="i${id}" value="${v}" required><span>${v}</span></label>`;
+  }
+  d.innerHTML = `<div class="txt"><span class="num">${id}.</span>${txt}</div><div class="opts">${opts}</div>`;
+  form.appendChild(d);
+});
+const startTs = Date.now();
+function answered(){
+  const v={};
+  ITEMS.forEach(([id])=>{ const el=document.querySelector(`input[name="i${id}"]:checked`); if(el) v[id]=+el.value; });
+  return v;
+}
+function refresh(){
+  const v=answered(); const n=Object.keys(v).length;
+  document.getElementById('c').textContent = n+' / 24';
+  document.getElementById('p').style.width = (n/24*100)+'%';
+  document.getElementById('s').disabled = n<24;
+  ITEMS.forEach(([id])=>{ document.getElementById('q'+id).classList.toggle('done', !!v[id]); });
+}
+form.addEventListener('change', refresh);
+document.getElementById('s').addEventListener('click', ()=>{
+  const raw = answered();
+  if(Object.keys(raw).length<24) return;
+  const scored={}; const facets={};
+  ITEMS.forEach(([id,facet,key])=>{
+    const s = key==='-' ? 6-raw[id] : raw[id];
+    scored[id]=s; (facets[facet] = facets[facet]||[]).push(s);
+  });
+  const sums={};
+  Object.keys(facets).forEach(k=>{ const a=facets[k]; sums[k]= +(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2); });
+  const payload = { scale:"IPIP-EI-24-el", version:"1.1", startedAt:new Date(startTs).toISOString(),
+                    finishedAt:new Date().toISOString(), seconds:Math.round((Date.now()-startTs)/1000),
+                    raw, scored, facetMeans:sums };
+  const json = JSON.stringify(payload);
+  document.getElementById('json').textContent = json;
+  document.getElementById('out').style.display='block';
+  const tbl=document.getElementById('tbl');
+  tbl.innerHTML = '<tr><th>Τομέας</th><th>Μέσος όρος (1–5)</th></tr>' +
+    Object.keys(sums).map(k=>`<tr><td>${LABELS[k]}</td><td>${sums[k]}</td></tr>`).join('') +
+    `<tr><td>Χρόνος</td><td>${payload.seconds} δευτ.</td></tr>`;
+  document.getElementById('dl').onclick = ()=>{
+    const b=new Blob([json],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+    a.download='eq24_'+payload.finishedAt.replace(/[:.]/g,'-')+'.json'; a.click();
+  };
+  document.getElementById('cp').onclick = ()=>{ navigator.clipboard.writeText(json); };
+  window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'});
+});
+refresh();
+</script>
+</body>
+</html>
