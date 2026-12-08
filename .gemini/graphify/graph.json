@@ -1,0 +1,2779 @@
+{
+  "meta": {
+    "generated_at": "2026-12-08T11:29:04.200719+00:00",
+    "node_count": 133,
+    "edge_count": 343,
+    "parse_failures": []
+  },
+  "nodes": [
+    {
+      "id": "collection:assessments",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "collection:campaigns",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "collection:candidates",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "collection:creditAuditLog",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "collection:emailLog",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "collection:sessions",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "collection:smile4_pilot",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "collection:users",
+      "type": "collection",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "dist",
+      "type": "target",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "firebase.json",
+      "type": "config",
+      "loc": 52,
+      "exports": []
+    },
+    {
+      "id": "firebase.pilot.json",
+      "type": "config",
+      "loc": 15,
+      "exports": []
+    },
+    {
+      "id": "firestore.rules",
+      "type": "rules",
+      "loc": 83,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/admin-clients.test.ts",
+      "type": "module",
+      "loc": 381,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/archive-candidates.test.ts",
+      "type": "module",
+      "loc": 315,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/candidate-management.test.ts",
+      "type": "module",
+      "loc": 125,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/createAssessmentLink.benchmark.test.ts",
+      "type": "module",
+      "loc": 357,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/createClient.test.ts",
+      "type": "module",
+      "loc": 110,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/firestore-rules.test.ts",
+      "type": "module",
+      "loc": 55,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/mailer-log.test.ts",
+      "type": "module",
+      "loc": 138,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/mailer.test.ts",
+      "type": "module",
+      "loc": 89,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/psychometrics.test.ts",
+      "type": "module",
+      "loc": 224,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/registerRecruiter.test.ts",
+      "type": "module",
+      "loc": 469,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/resolveRecruiterId.test.ts",
+      "type": "module",
+      "loc": 155,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/seeder-gate.test.ts",
+      "type": "module",
+      "loc": 47,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/seeder-schema.test.ts",
+      "type": "module",
+      "loc": 53,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/seeder.test.ts",
+      "type": "module",
+      "loc": 71,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/session-bank-sources.test.ts",
+      "type": "module",
+      "loc": 89,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/session-parameterization.test.ts",
+      "type": "module",
+      "loc": 106,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/session.test.ts",
+      "type": "module",
+      "loc": 137,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/smile.test.ts",
+      "type": "module",
+      "loc": 462,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/stripe-checkout.test.ts",
+      "type": "module",
+      "loc": 209,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/stripe.test.ts",
+      "type": "module",
+      "loc": 194,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/submission-identity.test.ts",
+      "type": "module",
+      "loc": 187,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/submission-integration.test.ts",
+      "type": "module",
+      "loc": 258,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/submission-strict.test.ts",
+      "type": "module",
+      "loc": 56,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/submission.test.ts",
+      "type": "module",
+      "loc": 106,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/submitAssessment.test.ts",
+      "type": "module",
+      "loc": 352,
+      "exports": []
+    },
+    {
+      "id": "functions/src/__tests__/topUpCredits.test.ts",
+      "type": "module",
+      "loc": 159,
+      "exports": []
+    },
+    {
+      "id": "functions/src/data/presift-bank.json",
+      "type": "module",
+      "loc": 1642,
+      "exports": []
+    },
+    {
+      "id": "functions/src/data/presift-bank.ts",
+      "type": "function",
+      "loc": 4,
+      "exports": [
+        "bank"
+      ]
+    },
+    {
+      "id": "functions/src/data/presift_smile_onset.json",
+      "type": "module",
+      "loc": 345,
+      "exports": []
+    },
+    {
+      "id": "functions/src/index.ts",
+      "type": "function",
+      "loc": 1455,
+      "exports": [
+        "*",
+        "adjustClientCredits",
+        "archiveCandidate",
+        "archiveClient",
+        "bulkDeleteCandidates",
+        "checkAbandonedSessions",
+        "createAssessmentLink",
+        "createClient",
+        "deleteCandidate",
+        "deleteCandidateSelf",
+        "deleteClient",
+        "generateB2BInvoice",
+        "getCandidateSelf",
+        "getCandidateStatus",
+        "integrity",
+        "registerRecruiter",
+        "startSession",
+        "submitAssessment",
+        "topUpCredits",
+        "updateCandidate",
+        "updateCandidateClients",
+        "updateCandidateStatus",
+        "updateClient"
+      ]
+    },
+    {
+      "id": "functions/src/index.ts.bak",
+      "type": "module",
+      "loc": 259,
+      "exports": []
+    },
+    {
+      "id": "functions/src/mailer.ts",
+      "type": "function",
+      "loc": 332,
+      "exports": [
+        "InviteArgs",
+        "InvitePurpose",
+        "MailKind",
+        "MailLang",
+        "SendMailArgs",
+        "SendMailResult",
+        "buildBenchmarkInvite",
+        "buildInvite",
+        "buildTransport",
+        "dailyCap",
+        "replyToAddress",
+        "sendCandidateInvite",
+        "sendMail",
+        "senderAddress",
+        "sentToday"
+      ]
+    },
+    {
+      "id": "functions/src/psychometrics.ts",
+      "type": "function",
+      "loc": 180,
+      "exports": [
+        "IrtParams",
+        "PsychometricError",
+        "ScoringResult",
+        "WleisAnswer",
+        "estimateTheta",
+        "evaluateCandidate",
+        "mapToScale",
+        "scoreWleis",
+        "transformLikert"
+      ]
+    },
+    {
+      "id": "functions/src/seeder.ts",
+      "type": "function",
+      "loc": 102,
+      "exports": [
+        "buildDemoData",
+        "seedDemoData"
+      ]
+    },
+    {
+      "id": "functions/src/session.ts",
+      "type": "function",
+      "loc": 393,
+      "exports": [
+        "BilingualString",
+        "ItemBank",
+        "Language",
+        "LocalizedSessionItem",
+        "ResolvedSessionItem",
+        "SessionKey",
+        "SmileClientTask",
+        "SmileClientTrial",
+        "buildSessionKeys",
+        "localizeSession",
+        "resolveSession"
+      ]
+    },
+    {
+      "id": "functions/src/smile.ts",
+      "type": "function",
+      "loc": 314,
+      "exports": [
+        "SmileAnswer",
+        "SmileRtFlags",
+        "SmileScoredAnswer",
+        "SmileScoringResult",
+        "SmileTrialConfig",
+        "calibrateWLEIS",
+        "scoreSmileTask",
+        "validateSmileAnswers"
+      ]
+    },
+    {
+      "id": "functions/src/stripe.ts",
+      "type": "function",
+      "loc": 144,
+      "exports": [
+        "createCheckoutSession",
+        "stripeWebhook"
+      ]
+    },
+    {
+      "id": "functions/src/submission.ts",
+      "type": "function",
+      "loc": 114,
+      "exports": [
+        "AssessmentSubmission",
+        "SubmissionError",
+        "candidateDocId",
+        "processSubmission",
+        "validateSubmission"
+      ]
+    },
+    {
+      "id": "functions/src/utils/auth.ts",
+      "type": "function",
+      "loc": 53,
+      "exports": [
+        "resolveRecruiterId"
+      ]
+    },
+    {
+      "id": "pilot/eq24.html",
+      "type": "page-html",
+      "loc": 164,
+      "exports": []
+    },
+    {
+      "id": "pilot/smile4.html",
+      "type": "page-html",
+      "loc": 160,
+      "exports": []
+    },
+    {
+      "id": "pilot_site",
+      "type": "target",
+      "loc": 0,
+      "exports": []
+    },
+    {
+      "id": "pilot_site/index.html",
+      "type": "page-html",
+      "loc": 164,
+      "exports": []
+    },
+    {
+      "id": "pilot_site/smile4.html",
+      "type": "page-html",
+      "loc": 160,
+      "exports": []
+    },
+    {
+      "id": "scripts/agency-agents-import.sh",
+      "type": "script",
+      "loc": 171,
+      "exports": []
+    },
+    {
+      "id": "scripts/backfill-client-ids.mjs",
+      "type": "script",
+      "loc": 84,
+      "exports": []
+    },
+    {
+      "id": "scripts/backfill-recruiter-id.mjs",
+      "type": "script",
+      "loc": 59,
+      "exports": []
+    },
+    {
+      "id": "scripts/bootstrap-admin.mjs",
+      "type": "script",
+      "loc": 86,
+      "exports": []
+    },
+    {
+      "id": "scripts/eq24_alpha.py",
+      "type": "script",
+      "loc": 127,
+      "exports": [
+        "corr",
+        "cronbach",
+        "load",
+        "main"
+      ]
+    },
+    {
+      "id": "scripts/measure_presift_onset.py",
+      "type": "script",
+      "loc": 107,
+      "exports": [
+        "analyse",
+        "bucket",
+        "frames"
+      ]
+    },
+    {
+      "id": "scripts/migrate-auth.mjs",
+      "type": "script",
+      "loc": 81,
+      "exports": []
+    },
+    {
+      "id": "scripts/smile4_alpha.py",
+      "type": "script",
+      "loc": 155,
+      "exports": [
+        "auc",
+        "corr",
+        "load",
+        "load_truth",
+        "main",
+        "split_half"
+      ]
+    },
+    {
+      "id": "scripts/smile4_fetch.py",
+      "type": "script",
+      "loc": 99,
+      "exports": [
+        "fetch",
+        "main",
+        "plain",
+        "token"
+      ]
+    },
+    {
+      "id": "src/App.css",
+      "type": "module",
+      "loc": 184,
+      "exports": []
+    },
+    {
+      "id": "src/App.tsx",
+      "type": "component",
+      "loc": 83,
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "id": "src/__tests__/AdminClientPage.test.tsx",
+      "type": "module",
+      "loc": 472,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/AdminPage.test.tsx",
+      "type": "module",
+      "loc": 229,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/DashboardPage.test.tsx",
+      "type": "module",
+      "loc": 305,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/DevToolbar-wiring.test.tsx",
+      "type": "module",
+      "loc": 41,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/DevToolbar.test.tsx",
+      "type": "module",
+      "loc": 49,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/LandingPage.test.tsx",
+      "type": "module",
+      "loc": 106,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/PaymentPage.test.tsx",
+      "type": "module",
+      "loc": 182,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/Psychometrics.test.ts",
+      "type": "module",
+      "loc": 46,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/RecruiterGuidePage.test.tsx",
+      "type": "module",
+      "loc": 152,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/RegisterPage.test.tsx",
+      "type": "module",
+      "loc": 178,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/TestPage.test.tsx",
+      "type": "module",
+      "loc": 299,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/ThankYouPage.test.tsx",
+      "type": "module",
+      "loc": 160,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "type": "module",
+      "loc": 228,
+      "exports": []
+    },
+    {
+      "id": "src/assets/react.svg",
+      "type": "module",
+      "loc": 1,
+      "exports": []
+    },
+    {
+      "id": "src/assets/vite.svg",
+      "type": "module",
+      "loc": 1,
+      "exports": []
+    },
+    {
+      "id": "src/components/AppSidebar.tsx",
+      "type": "component",
+      "loc": 120,
+      "exports": [
+        "AppSidebar"
+      ]
+    },
+    {
+      "id": "src/components/DevToolbar.tsx",
+      "type": "component",
+      "loc": 109,
+      "exports": [
+        "DevToolbar"
+      ]
+    },
+    {
+      "id": "src/components/ImpersonationBanner.tsx",
+      "type": "component",
+      "loc": 33,
+      "exports": [
+        "ImpersonationBanner"
+      ]
+    },
+    {
+      "id": "src/components/LanguageSwitcher.tsx",
+      "type": "component",
+      "loc": 31,
+      "exports": [
+        "LanguageSwitcher"
+      ]
+    },
+    {
+      "id": "src/components/ThemeToggle.tsx",
+      "type": "component",
+      "loc": 33,
+      "exports": [
+        "ThemeToggle"
+      ]
+    },
+    {
+      "id": "src/components/ui/badge.tsx",
+      "type": "component",
+      "loc": 37,
+      "exports": [
+        "Badge",
+        "BadgeProps",
+        "badgeVariants"
+      ]
+    },
+    {
+      "id": "src/components/ui/button.tsx",
+      "type": "component",
+      "loc": 58,
+      "exports": [
+        "Button",
+        "ButtonProps",
+        "buttonVariants"
+      ]
+    },
+    {
+      "id": "src/components/ui/card.tsx",
+      "type": "component",
+      "loc": 76,
+      "exports": [
+        "Card",
+        "CardContent",
+        "CardDescription",
+        "CardFooter",
+        "CardHeader",
+        "CardTitle"
+      ]
+    },
+    {
+      "id": "src/components/ui/checkbox.tsx",
+      "type": "component",
+      "loc": 28,
+      "exports": [
+        "Checkbox"
+      ]
+    },
+    {
+      "id": "src/components/ui/dialog.tsx",
+      "type": "component",
+      "loc": 122,
+      "exports": [
+        "Dialog",
+        "DialogClose",
+        "DialogContent",
+        "DialogDescription",
+        "DialogFooter",
+        "DialogHeader",
+        "DialogOverlay",
+        "DialogPortal",
+        "DialogTitle",
+        "DialogTrigger"
+      ]
+    },
+    {
+      "id": "src/components/ui/drawer.tsx",
+      "type": "component",
+      "loc": 116,
+      "exports": [
+        "Drawer",
+        "DrawerClose",
+        "DrawerContent",
+        "DrawerDescription",
+        "DrawerFooter",
+        "DrawerHeader",
+        "DrawerOverlay",
+        "DrawerPortal",
+        "DrawerTitle",
+        "DrawerTrigger"
+      ]
+    },
+    {
+      "id": "src/components/ui/input.tsx",
+      "type": "component",
+      "loc": 22,
+      "exports": [
+        "Input"
+      ]
+    },
+    {
+      "id": "src/components/ui/label.tsx",
+      "type": "component",
+      "loc": 24,
+      "exports": [
+        "Label"
+      ]
+    },
+    {
+      "id": "src/components/ui/progress.tsx",
+      "type": "component",
+      "loc": 28,
+      "exports": [
+        "Progress"
+      ]
+    },
+    {
+      "id": "src/components/ui/spinner.tsx",
+      "type": "component",
+      "loc": 19,
+      "exports": [
+        "Spinner"
+      ]
+    },
+    {
+      "id": "src/components/ui/switch.tsx",
+      "type": "component",
+      "loc": 27,
+      "exports": [
+        "Switch"
+      ]
+    },
+    {
+      "id": "src/components/ui/table.tsx",
+      "type": "component",
+      "loc": 120,
+      "exports": [
+        "Table",
+        "TableBody",
+        "TableCaption",
+        "TableCell",
+        "TableFooter",
+        "TableHead",
+        "TableHeader",
+        "TableRow"
+      ]
+    },
+    {
+      "id": "src/components/ui/tooltip.tsx",
+      "type": "component",
+      "loc": 30,
+      "exports": [
+        "Tooltip",
+        "TooltipContent",
+        "TooltipProvider",
+        "TooltipTrigger"
+      ]
+    },
+    {
+      "id": "src/contexts/AuthContext.tsx",
+      "type": "module",
+      "loc": 77,
+      "exports": [
+        "AuthProvider",
+        "useAuth"
+      ]
+    },
+    {
+      "id": "src/contexts/I18nContext.tsx",
+      "type": "module",
+      "loc": 47,
+      "exports": [
+        "I18nProvider",
+        "useI18n"
+      ]
+    },
+    {
+      "id": "src/contexts/ImpersonationContext.tsx",
+      "type": "module",
+      "loc": 31,
+      "exports": [
+        "ImpersonationProvider",
+        "useImpersonation"
+      ]
+    },
+    {
+      "id": "src/index.css",
+      "type": "module",
+      "loc": 111,
+      "exports": []
+    },
+    {
+      "id": "src/lib/analytics.ts",
+      "type": "module",
+      "loc": 99,
+      "exports": [
+        "ANALYTICS_EVENTS",
+        "AnalyticsEventName",
+        "AnalyticsEventParams",
+        "EVENT_LANDING_VIEW",
+        "EVENT_LINK_CREATED",
+        "EVENT_REGISTER_COMPLETE",
+        "EVENT_SCREEN_COMPLETE",
+        "EVENT_SCREEN_STARTED",
+        "hashCandidateId",
+        "logEvent"
+      ]
+    },
+    {
+      "id": "src/lib/firebase.ts",
+      "type": "module",
+      "loc": 39,
+      "exports": [
+        "analytics",
+        "app",
+        "auth",
+        "db",
+        "functions"
+      ]
+    },
+    {
+      "id": "src/lib/firebase.ts.bak",
+      "type": "module",
+      "loc": 20,
+      "exports": []
+    },
+    {
+      "id": "src/lib/firebase.ts.bak-20260822-221945",
+      "type": "module",
+      "loc": 23,
+      "exports": []
+    },
+    {
+      "id": "src/lib/fitBadge.ts",
+      "type": "module",
+      "loc": 16,
+      "exports": [
+        "TFn",
+        "fitBadgeLabel"
+      ]
+    },
+    {
+      "id": "src/lib/i18n.ts",
+      "type": "module",
+      "loc": 17,
+      "exports": [
+        "Language",
+        "dictionaries",
+        "getTranslation"
+      ]
+    },
+    {
+      "id": "src/lib/psychometrics.ts",
+      "type": "module",
+      "loc": 66,
+      "exports": [
+        "BenchmarkPair",
+        "calculatePearsonCorrelation",
+        "getCorrelationDescriptor"
+      ]
+    },
+    {
+      "id": "src/lib/utils.ts",
+      "type": "module",
+      "loc": 6,
+      "exports": [
+        "cn"
+      ]
+    },
+    {
+      "id": "src/locales/en.json",
+      "type": "module",
+      "loc": 598,
+      "exports": []
+    },
+    {
+      "id": "src/locales/gr.json",
+      "type": "module",
+      "loc": 598,
+      "exports": []
+    },
+    {
+      "id": "src/main.tsx",
+      "type": "module",
+      "loc": 10,
+      "exports": []
+    },
+    {
+      "id": "src/pages/AdminClientPage.tsx",
+      "type": "page",
+      "loc": 961,
+      "exports": [
+        "AdminClientPage"
+      ]
+    },
+    {
+      "id": "src/pages/AdminPage.tsx",
+      "type": "page",
+      "loc": 548,
+      "exports": [
+        "AdminPage",
+        "buildCandidatesCsv"
+      ]
+    },
+    {
+      "id": "src/pages/CandidateDetailPage.tsx",
+      "type": "page",
+      "loc": 393,
+      "exports": [
+        "CandidateDetailPage"
+      ]
+    },
+    {
+      "id": "src/pages/DashboardPage.tsx",
+      "type": "page",
+      "loc": 1145,
+      "exports": [
+        "DashboardPage",
+        "getSelectionState",
+        "toggleSelectAll",
+        "toggleSelectRow"
+      ]
+    },
+    {
+      "id": "src/pages/DemoPage.tsx",
+      "type": "page",
+      "loc": 86,
+      "exports": [
+        "DemoPage"
+      ]
+    },
+    {
+      "id": "src/pages/FinishSignInPage.tsx",
+      "type": "page",
+      "loc": 185,
+      "exports": [
+        "FinishSignInPage"
+      ]
+    },
+    {
+      "id": "src/pages/LandingPage.tsx",
+      "type": "page",
+      "loc": 65,
+      "exports": [
+        "LandingPage"
+      ]
+    },
+    {
+      "id": "src/pages/LoginPage.tsx",
+      "type": "page",
+      "loc": 164,
+      "exports": [
+        "LoginPage"
+      ]
+    },
+    {
+      "id": "src/pages/PaymentPage.tsx",
+      "type": "page",
+      "loc": 347,
+      "exports": [
+        "PaymentPage"
+      ]
+    },
+    {
+      "id": "src/pages/ProfilePage.tsx",
+      "type": "page",
+      "loc": 284,
+      "exports": [
+        "ProfilePage"
+      ]
+    },
+    {
+      "id": "src/pages/RecruiterGuidePage.tsx",
+      "type": "page",
+      "loc": 154,
+      "exports": [
+        "RecruiterGuidePage"
+      ]
+    },
+    {
+      "id": "src/pages/RegisterPage.tsx",
+      "type": "page",
+      "loc": 237,
+      "exports": [
+        "RegisterPage"
+      ]
+    },
+    {
+      "id": "src/pages/TestPage.tsx",
+      "type": "page",
+      "loc": 842,
+      "exports": [
+        "TestPage"
+      ]
+    },
+    {
+      "id": "src/pages/ThankYouPage.tsx",
+      "type": "page",
+      "loc": 121,
+      "exports": [
+        "ThankYouPage"
+      ]
+    },
+    {
+      "id": "src/pages/__tests__/W1W4Pages.test.tsx",
+      "type": "module",
+      "loc": 207,
+      "exports": []
+    },
+    {
+      "id": "src/pages/__tests__/W6W8Pages.test.tsx",
+      "type": "module",
+      "loc": 400,
+      "exports": []
+    },
+    {
+      "id": "src/pages/__tests__/analytics.test.tsx",
+      "type": "module",
+      "loc": 108,
+      "exports": []
+    },
+    {
+      "id": "src/setupTests.ts",
+      "type": "module",
+      "loc": 44,
+      "exports": []
+    }
+  ],
+  "edges": [
+    {
+      "source": "firebase.json",
+      "target": "dist",
+      "kind": "serves"
+    },
+    {
+      "source": "firebase.pilot.json",
+      "target": "pilot_site",
+      "kind": "serves"
+    },
+    {
+      "source": "firestore.rules",
+      "target": "collection:assessments",
+      "kind": "references-collection"
+    },
+    {
+      "source": "firestore.rules",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "firestore.rules",
+      "target": "collection:creditAuditLog",
+      "kind": "references-collection"
+    },
+    {
+      "source": "firestore.rules",
+      "target": "collection:emailLog",
+      "kind": "references-collection"
+    },
+    {
+      "source": "firestore.rules",
+      "target": "collection:sessions",
+      "kind": "references-collection"
+    },
+    {
+      "source": "firestore.rules",
+      "target": "collection:smile4_pilot",
+      "kind": "references-collection"
+    },
+    {
+      "source": "firestore.rules",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/__tests__/admin-clients.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/archive-candidates.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/candidate-management.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/createAssessmentLink.benchmark.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/createAssessmentLink.benchmark.test.ts",
+      "target": "functions/src/mailer.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/createClient.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/mailer-log.test.ts",
+      "target": "functions/src/mailer.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/mailer.test.ts",
+      "target": "functions/src/mailer.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/psychometrics.test.ts",
+      "target": "functions/src/psychometrics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/registerRecruiter.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/resolveRecruiterId.test.ts",
+      "target": "functions/src/utils/auth.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/seeder-gate.test.ts",
+      "target": "functions/src/seeder.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/seeder-schema.test.ts",
+      "target": "functions/src/seeder.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/seeder.test.ts",
+      "target": "functions/src/seeder.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/session-bank-sources.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/session-bank-sources.test.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/session-parameterization.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/session-parameterization.test.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/session.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/session.test.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/smile.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/smile.test.ts",
+      "target": "functions/src/smile.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/stripe-checkout.test.ts",
+      "target": "functions/src/stripe.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/stripe.test.ts",
+      "target": "functions/src/stripe.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-identity.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-identity.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-identity.test.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-integration.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-integration.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-integration.test.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-strict.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission-strict.test.ts",
+      "target": "functions/src/submission.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submission.test.ts",
+      "target": "functions/src/submission.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submitAssessment.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submitAssessment.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submitAssessment.test.ts",
+      "target": "functions/src/mailer.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/submitAssessment.test.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/topUpCredits.test.ts",
+      "target": "functions/src/index.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/data/presift-bank.ts",
+      "target": "functions/src/data/presift-bank.json",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "collection:campaigns",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "collection:creditAuditLog",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "collection:sessions",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/mailer.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/seeder.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/smile.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/stripe.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/submission.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/index.ts",
+      "target": "functions/src/utils/auth.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/mailer.ts",
+      "target": "collection:emailLog",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/seeder.ts",
+      "target": "collection:assessments",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/seeder.ts",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/seeder.ts",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/session.ts",
+      "target": "functions/src/psychometrics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/stripe.ts",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "functions/src/submission.ts",
+      "target": "functions/src/psychometrics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/submission.ts",
+      "target": "functions/src/session.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/submission.ts",
+      "target": "functions/src/smile.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "pilot/smile4.html",
+      "target": "collection:smile4_pilot",
+      "kind": "references-collection"
+    },
+    {
+      "source": "pilot_site/smile4.html",
+      "target": "collection:smile4_pilot",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/backfill-client-ids.mjs",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/backfill-recruiter-id.mjs",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/backfill-recruiter-id.mjs",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/bootstrap-admin.mjs",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/migrate-auth.mjs",
+      "target": "collection:campaigns",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/migrate-auth.mjs",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/migrate-auth.mjs",
+      "target": "collection:sessions",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/migrate-auth.mjs",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "scripts/smile4_fetch.py",
+      "target": "collection:smile4_pilot",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/DevToolbar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/ImpersonationBanner.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/contexts/ImpersonationContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/AdminClientPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/AdminPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/CandidateDetailPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/DashboardPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/DemoPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/FinishSignInPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/LandingPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/LoginPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/PaymentPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/ProfilePage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/RecruiterGuidePage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/RegisterPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/TestPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
+      "target": "src/pages/ThankYouPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/AdminClientPage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/AdminClientPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/AdminClientPage.test.tsx",
+      "target": "src/pages/AdminClientPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/AdminPage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/AdminPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/AdminPage.test.tsx",
+      "target": "src/pages/AdminPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/DashboardPage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/DashboardPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/DashboardPage.test.tsx",
+      "target": "src/pages/DashboardPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/DevToolbar-wiring.test.tsx",
+      "target": "src/components/DevToolbar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/DevToolbar-wiring.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/DevToolbar.test.tsx",
+      "target": "src/components/DevToolbar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/DevToolbar.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/LandingPage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/LandingPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/LandingPage.test.tsx",
+      "target": "src/pages/LandingPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/PaymentPage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/PaymentPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/PaymentPage.test.tsx",
+      "target": "src/pages/PaymentPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/Psychometrics.test.ts",
+      "target": "src/lib/psychometrics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/RecruiterGuidePage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/RecruiterGuidePage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/RecruiterGuidePage.test.tsx",
+      "target": "src/pages/RecruiterGuidePage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/RegisterPage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/RegisterPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/RegisterPage.test.tsx",
+      "target": "src/pages/RegisterPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/TestPage.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/TestPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/TestPage.test.tsx",
+      "target": "src/pages/TestPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThankYouPage.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThankYouPage.test.tsx",
+      "target": "src/pages/ThankYouPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/App.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/pages/AdminClientPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/pages/AdminPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/pages/DashboardPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/pages/DemoPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/pages/LandingPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/ThemeToggleOverlay.test.tsx",
+      "target": "src/pages/PaymentPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/AppSidebar.tsx",
+      "target": "src/components/LanguageSwitcher.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/AppSidebar.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/AppSidebar.tsx",
+      "target": "src/components/ui/spinner.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/AppSidebar.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/AppSidebar.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/AppSidebar.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/AppSidebar.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/DevToolbar.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/DevToolbar.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ImpersonationBanner.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ImpersonationBanner.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ImpersonationBanner.tsx",
+      "target": "src/contexts/ImpersonationContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/LanguageSwitcher.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/LanguageSwitcher.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/LanguageSwitcher.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ThemeToggle.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ThemeToggle.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ThemeToggle.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/badge.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/button.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/card.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/checkbox.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/dialog.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/drawer.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/input.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/label.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/progress.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/spinner.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/switch.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/table.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ui/tooltip.tsx",
+      "target": "src/lib/utils.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/contexts/AuthContext.tsx",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/contexts/AuthContext.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/contexts/I18nContext.tsx",
+      "target": "src/lib/i18n.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/lib/i18n.ts",
+      "target": "src/locales/en.json",
+      "kind": "imports"
+    },
+    {
+      "source": "src/lib/i18n.ts",
+      "target": "src/locales/gr.json",
+      "kind": "imports"
+    },
+    {
+      "source": "src/main.tsx",
+      "target": "src/App.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/main.tsx",
+      "target": "src/index.css",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "collection:creditAuditLog",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/AppSidebar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/badge.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/checkbox.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/dialog.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/switch.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/table.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/contexts/ImpersonationContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/lib/fitBadge.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/pages/AdminPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminClientPage.tsx",
+      "target": "src/pages/DashboardPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/AppSidebar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/badge.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/dialog.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/spinner.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/switch.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/table.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/contexts/ImpersonationContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/AdminPage.tsx",
+      "target": "src/lib/fitBadge.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/components/AppSidebar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/components/ui/badge.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/lib/fitBadge.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/AppSidebar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/badge.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/checkbox.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/dialog.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/spinner.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/switch.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/table.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/contexts/ImpersonationContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/lib/analytics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/lib/fitBadge.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DashboardPage.tsx",
+      "target": "src/lib/psychometrics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DemoPage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DemoPage.tsx",
+      "target": "src/components/ui/badge.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DemoPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DemoPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/DemoPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/components/LanguageSwitcher.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/lib/analytics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/FinishSignInPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LandingPage.tsx",
+      "target": "src/components/LanguageSwitcher.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LandingPage.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LandingPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LandingPage.tsx",
+      "target": "src/lib/analytics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/components/LanguageSwitcher.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/LoginPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/components/AppSidebar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/contexts/ImpersonationContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/PaymentPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "collection:creditAuditLog",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "collection:users",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/AppSidebar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ui/spinner.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ui/table.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/contexts/AuthContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/contexts/ImpersonationContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ProfilePage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RecruiterGuidePage.tsx",
+      "target": "src/components/AppSidebar.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RecruiterGuidePage.tsx",
+      "target": "src/components/LanguageSwitcher.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RecruiterGuidePage.tsx",
+      "target": "src/components/ThemeToggle.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RecruiterGuidePage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RecruiterGuidePage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/components/LanguageSwitcher.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/components/ui/input.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/components/ui/label.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/lib/analytics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/RegisterPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "collection:candidates",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "collection:sessions",
+      "kind": "references-collection"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/components/ui/checkbox.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/components/ui/progress.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/lib/analytics.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/TestPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ThankYouPage.tsx",
+      "target": "src/components/ui/button.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ThankYouPage.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ThankYouPage.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ThankYouPage.tsx",
+      "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W1W4Pages.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W1W4Pages.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W1W4Pages.test.tsx",
+      "target": "src/pages/FinishSignInPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W1W4Pages.test.tsx",
+      "target": "src/pages/LoginPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W1W4Pages.test.tsx",
+      "target": "src/pages/PaymentPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W1W4Pages.test.tsx",
+      "target": "src/pages/RegisterPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W6W8Pages.test.tsx",
+      "target": "src/components/ui/tooltip.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W6W8Pages.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W6W8Pages.test.tsx",
+      "target": "src/pages/AdminPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W6W8Pages.test.tsx",
+      "target": "src/pages/DashboardPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/W6W8Pages.test.tsx",
+      "target": "src/pages/TestPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/__tests__/analytics.test.tsx",
+      "target": "src/lib/analytics.ts",
+      "kind": "imports"
+    }
+  ]
+}
