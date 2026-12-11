@@ -39,7 +39,12 @@ export function buildReference(
 ): ReferenceMeans | null {
   if (!raw || !raw.means) return null;
 
-  const bucketKey: 'male' | 'female' | 'all' = sex === 'male' ? 'male' : sex === 'female' ? 'female' : 'all';
+  // No declared sex -> no reference line at all. P.'s rule: men are compared
+  // with the men's sample, women with the women's, and a candidate without a
+  // declared sex gets no comparison rather than a stand-in "everyone" mean.
+  if (sex !== 'male' && sex !== 'female') return null;
+
+  const bucketKey: 'male' | 'female' = sex;
   const bucket = raw.means[bucketKey] ?? {};
   const n = bucketKey === 'male'
     ? raw.counts?.male ?? 0

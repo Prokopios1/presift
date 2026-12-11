@@ -20,7 +20,10 @@ describe('reference means', () => {
   it('picks the bucket that matches the declared sex', () => {
     expect(buildReference(raw(), 'male', t)?.means.PROS).toBe(3.4);
     expect(buildReference(raw(), 'female', t)?.means.PROS).toBe(3.8);
-    expect(buildReference(raw(), null, t)?.means.PROS).toBe(3.6);
+  });
+
+  it('omits the comparison entirely when no sex is declared', () => {
+    expect(buildReference(raw(), null, t)).toBeNull();
   });
 
   it('names the group so the sample is identifiable', () => {
