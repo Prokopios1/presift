@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useI18n } from '@/contexts/I18nContext';
-import { SMILE_REFERENCE, facetReference, smileReferencePercent } from '@/lib/referenceMeans';
+import { REFERENCE_SCORE, SMILE_REFERENCE, scalePercent, smileReferencePercent } from '@/lib/referenceMeans';
 import { hitMiss, sensitivity, sensitivityBand, wilsonPercent, type StoredSmileResult } from '@/lib/results';
 
 /**
@@ -27,15 +27,13 @@ export interface FacetMeta {
 
 interface Props {
   variant: 'candidate' | 'recruiter';
-  sex?: 'male' | 'female' | null;
   smile?: StoredSmileResult | null;
   ipipFacets?: Record<string, { mean: number | null }> | null;
   directionalMean?: number | null;
   facets: FacetMeta[];
-  band: (mean: number) => string;
 }
 
-export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directionalMean, facets, band }: Props) => {
+export const ResultSummary = ({ variant, smile, ipipFacets, directionalMean, facets }: Props) => {
   const { t } = useI18n();
   const table = hitMiss(smile);
   const sens = sensitivity(table);
@@ -158,7 +156,7 @@ export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directio
             {facets.map((facet) => {
               const mean = ipipFacets[facet.code]?.mean;
               const value = typeof mean === 'number' ? mean : null;
-              const refMean = facetReference(sex, facet.code);
+              // One reference mean for the whole profile (P.: no per-facet mean).
               return (
                 <div key={facet.code} className="flex items-center gap-2 text-sm">
                   <span className="w-56 shrink-0 truncate">{t(`candidate_detail.facet.${facet.code}`, facet.en)}</span>
@@ -167,13 +165,13 @@ export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directio
                       className={`h-full rounded ${facet.directional ? 'bg-blue-500' : 'bg-slate-400'}`}
                       style={{ width: value !== null ? `${((value - 1) / 4) * 100}%` : '0%' }}
                     />
-                    {typeof refMean === 'number' && (
+                    {(
                       <span
                         data-testid={`reference-tick-${facet.code}`}
-                        title={`${t('results.sample_marker', 'Sample mean')}: ${refMean.toFixed(1)}`}
+                        title={`${t('results.sample_marker', 'Sample mean')}: ${REFERENCE_SCORE.toFixed(1)}`}
                         className="absolute -top-1 h-4.5 w-0.5 bg-rose-500"
                         style={{
-                          left: `${((refMean - 1) / 4) * 100}%`,
+                          left: `${scalePercent(REFERENCE_SCORE)}%`,
                           height: '1.05rem',
                           marginTop: '-0.15rem',
                         }}
@@ -181,7 +179,11 @@ export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directio
                     )}
                   </div>
                   <span className="w-10 text-right font-mono text-xs">{value !== null ? value.toFixed(1) : '—'}</span>
-                  <span className="w-24 text-right text-xs text-slate-500">{value !== null ? band(value) : ''}</span>
+                  <span className="w-24 text-right text-xs text-slate-500">
+                    {value !== null
+                      ? t('results.scale_percent', '{p} %').replace('{p}', scalePercent(value).toFixed(1))
+                      : ''}
+                  </span>
                 </div>
               );
             })}

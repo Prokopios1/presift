@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { functions } from '@/lib/firebase';
 import { useI18n } from '@/contexts/I18nContext';
 import { ResultSummary } from '@/components/ResultSummary';
-import { IPIP_FACETS, facetBand } from '@/lib/ipip';
+import { IPIP_FACETS } from '@/lib/ipip';
 
 export const ThankYouPage = () => {
   const { t, setLanguage } = useI18n();
@@ -21,7 +21,6 @@ export const ThankYouPage = () => {
   // redirect. Absent when someone opens /thank-you directly — the panel then
   // simply does not render.
   const [result, setResult] = useState<{ smile?: any; ipip?: any } | null>(null);
-  const [sex, setSex] = useState<'male' | 'female' | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -34,8 +33,6 @@ export const ThankYouPage = () => {
     } catch {
       setResult(null);
     }
-    const declared = localStorage.getItem(`assessment_${candidateId}_gender`);
-    setSex(declared === 'male' || declared === 'female' ? declared : null);
   }, [candidateId]);
 
   useEffect(() => {
@@ -117,12 +114,10 @@ export const ThankYouPage = () => {
                 </p>
                 <ResultSummary
                   variant="candidate"
-                  sex={sex}
                   smile={result.smile}
                   ipipFacets={result.ipip?.facets}
                   directionalMean={result.ipip?.directionalMean}
                   facets={IPIP_FACETS}
-                  band={(m: number) => facetBand(m, t)}
                 />
               </div>
             )}

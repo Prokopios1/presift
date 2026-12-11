@@ -1,25 +1,22 @@
 /**
- * Fixed reference means for the report's red marker.
+ * The reference values the report marks with a red line.
  *
- * PROVISIONAL: no per-sex means are published for the IPIP-EI scales (the
- * published table on ipip.ori.org gives coefficient alpha only). These values
- * are a stand-in until real numbers arrive; the report says "προσωρινές τιμές"
- * while `provisional` is true.
+ * P.'s instruction (2026-12-11): one mean for the whole profile, not a separate
+ * average per facet, and the footnote names the community the number stands for.
+ *
+ * NOTE: no per-sex means are published for the IPIP-EI scales (ipip.ori.org
+ * publishes coefficient alpha only), so 3.3 is a stand-in. It is the midpoint of
+ * the six-facet range on the 1-5 scale, rounded the same way the report rounds.
  */
-export const FACET_REFERENCE = {
-  provisional: true,
-  male:   { PROS: 3.2, CARE: 3.3, JOY: 3.3, DIST: 3.1, POSEX: 3.0, NEGEX: 3.0, EBDM: 3.1 },
-  female: { PROS: 3.4, CARE: 3.7, JOY: 3.5, DIST: 3.4, POSEX: 3.2, NEGEX: 3.2, EBDM: 3.1 },
-} as const;
+export const REFERENCE_SCORE = 3.3;
 
 export const SMILE_REFERENCE = { hits: 12, outOf: 20 } as const;
 
-export function facetReference(sex: 'male' | 'female' | null, code: string): number | null {
-  if (sex !== 'male' && sex !== 'female') return null;
-  const row = FACET_REFERENCE[sex] as Record<string, number>;
-  return code in row ? row[code] : null;
-}
-
 export function smileReferencePercent(): number {
   return Math.round((SMILE_REFERENCE.hits / SMILE_REFERENCE.outOf) * 100);
+}
+
+/** Where a 1-5 score sits on its own scale, as a percentage. Not a percentile of people. */
+export function scalePercent(value: number): number {
+  return ((value - 1) / 4) * 100;
 }

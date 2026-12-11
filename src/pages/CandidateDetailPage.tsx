@@ -12,7 +12,8 @@ import { db, functions } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { type TFn } from '@/lib/fitBadge';
-import { IPIP_FACETS, facetBand } from '@/lib/ipip';
+import { IPIP_FACETS } from '@/lib/ipip';
+import { scalePercent } from '@/lib/referenceMeans';
 import { ResultSummary } from '@/components/ResultSummary';
 
 // ── Interpretation helpers ───────────────────────────────────────────────────
@@ -182,10 +183,8 @@ export const CandidateDetailPage = () => {
           {selectedCandidate.scoreResult?.smile && (
             <ResultSummary
               variant="recruiter"
-              sex={selectedCandidate.gender === 'male' || selectedCandidate.gender === 'female' ? selectedCandidate.gender : null}
               smile={selectedCandidate.scoreResult.smile}
               facets={IPIP_FACETS}
-              band={(m: number) => facetBand(m, t)}
             />
           )}
 
@@ -228,7 +227,7 @@ export const CandidateDetailPage = () => {
                         <div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} />
                       </div>
                       <div className="flex justify-between text-[10px] text-slate-500 mt-1">
-                        <span>{typeof mean === 'number' ? facetBand(mean, t) : ''}</span>
+                        <span>{typeof mean === 'number' ? `${scalePercent(mean).toFixed(1)} %` : ''}</span>
                         <span>
                           {facet.directional
                             ? t('candidate_detail.facet.directional', 'has a direction')

@@ -1,38 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { FACET_REFERENCE, facetReference, smileReferencePercent } from '@/lib/referenceMeans';
+import { REFERENCE_SCORE, scalePercent, smileReferencePercent } from '@/lib/referenceMeans';
 
 describe('referenceMeans', () => {
-  it('returns the male row for "male"', () => {
-    // Arrange
-    const codes = Object.keys(FACET_REFERENCE.male) as (keyof typeof FACET_REFERENCE.male)[];
-    // Act
-    const results = codes.map((code) => facetReference('male', code));
-    // Assert
-    expect(results).toEqual(codes.map((code) => FACET_REFERENCE.male[code]));
+  it('uses one reference mean for the whole profile, not one per facet', () => {
+    // Arrange & Act & Assert
+    expect(REFERENCE_SCORE).toBe(3.3);
   });
 
-  it('returns the female row for "female"', () => {
-    // Arrange
-    const codes = Object.keys(FACET_REFERENCE.female) as (keyof typeof FACET_REFERENCE.female)[];
-    // Act
-    const results = codes.map((code) => facetReference('female', code));
+  it('places a score on its own 1-5 scale as an exact percentage', () => {
+    // Arrange & Act
+    const score3_5 = scalePercent(3.5);
+    const score2_7 = scalePercent(2.7);
+    const score4 = scalePercent(4);
     // Assert
-    expect(results).toEqual(codes.map((code) => FACET_REFERENCE.female[code]));
-  });
-
-  it('returns null when sex is null or unknown and when facet code is missing', () => {
-    // Arrange
-    const invalidSex = 'other' as unknown as null;
-    // Act
-    const fromNull = facetReference(null, 'PROS');
-    const fromBadSex = facetReference(invalidSex, 'PROS');
-    const fromEmptyCode = facetReference('male', '');
-    const fromUnknownCode = facetReference('female', 'UNKNOWN');
-    // Assert
-    expect(fromNull).toBeNull();
-    expect(fromBadSex).toBeNull();
-    expect(fromEmptyCode).toBeNull();
-    expect(fromUnknownCode).toBeNull();
+    expect(score3_5).toBeCloseTo(62.5, 5);
+    expect(score2_7).toBeCloseTo(42.5, 5);
+    expect(score4).toBeCloseTo(75, 5);
   });
 
   it('computes smileReferencePercent() as 60', () => {
