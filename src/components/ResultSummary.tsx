@@ -152,7 +152,7 @@ export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directio
           <CardContent className="space-y-2">
             {typeof directionalMean === 'number' && (
               <p className="text-xs text-slate-500 mb-2">
-                {t('results.ipip_mean', 'Mean of the six directional facets: {v}').replace('{v}', directionalMean.toFixed(1))}
+                {t('results.ipip_mean', 'Score across the six directional facets: {v}').replace('{v}', directionalMean.toFixed(1))}
               </p>
             )}
             {facets.map((facet) => {

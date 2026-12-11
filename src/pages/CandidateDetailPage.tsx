@@ -172,7 +172,7 @@ export const CandidateDetailPage = () => {
               <CardHeader><CardTitle className="text-sm text-slate-500">{t("candidate_detail.profile", "IPIP-EI profile")}</CardTitle></CardHeader>
               <CardContent>
                 <p className="text-3xl font-bold">{typeof ipipProfile?.directionalMean === 'number' ? ipipProfile.directionalMean.toFixed(1) : '—'}<span className="text-sm font-normal text-slate-500"> / 5</span></p>
-                <p className="text-sm font-semibold mt-1">{t("candidate_detail.profile_note", "Mean of the six directional facets")}</p>
+                <p className="text-sm font-semibold mt-1">{t("candidate_detail.profile_note", "Score across the six directional facets")}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{t("candidate_detail.profile_desc", "A self-report profile, not a percentile and not a verdict. No Greek norms exist for this form.")}</p>
               </CardContent>
             </Card>
