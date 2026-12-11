@@ -931,11 +931,14 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
   try {
     const validData = validateSubmission(data, bank);
 
-    // Declared sex, used only to select the matching reference mean. Binary by
-    // product decision; anything else is stored as null, never guessed.
+    // Declared sex is mandatory: it selects the reference mean the report draws,
+    // so a submission without it would produce a report with no comparison at
+    // all. Binary by product decision; anything else is rejected, never guessed.
     const rawGender = data?.gender;
-    const gender: "male" | "female" | null =
-      rawGender === "male" || rawGender === "female" ? rawGender : null;
+    if (rawGender !== "male" && rawGender !== "female") {
+      throw new functions.https.HttpsError("invalid-argument", "ERR_GENDER_REQUIRED");
+    }
+    const gender: "male" | "female" = rawGender;
 
     const sessionDoc = await admin.firestore().collection("sessions").doc(validData.sessionId).get();
     if (!sessionDoc.exists) {

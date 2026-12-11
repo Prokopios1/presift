@@ -65,6 +65,7 @@ const ICAR_IDS = bank.ipip.items.map((i) => i.id);
 const validPayload = () => ({
   sessionId: 'sess_notify_123',
   ipip: ICAR_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
+  gender: 'male' as const,
 });
 
 describe('submitAssessment logic and recruiter completion notification', () => {

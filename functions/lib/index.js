@@ -886,10 +886,14 @@ exports.startSession = functions.https.onCall(async (data, _context) => {
 exports.submitAssessment = functions.https.onCall(async (data, _context) => {
     try {
         const validData = (0, submission_1.validateSubmission)(data, presift_bank_1.bank);
-        // Declared sex, used only to select the matching reference mean. Binary by
-        // product decision; anything else is stored as null, never guessed.
+        // Declared sex is mandatory: it selects the reference mean the report draws,
+        // so a submission without it would produce a report with no comparison at
+        // all. Binary by product decision; anything else is rejected, never guessed.
         const rawGender = data?.gender;
-        const gender = rawGender === "male" || rawGender === "female" ? rawGender : null;
+        if (rawGender !== "male" && rawGender !== "female") {
+            throw new functions.https.HttpsError("invalid-argument", "ERR_GENDER_REQUIRED");
+        }
+        const gender = rawGender;
         const sessionDoc = await admin.firestore().collection("sessions").doc(validData.sessionId).get();
         if (!sessionDoc.exists) {
             throw new functions.https.HttpsError("not-found", "This test session has expired or already been submitted.");

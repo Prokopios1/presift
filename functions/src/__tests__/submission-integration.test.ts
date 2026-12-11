@@ -9,6 +9,7 @@ const ICAR_IDS = bank.ipip.items.map((i) => i.id);
 const validPayload = () => ({
   sessionId: 'sess_abc123',
   ipip: ICAR_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
+  gender: 'male' as const,
 });
 
 // Mock Firestore

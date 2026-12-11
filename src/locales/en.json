@@ -602,5 +602,6 @@
   "results.sample_insufficient": "Group: {label} — n={n}. Ten completed assessments are needed before a mean is drawn.",
   "results.group_male": "Men",
   "results.group_female": "Women",
-  "results.group_all": "All candidates"
+  "results.group_all": "All candidates",
+  "error.ERR_GENDER_REQUIRED": "Declare your sex before submitting the assessment."
 }

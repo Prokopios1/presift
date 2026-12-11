@@ -58,6 +58,7 @@ function validPayload(sessionId: string) {
   return {
     sessionId,
     ipip: bank.ipip.items.map((i) => ({ itemId: i.id, value: 3 })),
+    gender: 'male' as const,
   };
 }
 
@@ -96,6 +97,36 @@ describe('startSession identity capture', () => {
     expect(sessionDoc).toBeTruthy();
     expect(sessionDoc.candidateName).toBe('');
     expect(sessionDoc.candidateRecruiterId).toBe('');
+  });
+});
+
+describe('submitAssessment sex requirement', () => {
+  beforeEach(() => {
+    holder.fs = createFakeFirestore({
+      candidates: {
+        assess_gender: {
+          name: 'Prokopios', email: 'p@example.com', appliedRole: 'Consultant',
+          recruiterId: 'demo_recruiter', status: 'Invited',
+        },
+      },
+    });
+  });
+
+  it('rejects a submission that does not declare a sex', async () => {
+    const started: any = await (startSession as any).run({ assessmentId: 'assess_gender' }, {});
+    const payload: any = validPayload(started.sessionId);
+    delete payload.gender;
+    const err: any = await (submitAssessment as any).run(payload, {}).catch((e: any) => e);
+    expect(err?.message).toContain('ERR_GENDER_REQUIRED');
+  });
+
+  it('accepts the same submission once a sex is declared', async () => {
+    const started: any = await (startSession as any).run({ assessmentId: 'assess_gender' }, {});
+    const res: any = await (submitAssessment as any).run(validPayload(started.sessionId), {});
+    expect(res.success).toBe(true);
+    // the declared sex reaches the candidate document
+    const cand = holder.fs._store.get('candidates/assess_gender');
+    expect(cand?.gender).toBe('male');
   });
 });
 

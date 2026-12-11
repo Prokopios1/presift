@@ -602,5 +602,6 @@
   "results.sample_insufficient": "Ομάδα: {label} — n={n}. Χρειάζονται 10 ολοκληρωμένες αξιολογήσεις για να σχεδιαστεί μέσος όρος.",
   "results.group_male": "Άνδρες",
   "results.group_female": "Γυναίκες",
-  "results.group_all": "Όλοι οι υποψήφιοι"
+  "results.group_all": "Όλοι οι υποψήφιοι",
+  "error.ERR_GENDER_REQUIRED": "Δηλώστε φύλο για να υποβληθεί η αξιολόγηση."
 }

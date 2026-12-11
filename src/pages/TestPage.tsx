@@ -304,7 +304,10 @@ export const TestPage = () => {
       navigate(`/thank-you?lang=${langParam}&c=${assessmentId}`);
     } catch (err: any) {
       isSubmitting.current = false;
-      if (err?.code === 'not-found' || err?.code === 'functions/not-found' || err?.message?.includes('not found')) {
+      if (String(err?.message || '').includes('ERR_GENDER_REQUIRED')) {
+        alert(t('error.ERR_GENDER_REQUIRED', 'Δηλώστε φύλο για να υποβληθεί η αξιολόγηση.'));
+        setStage('landing');
+      } else if (err?.code === 'not-found' || err?.code === 'functions/not-found' || err?.message?.includes('not found')) {
         alert(t('testpage.alert.9', 'This test session has expired or is invalid — please start a new assessment.'));
         clearLocalStorage();
         navigate('/');
