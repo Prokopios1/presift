@@ -47,7 +47,6 @@ const renderPanel = (variant: 'candidate' | 'recruiter') =>
         variant={variant}
         smile={smile as any}
         ipipFacets={facets as any}
-        directionalMean={3.35}
         facets={IPIP_FACETS}
       />
     </I18nProvider>

@@ -29,11 +29,10 @@ interface Props {
   variant: 'candidate' | 'recruiter';
   smile?: StoredSmileResult | null;
   ipipFacets?: Record<string, { mean: number | null }> | null;
-  directionalMean?: number | null;
   facets: FacetMeta[];
 }
 
-export const ResultSummary = ({ variant, smile, ipipFacets, directionalMean, facets }: Props) => {
+export const ResultSummary = ({ variant, smile, ipipFacets, facets }: Props) => {
   const { t } = useI18n();
   const table = hitMiss(smile);
   const sens = sensitivity(table);
@@ -156,11 +155,9 @@ export const ResultSummary = ({ variant, smile, ipipFacets, directionalMean, fac
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {typeof directionalMean === 'number' && (
-              <p className="text-xs text-slate-500 mb-2">
-                {t('results.ipip_mean', 'Score across the six directional facets: {v}').replace('{v}', directionalMean.toFixed(1))}
-              </p>
-            )}
+            <p className="text-xs text-slate-500 mb-2">
+              {t('results.ipip_mean', 'Score across the six facets')}
+            </p>
             {facets.map((facet) => {
               const mean = ipipFacets[facet.code]?.mean;
               const value = typeof mean === 'number' ? mean : null;

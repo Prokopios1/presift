@@ -116,7 +116,6 @@ export const ThankYouPage = () => {
                   variant="candidate"
                   smile={result.smile}
                   ipipFacets={result.ipip?.facets}
-                  directionalMean={result.ipip?.directionalMean}
                   facets={IPIP_FACETS}
                 />
               </div>

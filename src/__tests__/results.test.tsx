@@ -131,7 +131,6 @@ describe('ResultSummary reference markers and copy', () => {
           variant="candidate"
           smile={sampleSmile}
           ipipFacets={sampleFacets}
-          directionalMean={3.5}
           facets={IPIP_FACETS}
         />
       </I18nProvider>
@@ -156,7 +155,6 @@ describe('ResultSummary reference markers and copy', () => {
           variant="candidate"
           smile={sampleSmile}
           ipipFacets={sampleFacets}
-          directionalMean={3.5}
           facets={IPIP_FACETS}
         />
       </I18nProvider>
