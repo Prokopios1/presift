@@ -78,7 +78,7 @@ describe('TestPage pre-test gate', () => {
     expect(screen.getByText(/Question 2 of 24/)).toBeTruthy();
   });
 
-  it('renders Smile Stage 2 instructions with Go button after completing ICAR', async () => {
+  it('renders the smile stage instructions with a Go button after the 24 statements', async () => {
     vi.mocked(httpsCallable).mockReturnValueOnce((() => Promise.resolve({
       data: {
         sessionId: 'sess_smile_123',
@@ -100,7 +100,7 @@ describe('TestPage pre-test gate', () => {
     fireEvent.click(checkbox);
     fireEvent.click(btn);
     
-    expect(await screen.findByText(/Stage 3: Emotion Perception \(EPA\)/i)).toBeTruthy();
+    expect(await screen.findByText(/Stage 2: Emotion Perception \(EPA\)/i)).toBeTruthy();
     expect(screen.getByText(/In this short task you'll see a series of facial expressions/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Go/i })).toBeTruthy();
   });

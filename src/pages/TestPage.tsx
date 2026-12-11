@@ -570,7 +570,7 @@ export const TestPage = () => {
     if ((stage === 'smile_trials' || smileStage === 'trials') && currentSmileTrial) {
       return (
         <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col select-none">
-          <header className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900">
+          <header className="px-3 py-2 border-b border-slate-800 flex justify-between items-center bg-slate-900">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="sm" className="bg-slate-800 text-slate-100 border-slate-600 hover:bg-slate-700 hover:text-white disabled:text-slate-500" onClick={() => navigate(-1)}><ArrowLeft className="w-4 h-4 mr-1" /> {t("test_page.back", "Back")}</Button>
@@ -591,8 +591,9 @@ export const TestPage = () => {
             </div>
           </header>
 
-          <main className="flex-1 flex flex-col items-center justify-center p-6 space-y-6 max-w-4xl mx-auto w-full">
-            <div className="relative w-full max-w-2xl bg-black rounded-xl overflow-hidden shadow-2xl border border-slate-800 aspect-video flex items-center justify-center">
+          <main className="flex-1 min-h-0 flex flex-col items-center gap-3 p-3 w-full">
+            {/* The clip gets the whole screen: no width cap, no crop. */}
+            <div className="relative flex-1 min-h-0 w-full bg-black rounded-xl overflow-hidden shadow-2xl border border-slate-800 flex items-center justify-center">
               <video
                 key={currentSmileTrial.trialId}
                 ref={videoRef}
@@ -601,23 +602,22 @@ export const TestPage = () => {
                 playsInline
                 preload="auto"
                 muted
-                className="w-full h-full object-cover"
+                className="h-full w-full object-contain"
               />
-
             </div>
 
-            <div className="w-full max-w-2xl flex flex-col items-center space-y-4">
+            <div className="w-full max-w-5xl flex flex-col items-center gap-2">
               <div className="text-center">
                 <h3 className="text-lg font-medium text-slate-200">{t("test_page.smile_question", "Does this expression look spontaneous or posed?")}</h3>
                 <p className="text-xs text-slate-400 mt-1">{t("test.video.instruct", "Once the clip finishes playing, choose whether the expression looks spontaneous or posed.")}</p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+              <div className="grid grid-cols-2 gap-3 w-full">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       variant="outline"
-                      className="h-auto min-h-16 py-3 text-base leading-tight whitespace-normal text-center border-emerald-500/50 bg-emerald-950/40 hover:bg-emerald-600 text-emerald-100 font-semibold"
+                      className="h-auto min-h-14 py-2 text-base leading-tight whitespace-normal text-center border-emerald-500/50 bg-emerald-950/40 hover:bg-emerald-600 text-emerald-100 font-semibold"
                       onClick={() => recordSmileAnswer('genuine')}
                     >
                       {t("test_page.genuine", "Spontaneous")}
@@ -630,7 +630,7 @@ export const TestPage = () => {
                   <TooltipTrigger asChild>
                     <Button
                       variant="outline"
-                      className="h-auto min-h-16 py-3 text-base leading-tight whitespace-normal text-center border-rose-500/50 bg-rose-950/40 hover:bg-rose-600 text-rose-100 font-semibold"
+                      className="h-auto min-h-14 py-2 text-base leading-tight whitespace-normal text-center border-rose-500/50 bg-rose-950/40 hover:bg-rose-600 text-rose-100 font-semibold"
                       onClick={() => recordSmileAnswer('fake')}
                     >
                       {t("test_page.fake", "Posed")}
@@ -639,8 +639,6 @@ export const TestPage = () => {
                   <TooltipContent>{t("test.btn.posed", "Spontaneous or posed?")}</TooltipContent>
                 </Tooltip>
               </div>
-
-
             </div>
           </main>
         </div>
