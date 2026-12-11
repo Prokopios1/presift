@@ -25,8 +25,6 @@ function validateSubmission(payload, bank) {
         throw new SubmissionError('ERR_MISSING_SESSION_ID');
     if (!Array.isArray(payload.icar) || payload.icar.length !== bank.cognitive.items.length)
         throw new SubmissionError('ERR_INVALID_ICAR_ARRAY');
-    if (!Array.isArray(payload.wleis) || payload.wleis.length !== bank.wleis.items.length)
-        throw new SubmissionError('ERR_INVALID_WLEIS_ARRAY');
     const icarIds = new Set();
     const normalizedIcar = [];
     for (const item of payload.icar) {
@@ -43,28 +41,6 @@ function validateSubmission(payload, bank) {
             throw new SubmissionError(`ERR_INVALID_SELECTED_INDEX`);
         }
         normalizedIcar.push({ itemId: item.itemId, selectedIndex: item.selectedIndex });
-    }
-    const wleisIds = new Set();
-    const normalizedWleis = [];
-    for (const item of payload.wleis) {
-        if ('correctAnswerKey' in item || 'correctIndex' in item || 'irt' in item || 'difficulty' in item || 'parameterization' in item) {
-            throw new SubmissionError('ERR_FORBIDDEN_KEY');
-        }
-        const bankItem = bank.wleis.items.find(i => i.id === item.itemId);
-        if (!bankItem)
-            throw new SubmissionError(`ERR_UNKNOWN_WLEIS_ITEM`);
-        if (wleisIds.has(item.itemId))
-            throw new SubmissionError(`ERR_DUPLICATE_WLEIS_ITEM`);
-        wleisIds.add(item.itemId);
-        if (item.value !== null && (!Number.isInteger(item.value) || item.value < 1 || item.value > 7)) {
-            throw new SubmissionError(`ERR_INVALID_LIKERT_VALUE`);
-        }
-        normalizedWleis.push({
-            itemId: item.itemId,
-            value: item.value || 4, // default to neutral if null
-            subscale: bankItem.subscale,
-            reverse: bankItem.reverse
-        });
     }
     let smileAnswers = undefined;
     const rawSmile = payload.smileAnswers || payload.smile;
@@ -84,7 +60,6 @@ function validateSubmission(payload, bank) {
     return {
         sessionId: payload.sessionId,
         icar: normalizedIcar,
-        wleis: normalizedWleis,
         ...(smileAnswers !== undefined ? { smileAnswers } : {}),
     };
 }
@@ -103,6 +78,6 @@ function processSubmission(submission, sessionKeys) {
         responseVector.push(isCorrect);
         irtParams.push(sessionKey.irt);
     }
-    return (0, psychometrics_1.evaluateCandidate)(responseVector, submission.wleisAnswers, irtParams);
+    return (0, psychometrics_1.evaluateCandidate)(responseVector, irtParams);
 }
 //# sourceMappingURL=submission.js.map

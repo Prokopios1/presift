@@ -4,13 +4,6 @@ export interface IrtParams {
   c: number;
 }
 
-export interface WleisAnswer {
-  itemId?: string;
-  subscale: 'SEA' | 'OEA' | 'UOE' | 'ROE';
-  value: number;
-  reverse: boolean;
-}
-
 export interface ScoringResult {
   icar: {
     rawScore: number;
@@ -22,15 +15,6 @@ export interface ScoringResult {
       numerical: number;
       verbal: number;
       abstract: number;
-    };
-  };
-  wleis: {
-    rawScores: {
-      SEA: number;
-      OEA: number;
-      UOE: number;
-      ROE: number;
-      Total: number;
     };
   };
 }
@@ -124,24 +108,8 @@ export function mapToScale(theta: number): { standardScore: number; percentile: 
   return { standardScore, percentile };
 }
 
-export function scoreWleis(answers: WleisAnswer[]): { SEA: number; OEA: number; UOE: number; ROE: number; Total: number } {
-  const rawScores = { SEA: 0, OEA: 0, UOE: 0, ROE: 0, Total: 0 };
-  
-  for (const ans of answers) {
-    if (!['SEA', 'OEA', 'UOE', 'ROE'].includes(ans.subscale)) {
-      throw new PsychometricError(`Invalid subscale: ${ans.subscale}`);
-    }
-    const val = transformLikert(ans.value, ans.reverse);
-    rawScores[ans.subscale] += val;
-    rawScores.Total += val;
-  }
-  
-  return rawScores;
-}
-
 export function evaluateCandidate(
   responseVector: number[],
-  wleisAnswers: WleisAnswer[],
   params: IrtParams[],
   domains?: string[]
 ): ScoringResult {
@@ -149,8 +117,6 @@ export function evaluateCandidate(
   const { standardScore, percentile } = mapToScale(theta);
 
   const rawScore = responseVector.reduce((sum, val) => sum + val, 0);
-
-  const wleisScores = scoreWleis(wleisAnswers);
 
   let domainScores: { numerical: number; verbal: number; abstract: number } | undefined;
   if (domains && domains.length === responseVector.length) {
@@ -173,8 +139,5 @@ export function evaluateCandidate(
       percentile,
       ...(domainScores ? { domainScores } : {}),
     },
-    wleis: {
-      rawScores: wleisScores
-    }
   };
 }

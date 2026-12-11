@@ -29,7 +29,7 @@ export function buildDemoData() {
     { active: true, roleTitle: "Product Designer" },
   ];
 
-  const score = (pct: number, std: number, sea = 22, oea = 20, uoe = 21, roe = 19) => ({
+  const score = (pct: number, std: number) => ({
     icar: {
       rawScore: Math.round(pct / 6.25),
       maxRawScore: 16,
@@ -39,26 +39,25 @@ export function buildDemoData() {
       standardError: 0.5,
       domainScores: { numerical: Math.round(pct / 25), verbal: Math.round(pct / 30), abstract: Math.round(pct / 28), spatial: Math.round(pct / 26) },
     },
-    wleis: { rawScores: { SEA: sea, OEA: oea, UOE: uoe, ROE: roe, Total: sea + oea + uoe + roe } },
   });
 
   const now = new Date().toISOString();
 
   const candidates = [
     // 2x 🟢 Strong Fit
-    { name: "Alice Strong", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1800, isLocked: false, email: "alice@example.com", integrityEvents: [], fitBadge: "🟢 Strong Fit", scoreResult: score(95, 125, 26, 24, 25, 27) },
-    { name: "Bob Stronger", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2000, isLocked: false, email: "bob@example.com", integrityEvents: [], fitBadge: "🟢 Strong Fit", scoreResult: score(90, 120, 24, 22, 23, 25) },
+    { name: "Alice Strong", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1800, isLocked: false, email: "alice@example.com", integrityEvents: [], fitBadge: "🟢 Strong Fit", scoreResult: score(95, 125) },
+    { name: "Bob Stronger", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2000, isLocked: false, email: "bob@example.com", integrityEvents: [], fitBadge: "🟢 Strong Fit", scoreResult: score(90, 120) },
     // 3x 🟡 Conditional Fit
-    { name: "Charlie Conditional", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1500, isLocked: false, email: "charlie@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(70, 108, 20, 18, 19, 17) },
-    { name: "Dave Conditional", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1600, isLocked: false, email: "dave@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(65, 106, 18, 16, 20, 18) },
-    { name: "Eve Conditional", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 1700, isLocked: false, email: "eve@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(55, 102, 17, 19, 16, 15) },
+    { name: "Charlie Conditional", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1500, isLocked: false, email: "charlie@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(70, 108) },
+    { name: "Dave Conditional", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1600, isLocked: false, email: "dave@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(65, 106) },
+    { name: "Eve Conditional", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 1700, isLocked: false, email: "eve@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(55, 102) },
     // 2x 🔴 Low Fit
-    { name: "Grace Low", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1900, isLocked: false, email: "grace@example.com", integrityEvents: [], fitBadge: "🔴 Low Fit", scoreResult: score(20, 87, 12, 10, 11, 13) },
-    { name: "Ivan Low", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2100, isLocked: false, email: "ivan@example.com", integrityEvents: [], fitBadge: "🔴 Low Fit", scoreResult: score(15, 83, 10, 11, 9, 12) },
+    { name: "Grace Low", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1900, isLocked: false, email: "grace@example.com", integrityEvents: [], fitBadge: "🔴 Low Fit", scoreResult: score(20, 87) },
+    { name: "Ivan Low", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2100, isLocked: false, email: "ivan@example.com", integrityEvents: [], fitBadge: "🔴 Low Fit", scoreResult: score(15, 83) },
     // 1x 🔒 Paywall/Locked
     { name: "Frank Pending", appliedRole: "Senior Frontend Engineer", status: "Pending", completionDate: now, duration: 0, isLocked: true, email: "frank@example.com", integrityEvents: [], fitBadge: "🔒 Locked", scoreResult: score(50, 100) },
     // 1x ⚠️ Integrity Flag
-    { name: "Harry Flag", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1850, isLocked: false, email: "harry@example.com", integrityEvents: [{ type: "blur", at: Date.now() - 10000 }, { type: "blur", at: Date.now() - 5000 }, { type: "blur", at: Date.now() - 1000 }], fitBadge: "⚠️ Integrity Flag", scoreResult: score(35, 93, 14, 13, 12, 11) },
+    { name: "Harry Flag", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1850, isLocked: false, email: "harry@example.com", integrityEvents: [{ type: "blur", at: Date.now() - 10000 }, { type: "blur", at: Date.now() - 5000 }, { type: "blur", at: Date.now() - 1000 }], fitBadge: "⚠️ Integrity Flag", scoreResult: score(35, 93) },
   ];
 
   return { recruiter, adminUser, assessments, candidates };

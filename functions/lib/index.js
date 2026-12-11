@@ -763,7 +763,6 @@ exports.startSession = functions.https.onCall(async (data, _context) => {
         return {
             sessionId: session.sessionId,
             items: localized.items,
-            wleisItems: localized.wleisItems,
             ...(hasCandidateLang ? { lang: candidateLang } : {}),
             sessionToken,
             smileTask: session.smileTask,
@@ -787,14 +786,11 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
         const submission = {
             sessionId: validData.sessionId,
             answers: validData.icar,
-            wleisAnswers: validData.wleis,
             smileAnswers: validData.smileAnswers,
         };
         const scoreResult = (0, submission_1.processSubmission)(submission, keys);
         let smileScoringResult = null;
         if (validData.smileAnswers && presift_bank_1.bank.smileTask?.trials) {
-            // WLEIS OEA is a sum of 4 items (each 1-5), so mean is already on the 1-5 scale.
-            const rawOea = scoreResult.wleis?.rawScores?.OEA !== undefined ? (scoreResult.wleis.rawScores.OEA / 4) : 4.0;
             const smileTrials = presift_bank_1.bank.smileTask.trials
                 .filter((t) => !t.isPractice)
                 .map((t) => ({
@@ -803,7 +799,7 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
                 end: t.end,
                 groundTruth: (t.groundTruth === 'fake' ? 'fake' : 'genuine'),
             }));
-            smileScoringResult = (0, smile_1.scoreSmileTask)(validData.smileAnswers, smileTrials, rawOea);
+            smileScoringResult = (0, smile_1.scoreSmileTask)(validData.smileAnswers, smileTrials);
         }
         // Compute per-domain correct counts using bank domain tags + session keys
         const domainCounts = { numerical: 0, verbal: 0, abstract: 0 };
@@ -855,9 +851,6 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
                 },
                 ...(smileScoringResult ? { smile: smileScoringResult } : {}),
             },
-            ...(Array.isArray(validData.wleis) && validData.wleis.length > 0
-                ? { wleisAnswers: validData.wleis.map((a) => ({ itemId: a.itemId, value: a.value })) }
-                : {}),
             ...(smileScoringResult ? { smileResult: smileScoringResult } : {}),
             fitBadge,
             status: "Completed",

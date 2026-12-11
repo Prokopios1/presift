@@ -1,6 +1,6 @@
 {
     "$schema": "presift-bank.schema.json",
-    "schemaVersion": "1.0.0",
+    "schemaVersion": "1.1.0",
     "platform": "PreSift",
     "generatedAt": "2026-08-06T12:47:00Z",
     "notes": [
@@ -8,8 +8,8 @@
         "IRT model: 3PL (a = discrimination, b = difficulty on the logit scale, c = pseudo-guessing). Theta is on the N(0,1) logit scale.",
         "Scale mapping: percentileRank = Phi(theta)*100 (0-100); standardScore = 100 + 15*z (baseline mean 100, SD 15). Both interpretations of the spec are emitted.",
         "This is an 11-item adapted cognitive scale (numerical/verbal/abstract; spatial excluded) and not verbatim copyrighted ICAR items.",
-        "WLEIS items are construct-parallel originals (4 subscales x 4 items). The original WLEIS is copyrighted (Wong & Law, 2002); replace with licensed items for commercial use.",
-        "All templates and answer keys are server-side only. Clients receive fully resolved session instances (see antiCheat)."
+        "All templates and answer keys are server-side only. Clients receive fully resolved session instances (see antiCheat).",
+        "WLEIS-16 removed in schema 1.1.0: unlicensed for commercial use and superseded. The candidate flow is ICAR + smile task only."
     ],
     "norming": {
         "baseline": {
@@ -1315,171 +1315,6 @@
                     },
                     "correctIndex": 0
                 }
-            }
-        ]
-    },
-    "wleis": {
-        "subscales": {
-            "SEA": "Self-Emotion Appraisal",
-            "OEA": "Others' Emotion Appraisal",
-            "UOE": "Use of Emotion",
-            "ROE": "Regulation of Emotion"
-        },
-        "itemsPerSubscale": 4,
-        "likert": {
-            "min": 1,
-            "max": 7,
-            "labels": {
-                "1": "Strongly Disagree",
-                "4": "Neutral",
-                "7": "Strongly Agree"
-            }
-        },
-        "reverseScoring": "transformed = (min + max) - original = 8 - original",
-        "items": [
-            {
-                "id": "WLEIS-SEA-01",
-                "subscale": "SEA",
-                "item": {
-                    "en": "I have a good sense of why I feel the emotions I feel.",
-                    "el": "Έχω καλή αίσθηση του γιατί νιώθω τα συναισθήματα που νιώθω."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-SEA-02",
-                "subscale": "SEA",
-                "item": {
-                    "en": "I really understand what I am feeling.",
-                    "el": "Καταλαβαίνω πραγματικά τι νιώθω."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-SEA-03",
-                "subscale": "SEA",
-                "item": {
-                    "en": "I am often confused about my own feelings.",
-                    "el": "Συχνά μπερδεύομαι με τα συναισθήματά μου."
-                },
-                "reverse": true
-            },
-            {
-                "id": "WLEIS-SEA-04",
-                "subscale": "SEA",
-                "item": {
-                    "en": "I can always tell exactly how I am feeling.",
-                    "el": "Μπορώ πάντα να πω ακριβώς πώς νιώθω."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-OEA-01",
-                "subscale": "OEA",
-                "item": {
-                    "en": "I always know my friends' emotions from their behavior.",
-                    "el": "Καταλαβαίνω πάντα τα συναισθήματα των φίλων μου από τη συμπεριφορά τους."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-OEA-02",
-                "subscale": "OEA",
-                "item": {
-                    "en": "I am a good observer of others' emotions.",
-                    "el": "Είμαι καλός παρατηρητής των συναισθημάτων των άλλων."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-OEA-03",
-                "subscale": "OEA",
-                "item": {
-                    "en": "I find it hard to understand why other people feel the way they do.",
-                    "el": "Δυσκολεύομαι να καταλάβω γιατί οι άλλοι νιώθουν όπως νιώθουν."
-                },
-                "reverse": true
-            },
-            {
-                "id": "WLEIS-OEA-04",
-                "subscale": "OEA",
-                "item": {
-                    "en": "I can tell when someone is upset even if they say nothing.",
-                    "el": "Μπορώ να καταλάβω πότε κάποιος είναι αναστατωμένος ακόμα και αν δεν λέει τίποτα."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-UOE-01",
-                "subscale": "UOE",
-                "item": {
-                    "en": "I always set goals for myself and then try my best to achieve them.",
-                    "el": "Θέτω πάντα στόχους για τον εαυτό μου και προσπαθώ για το καλύτερο ώστε να τους πετύχω."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-UOE-02",
-                "subscale": "UOE",
-                "item": {
-                    "en": "I always tell myself I am a competent person.",
-                    "el": "Πάντα λέω στον εαυτό μου ότι είμαι ικανός άνθρωπος."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-UOE-03",
-                "subscale": "UOE",
-                "item": {
-                    "en": "I am a self-motivating person.",
-                    "el": "Έχω την ικανότητα να αυτοπαρακινούμαι."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-UOE-04",
-                "subscale": "UOE",
-                "item": {
-                    "en": "I encourage myself to try harder even after setbacks.",
-                    "el": "Ενθαρρύνω τον εαυτό μου να προσπαθεί περισσότερο μετά από αποτυχίες."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-ROE-01",
-                "subscale": "ROE",
-                "item": {
-                    "en": "I am able to control my temper and handle problems rationally.",
-                    "el": "Είμαι ικανός να ελέγχω το θυμό μου και να χειρίζομαι τα προβλήματα με τη λογική."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-ROE-02",
-                "subscale": "ROE",
-                "item": {
-                    "en": "I am quite capable of controlling my own emotions.",
-                    "el": "Είμαι αρκετά ικανός να ελέγχω τα συναισθήματά μου."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-ROE-03",
-                "subscale": "ROE",
-                "item": {
-                    "en": "I can calm down quickly when I am very angry.",
-                    "el": "Μπορώ να ηρεμώ γρήγορα όταν είμαι πολύ θυμωμένος."
-                },
-                "reverse": false
-            },
-            {
-                "id": "WLEIS-ROE-04",
-                "subscale": "ROE",
-                "item": {
-                    "en": "I lose control of my emotions when under pressure.",
-                    "el": "Χάνω τον έλεγχο των συναισθημάτων μου όταν βρίσκομαι υπό πίεση."
-                },
-                "reverse": true
             }
         ]
     },

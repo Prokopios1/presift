@@ -71,23 +71,22 @@ describe('TestPage pre-test gate', () => {
     expect((goBtn as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(goBtn);
 
-    expect(screen.getByText(/Question 1 of 32/)).toBeTruthy();
+    expect(screen.getByText(/Question 1 of 16/)).toBeTruthy();
     expect(screen.getByText('00:45')).toBeTruthy();
     
     act(() => { vi.advanceTimersByTime(45000); });
     
-    expect(screen.getByText(/Question 2 of 32/)).toBeTruthy();
+    expect(screen.getByText(/Question 2 of 16/)).toBeTruthy();
     vi.useRealTimers();
   });
 
 
 
-  it('renders Smile Stage 3 instructions with Go button after completing ICAR and WLEIS', async () => {
+  it('renders Smile Stage 2 instructions with Go button after completing ICAR', async () => {
     vi.mocked(httpsCallable).mockReturnValueOnce((() => Promise.resolve({
       data: {
         sessionId: 'sess_smile_123',
         items: [], // Skip to end of ICAR
-        wleisItems: [], // Skip to end of WLEIS
         smileTask: {
           videoId: 'smile.mp4',
           videoUrl: 'http://example.com/smile.mp4',
@@ -110,45 +109,11 @@ describe('TestPage pre-test gate', () => {
     expect(screen.getByRole('button', { name: /Go/i })).toBeTruthy();
   });
 
-  it('renders WLEIS 1-5 buttons on WLEIS questions', async () => {
-    vi.mocked(httpsCallable).mockReturnValueOnce((() => Promise.resolve({
-      data: {
-        sessionId: 'sess_wleis_123',
-        items: [], // Skip ICAR
-        wleisItems: [{ itemId: 'w1', domain: 'wleis', prompt: 'I have a good sense of why I have certain feelings most of the time.', options: [] }],
-      }
-    })) as any);
-
-    renderTest();
-
-    const checkbox = await screen.findByRole('checkbox');
-    const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
-    fireEvent.click(checkbox);
-    fireEvent.click(btn);
-
-    // WLEIS instructions
-    expect(await screen.findByText(/Stage 2: Emotional Intelligence \(WLEIS\)/i)).toBeTruthy();
-    expect(screen.getByText(/16 statements — choose how much you agree on a 1–5 scale/i)).toBeTruthy();
-
-    const goBtn = screen.getByRole('button', { name: /Go/i });
-    const ack = await screen.findByRole('checkbox', { name: /I have read/i });
-    fireEvent.click(ack);
-    fireEvent.click(goBtn);
-
-    // 1-5 buttons
-    expect(await screen.findByRole('button', { name: /1 Strongly disagree/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /2 Disagree/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /3 Neutral/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /4 Agree/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /5 Strongly agree/i })).toBeTruthy();
-  });
-
   it('renders Genuine and Fake buttons on SMILE trials', async () => {
     vi.mocked(httpsCallable).mockReturnValueOnce((() => Promise.resolve({
       data: {
         sessionId: 'sess_smile_trials',
         items: [],
-        wleisItems: [],
         smileTask: {
           videoId: 'smile.mp4',
           videoUrl: 'http://example.com/smile.mp4',
@@ -182,7 +147,6 @@ describe('TestPage pre-test gate', () => {
         data: {
           sessionId: 'sess_smile_timeout',
           items: [],
-          wleisItems: [],
           smileTask: {
             videoId: 'smile.mp4',
             videoUrl: 'http://example.com/smile.mp4',
@@ -244,7 +208,6 @@ describe('TestPage pre-test gate', () => {
         data: {
           sessionId: 'sess_smile_click',
           items: [],
-          wleisItems: [],
           smileTask: {
             videoId: 'smile.mp4',
             videoUrl: 'http://example.com/smile.mp4',

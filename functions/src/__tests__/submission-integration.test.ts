@@ -5,12 +5,10 @@ import { bank } from '../data/presift-bank';
 import { resolveSession, buildSessionKeys } from '../session';
 
 const ICAR_IDS = bank.cognitive.items.map((i) => i.id);
-const WLEIS_IDS = bank.wleis.items.map((i) => i.id);
 
 const validPayload = () => ({
   sessionId: 'sess_abc123',
   icar: ICAR_IDS.map((itemId, i) => ({ itemId, selectedIndex: i % 4 })),
-  wleis: WLEIS_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
 });
 
 // Mock Firestore
@@ -101,48 +99,6 @@ describe('submitAssessment integration', () => {
     expect(sessionDeleteMock).toHaveBeenCalled();
   });
 
-  it('persists item-level wleisAnswers alongside scoreResult.wleis.rawScores', async () => {
-    // Arrange
-    const payload = validPayload();
-    const assessmentId = 'invited_cand_wleis';
-
-    sessionGetMock.mockResolvedValueOnce({
-      exists: true,
-      data: () => ({
-        keys: validKeys,
-        assessmentId,
-        integrityEvents: []
-      }),
-      ref: { delete: sessionDeleteMock }
-    });
-
-    candidateGetMock.mockResolvedValueOnce({
-      exists: true
-    });
-
-    // Act
-    await (submitAssessment as any).run(payload, { auth: null });
-
-    // Assert
-    expect(candidateSetMock).toHaveBeenCalledTimes(1);
-    const written = candidateSetMock.mock.calls[0][0];
-    expect(Array.isArray(written.wleisAnswers)).toBe(true);
-    expect(written.wleisAnswers).toHaveLength(16);
-    expect(written.wleisAnswers.map((a: any) => a.itemId)).toEqual(WLEIS_IDS);
-    for (const entry of written.wleisAnswers) {
-      expect(Number.isInteger(entry.value)).toBe(true);
-      expect(entry.value).toBeGreaterThanOrEqual(1);
-      expect(entry.value).toBeLessThanOrEqual(7);
-    }
-    expect(Object.keys(written.scoreResult.wleis.rawScores)).toEqual([
-      'SEA',
-      'OEA',
-      'UOE',
-      'ROE',
-      'Total'
-    ]);
-  });
-
   it('fails loudly (failed-precondition) if candidates/<assessmentId> is missing and no identity was captured', async () => {
     // Arrange
     const payload = validPayload();
@@ -215,12 +171,7 @@ describe('submitAssessment integration', () => {
           smile: expect.objectContaining({
             score: expect.any(Number),
             total: expect.any(Number),
-            accuracy: expect.any(Number),
-            calibration: expect.objectContaining({
-              calibratedOeaScore: expect.any(Number),
-              biasDirection: expect.any(String),
-              level: expect.any(String)
-            })
+            accuracy: expect.any(Number)
           })
         })
       }),

@@ -200,7 +200,6 @@ describe('TestPage W3b events & W7 smile counter', () => {
         sessionId: 'sess_w7',
         lang: 'en',
         items: [],
-        wleisItems: [],
         smileTask: {
           videoId: 'individual-clips',
           videoUrl: '/assets/video/',
@@ -287,7 +286,6 @@ describe('TestPage W3b events & W7 smile counter', () => {
         sessionId: 'sess_default_hire',
         lang: 'el',
         items: [{ itemId: 'q1', domain: 'verbal', prompt: 'Q1', options: ['A', 'B'] }],
-        wleisItems: [],
       },
     });
     httpsCallableMock.mockReturnValue(startSessionFn);

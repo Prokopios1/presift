@@ -63,13 +63,8 @@ export const DevToolbar = () => {
         itemId: i.itemId,
         selectedIndex: Math.floor(Math.random() * 4),
       }));
-      const wleis = sessionData.wleisItems.map((i: any) => ({
-        itemId: i.itemId,
-        value: Math.floor(Math.random() * 7) + 1,
-      }));
-
       const submitAssessment = httpsCallable(functions, 'submitAssessment');
-      await submitAssessment({ sessionId: sessionData.sessionId, icar, wleis });
+      await submitAssessment({ sessionId: sessionData.sessionId, icar });
       alert("Auto-Submitted!");
       navigate('/');
     } catch (e) {

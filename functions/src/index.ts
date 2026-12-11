@@ -799,7 +799,6 @@ export const startSession = functions.https.onCall(async (data, _context) => {
     return {
       sessionId: session.sessionId,
       items: localized.items,
-      wleisItems: localized.wleisItems,
       ...(hasCandidateLang ? { lang: candidateLang } : {}),
       sessionToken,
       smileTask: session.smileTask,
@@ -835,7 +834,6 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
     const submission: AssessmentSubmission = {
       sessionId: validData.sessionId,
       answers: validData.icar,
-      wleisAnswers: validData.wleis,
       smileAnswers: validData.smileAnswers,
     };
 
@@ -843,8 +841,6 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
 
     let smileScoringResult = null;
     if (validData.smileAnswers && bank.smileTask?.trials) {
-      // WLEIS OEA is a sum of 4 items (each 1-5), so mean is already on the 1-5 scale.
-      const rawOea = scoreResult.wleis?.rawScores?.OEA !== undefined ? (scoreResult.wleis.rawScores.OEA / 4) : 4.0;
       const smileTrials: SmileTrialConfig[] = bank.smileTask.trials
         .filter((t: any) => !t.isPractice)
         .map((t: any) => ({
@@ -853,7 +849,7 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
           end: t.end,
           groundTruth: (t.groundTruth === 'fake' ? 'fake' : 'genuine') as 'genuine' | 'fake',
         }));
-      smileScoringResult = scoreSmileTask(validData.smileAnswers, smileTrials, rawOea);
+      smileScoringResult = scoreSmileTask(validData.smileAnswers, smileTrials);
     }
 
     // Compute per-domain correct counts using bank domain tags + session keys
@@ -903,9 +899,6 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
         },
         ...(smileScoringResult ? { smile: smileScoringResult } : {}),
       },
-      ...(Array.isArray(validData.wleis) && validData.wleis.length > 0
-        ? { wleisAnswers: validData.wleis.map((a: any) => ({ itemId: a.itemId, value: a.value })) }
-        : {}),
       ...(smileScoringResult ? { smileResult: smileScoringResult } : {}),
       fitBadge,
       status: "Completed",

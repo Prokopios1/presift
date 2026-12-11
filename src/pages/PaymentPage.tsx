@@ -320,7 +320,7 @@ export const PaymentPage = () => {
             <ul className="space-y-4">
               {[
                 { key: "payment.feature.icar", fallback: "Full ICAR cognitive assessment" },
-                { key: "payment.feature.wleis", fallback: "Full WLEIS-16 emotional intelligence screen" },
+                { key: "payment.feature.smile", fallback: "Smile perception screen — 20 real vs posed clips" },
                 { key: "payment.feature.integrity", fallback: "Anti-cheating & integrity monitoring" },
                 { key: "payment.feature.percentile", fallback: "Percentile scores + fit badge" },
                 { key: "payment.feature.prompts", fallback: "Tailored behavioral interview prompts" },

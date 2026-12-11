@@ -20,7 +20,6 @@ function localizeSession(session, lang = 'el') {
     });
     return {
         items: session.items.map(localize),
-        wleisItems: session.wleisItems.map(localize),
     };
 }
 /**
@@ -231,12 +230,6 @@ function resolveSession(assessmentId, bank, rng) {
             options: combinedOptions.map(o => ({ en: o.en, el: o.el }))
         };
     });
-    const wleisItems = bank.wleis.items.map(item => ({
-        itemId: item.id,
-        domain: 'wleis',
-        prompt: item.item,
-        options: ['1', '2', '3', '4', '5', '6', '7'].map(num => ({ en: num, el: num }))
-    }));
     const smileTask = bank.smileTask
         ? {
             videoId: bank.smileTask.videoId,
@@ -252,7 +245,7 @@ function resolveSession(assessmentId, bank, rng) {
         }
         : undefined;
     const sessionId = `${assessmentId}_sess_${Math.random().toString(36).substring(2, 9)}`;
-    return { sessionId, items, wleisItems, keys, smileTask };
+    return { sessionId, items, keys, smileTask };
 }
 function buildSessionKeys(session, bank, _rng) {
     const keys = [];
@@ -261,9 +254,6 @@ function buildSessionKeys(session, bank, _rng) {
     }
     // Fallback for tests that don't pass _keys
     for (const sessionItem of session.items) {
-        if (sessionItem.domain === 'wleis') {
-            continue; // WLEIS scored separately via transformLikert
-        }
         const bankItem = bank.cognitive.items.find(i => i.id === sessionItem.itemId);
         if (!bankItem) {
             throw new Error(`ERR_UNKNOWN_ITEM`);

@@ -62,10 +62,6 @@ describe('buildDemoData', () => {
       expect(c.scoreResult.icar.percentile).toBeGreaterThanOrEqual(0);
       expect(c.scoreResult.icar.percentile).toBeLessThanOrEqual(100);
       expect(c.scoreResult.icar.standardScore).toBeGreaterThanOrEqual(40);
-      expect(c.scoreResult.wleis.rawScores).toHaveProperty('SEA');
-      expect(c.scoreResult.wleis.rawScores).toHaveProperty('OEA');
-      expect(c.scoreResult.wleis.rawScores).toHaveProperty('UOE');
-      expect(c.scoreResult.wleis.rawScores).toHaveProperty('ROE');
     }
   });
 });

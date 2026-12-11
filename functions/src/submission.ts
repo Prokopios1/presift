@@ -1,4 +1,4 @@
-import { ScoringResult, WleisAnswer, evaluateCandidate } from './psychometrics';
+import { ScoringResult, evaluateCandidate } from './psychometrics';
 import { SessionKey, ItemBank } from './session';
 import { SmileAnswer, validateSmileAnswers, SmileTrialConfig } from './smile';
 
@@ -8,7 +8,6 @@ export interface AssessmentSubmission {
     itemId: string;
     selectedIndex: number | null;
   }[];
-  wleisAnswers: WleisAnswer[];
   smileAnswers?: SmileAnswer[];
 }
 
@@ -29,7 +28,6 @@ export function validateSubmission(payload: any, bank: ItemBank) {
   if (!payload.sessionId) throw new SubmissionError('ERR_MISSING_SESSION_ID');
 
   if (!Array.isArray(payload.icar) || payload.icar.length !== bank.cognitive.items.length) throw new SubmissionError('ERR_INVALID_ICAR_ARRAY');
-  if (!Array.isArray(payload.wleis) || payload.wleis.length !== bank.wleis.items.length) throw new SubmissionError('ERR_INVALID_WLEIS_ARRAY');
 
   const icarIds = new Set<string>();
   const normalizedIcar: { itemId: string; selectedIndex: number | null }[] = [];
@@ -45,27 +43,6 @@ export function validateSubmission(payload: any, bank: ItemBank) {
       throw new SubmissionError(`ERR_INVALID_SELECTED_INDEX`);
     }
     normalizedIcar.push({ itemId: item.itemId, selectedIndex: item.selectedIndex });
-  }
-
-  const wleisIds = new Set<string>();
-  const normalizedWleis: WleisAnswer[] = [];
-  for (const item of payload.wleis) {
-    if ('correctAnswerKey' in item || 'correctIndex' in item || 'irt' in item || 'difficulty' in item || 'parameterization' in item) {
-      throw new SubmissionError('ERR_FORBIDDEN_KEY');
-    }
-    const bankItem = bank.wleis.items.find(i => i.id === item.itemId);
-    if (!bankItem) throw new SubmissionError(`ERR_UNKNOWN_WLEIS_ITEM`);
-    if (wleisIds.has(item.itemId)) throw new SubmissionError(`ERR_DUPLICATE_WLEIS_ITEM`);
-    wleisIds.add(item.itemId);
-    if (item.value !== null && (!Number.isInteger(item.value) || item.value < 1 || item.value > 7)) {
-      throw new SubmissionError(`ERR_INVALID_LIKERT_VALUE`);
-    }
-    normalizedWleis.push({
-      itemId: item.itemId,
-      value: item.value || 4, // default to neutral if null
-      subscale: bankItem.subscale as 'SEA' | 'OEA' | 'UOE' | 'ROE',
-      reverse: bankItem.reverse
-    });
   }
 
   let smileAnswers: SmileAnswer[] | undefined = undefined;
@@ -86,7 +63,6 @@ export function validateSubmission(payload: any, bank: ItemBank) {
   return {
     sessionId: payload.sessionId,
     icar: normalizedIcar,
-    wleis: normalizedWleis,
     ...(smileAnswers !== undefined ? { smileAnswers } : {}),
   };
 }
@@ -110,5 +86,5 @@ export function processSubmission(submission: AssessmentSubmission, sessionKeys:
     irtParams.push(sessionKey.irt);
   }
 
-  return evaluateCandidate(responseVector, submission.wleisAnswers, irtParams);
+  return evaluateCandidate(responseVector, irtParams);
 }

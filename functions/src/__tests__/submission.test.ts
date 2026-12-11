@@ -3,12 +3,10 @@ import { validateSubmission } from '../submission';
 import { bank } from '../data/presift-bank';
 
 const ICAR_IDS = bank.cognitive.items.map((i) => i.id);
-const WLEIS_IDS = bank.wleis.items.map((i) => i.id);
 
 const validPayload = () => ({
   sessionId: 'sess_abc123',
   icar: ICAR_IDS.map((itemId, i) => ({ itemId, selectedIndex: i % 4 })),
-  wleis: WLEIS_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
 });
 
 describe('validateSubmission', () => {
@@ -20,9 +18,7 @@ describe('validateSubmission', () => {
     // Assert
     expect(result.sessionId).toBe('sess_abc123');
     const expectedIcarLength = bank.cognitive.items.length;
-    const expectedWleisLength = bank.wleis.items.length;
     expect(result.icar).toHaveLength(expectedIcarLength);
-    expect(result.wleis).toHaveLength(expectedWleisLength);
   });
 
   it('rejects a payload missing sessionId', () => {
@@ -60,14 +56,6 @@ describe('validateSubmission', () => {
     // Arrange
     const payload = validPayload();
     payload.icar[0] = { itemId: ICAR_IDS[0], selectedIndex: 4 };
-    // Act / Assert
-    expect(() => validateSubmission(payload, bank)).toThrow();
-  });
-
-  it('rejects out-of-range Likert values', () => {
-    // Arrange
-    const payload = validPayload();
-    payload.wleis[0] = { itemId: WLEIS_IDS[0], value: 8 };
     // Act / Assert
     expect(() => validateSubmission(payload, bank)).toThrow();
   });

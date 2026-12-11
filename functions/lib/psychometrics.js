@@ -4,7 +4,6 @@ exports.PsychometricError = void 0;
 exports.transformLikert = transformLikert;
 exports.estimateTheta = estimateTheta;
 exports.mapToScale = mapToScale;
-exports.scoreWleis = scoreWleis;
 exports.evaluateCandidate = evaluateCandidate;
 class PsychometricError extends Error {
     constructor(message) {
@@ -80,23 +79,10 @@ function mapToScale(theta) {
     percentile = Math.max(0.1, Math.min(99.9, percentile));
     return { standardScore, percentile };
 }
-function scoreWleis(answers) {
-    const rawScores = { SEA: 0, OEA: 0, UOE: 0, ROE: 0, Total: 0 };
-    for (const ans of answers) {
-        if (!['SEA', 'OEA', 'UOE', 'ROE'].includes(ans.subscale)) {
-            throw new PsychometricError(`Invalid subscale: ${ans.subscale}`);
-        }
-        const val = transformLikert(ans.value, ans.reverse);
-        rawScores[ans.subscale] += val;
-        rawScores.Total += val;
-    }
-    return rawScores;
-}
-function evaluateCandidate(responseVector, wleisAnswers, params, domains) {
+function evaluateCandidate(responseVector, params, domains) {
     const theta = estimateTheta(responseVector, params);
     const { standardScore, percentile } = mapToScale(theta);
     const rawScore = responseVector.reduce((sum, val) => sum + val, 0);
-    const wleisScores = scoreWleis(wleisAnswers);
     let domainScores;
     if (domains && domains.length === responseVector.length) {
         const counts = { numerical: 0, verbal: 0, abstract: 0 };
@@ -117,9 +103,6 @@ function evaluateCandidate(responseVector, wleisAnswers, params, domains) {
             percentile,
             ...(domainScores ? { domainScores } : {}),
         },
-        wleis: {
-            rawScores: wleisScores
-        }
     };
 }
 //# sourceMappingURL=psychometrics.js.map

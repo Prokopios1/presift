@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import { validateSmileAnswers, calibrateWLEIS, scoreSmileTask } from '../smile';
+import { validateSmileAnswers, scoreSmileTask } from '../smile';
 import { bank } from '../data/presift-bank';
 
 const SMILE_TRIALS = (bank.smileTask?.trials || []).filter((t: any) => !t.isPractice);
@@ -83,11 +83,9 @@ describe('Smile Perception Module (smile.ts)', () => {
         rtMs: 1000,
       }));
 
-      const res = scoreSmileTask(perfectAnswers, SMILE_TRIALS, 5.0);
+      const res = scoreSmileTask(perfectAnswers, SMILE_TRIALS);
       expect(res.score).toBe(20);
       expect(res.accuracy).toBe(1.0);
-      expect(res.calibration.calibratedOeaScore).toBe(5.0);
-      expect(res.calibration.level).toBe('High');
     });
 
     it('scores 0% accuracy when all answers invert ground truth', () => {
@@ -97,11 +95,9 @@ describe('Smile Perception Module (smile.ts)', () => {
         rtMs: 1000,
       }));
 
-      const res = scoreSmileTask(zeroAnswers, SMILE_TRIALS, 5.0);
+      const res = scoreSmileTask(zeroAnswers, SMILE_TRIALS);
       expect(res.score).toBe(0);
       expect(res.accuracy).toBe(0.0);
-      expect(res.calibration.biasDirection).toBe('overestimating');
-      expect(res.calibration.level).toBe('Slight');
     });
 
     it('handles all-timeout payload without NaN and with zero score/accuracy', () => {
@@ -113,7 +109,7 @@ describe('Smile Perception Module (smile.ts)', () => {
       }));
 
       // Act
-      const res = scoreSmileTask(allTimeouts, SMILE_TRIALS, 3.0);
+      const res = scoreSmileTask(allTimeouts, SMILE_TRIALS);
 
       // Assert
       expect(res.score).toBe(0);
@@ -148,7 +144,7 @@ describe('Smile Perception Module (smile.ts)', () => {
       });
 
       // Act
-      const res = scoreSmileTask(mixedAnswers, SMILE_TRIALS, 3.0);
+      const res = scoreSmileTask(mixedAnswers, SMILE_TRIALS);
 
       // Assert
       expect(res.score).toBe(8);
@@ -170,7 +166,7 @@ describe('Smile Perception Module (smile.ts)', () => {
       });
 
       // Act
-      const res = scoreSmileTask(answers, SMILE_TRIALS, 3.0);
+      const res = scoreSmileTask(answers, SMILE_TRIALS);
 
       // Assert
       expect(res.answers[0].fast).toBe(true);
@@ -214,7 +210,7 @@ describe('Smile Perception Module (smile.ts)', () => {
       ];
 
       // Act
-      const res = scoreSmileTask(craftedAnswers, craftedTrials, 3.0);
+      const res = scoreSmileTask(craftedAnswers, craftedTrials);
 
       // Assert
       expect(res.realAnsweredCount).toBe(2);
@@ -249,7 +245,7 @@ describe('Smile Perception Module (smile.ts)', () => {
       });
 
       // Act
-      const res = scoreSmileTask(answers, trials, 3.0);
+      const res = scoreSmileTask(answers, trials);
 
       // Assert
       expect(res.score).toBe(9);
@@ -280,8 +276,8 @@ describe('Smile Perception Module (smile.ts)', () => {
         }));
 
       // Act
-      const resTenFast = scoreSmileTask(buildWithFastCount(10), trials, 3.0);
-      const resNineFast = scoreSmileTask(buildWithFastCount(9), trials, 3.0);
+      const resTenFast = scoreSmileTask(buildWithFastCount(10), trials);
+      const resNineFast = scoreSmileTask(buildWithFastCount(9), trials);
 
       // Assert
       expect(resTenFast.lowEffort).toBe(true);
@@ -305,7 +301,7 @@ describe('Smile Perception Module (smile.ts)', () => {
       }));
 
       // Act
-      const res = scoreSmileTask(allFastAnswers, trials, 3.0);
+      const res = scoreSmileTask(allFastAnswers, trials);
 
       // Assert
       expect(res.validCount).toBe(0);
@@ -316,116 +312,6 @@ describe('Smile Perception Module (smile.ts)', () => {
       expect(res.fakeAccuracy).toBeNull();
       expect(res.lowEffort).toBe(true);
       expect(res.lowEffortRatio).toBe(1);
-    });
-  });
-
-  describe('calibrateWLEIS', () => {
-    it('minimal bias and High alignment when accuracy matches raw OEA', () => {
-      // Accuracy = 1.0 (100%), raw OEA = 5.0 (max)
-      // Normalized accuracy = (1.0 * 4) + 1 = 5.0
-      // Bias = 5.0 - 5.0 = 0.0 -> High alignment
-      const cal = calibrateWLEIS(5.0, 1.0);
-      expect(cal.rawOea).toBe(5.0);
-      expect(cal.accuracy).toBe(1.0);
-      expect(cal.bias).toBeCloseTo(0.0, 2);
-      expect(cal.biasDirection).toBe('balanced');
-      expect(cal.level).toBe('High');
-      expect(cal.calibratedOeaScore).toBe(5.0);
-    });
-
-    it('identifies overestimating bias when raw OEA is high but accuracy is low', () => {
-      // Raw OEA = 4.8, Accuracy = 0.2 (20%) -> Normalized acc = 1.8
-      // Bias = 4.8 - 1.8 = 3.0 -> overestimating
-      const cal = calibrateWLEIS(4.8, 0.2);
-      expect(cal.bias).toBeGreaterThan(0.3);
-      expect(cal.biasDirection).toBe('overestimating');
-      expect(cal.level).toBe('Slight');
-      expect(cal.calibratedOeaScore).toBeLessThan(4.8);
-      expect(cal.calibratedOeaScore).toBeGreaterThanOrEqual(1.0);
-    });
-
-    it('identifies underestimating bias when raw OEA is low but accuracy is high', () => {
-      // Raw OEA = 2.0, Accuracy = 0.9 (90%) -> Normalized acc = 4.6
-      // Bias = 2.0 - 4.6 = -2.6 -> underestimating
-      const cal = calibrateWLEIS(2.0, 0.9);
-      expect(cal.bias).toBeLessThan(-0.3);
-      expect(cal.biasDirection).toBe('underestimating');
-      expect(cal.calibratedOeaScore).toBeGreaterThan(2.0);
-      expect(cal.notes.toLowerCase()).toContain('underestimating');
-    });
-
-    it('bounds calibrated score strictly inside [1, 5]', () => {
-      const calHigh = calibrateWLEIS(5.0, 1.0);
-      const calLow = calibrateWLEIS(1.0, 0.0);
-      expect(calHigh.calibratedOeaScore).toBeLessThanOrEqual(5.0);
-      expect(calHigh.calibratedOeaScore).toBeGreaterThanOrEqual(1.0);
-      expect(calLow.calibratedOeaScore).toBeLessThanOrEqual(5.0);
-      expect(calLow.calibratedOeaScore).toBeGreaterThanOrEqual(1.0);
-    });
-
-    it('preserves calibration level monotonicity as accuracy improves at fixed rawOea 3.0', () => {
-      // Arrange
-      const rank: Record<'High' | 'Moderate' | 'Slight', number> = {
-        High: 3,
-        Moderate: 2,
-        Slight: 1,
-      };
-
-      // Act
-      const calAt50 = calibrateWLEIS(3.0, 0.5);
-      const calAt85 = calibrateWLEIS(3.0, 0.85);
-
-      // Assert
-      expect(rank[calAt85.level]).toBeGreaterThanOrEqual(rank[calAt50.level]);
-    });
-
-    it('assigns High level for calibrateWLEIS(3.0, 0.846) regression case', () => {
-      // Arrange & Act
-      const cal = calibrateWLEIS(3.0, 0.846);
-
-      // Assert
-      expect(cal.level).toBe('High');
-      expect(cal.biasDirection).toBe('underestimating');
-      expect(cal.notes.toLowerCase()).toContain('underestimating');
-    });
-
-    it('includes Outperformed self-report note with High level for under-claimer (3.0, 0.9) while keeping over-claimer (4.8, 0.2) Slight', () => {
-      // Arrange & Act
-      const underClaimer = calibrateWLEIS(3.0, 0.9);
-      const overClaimer = calibrateWLEIS(4.8, 0.2);
-
-      // Assert
-      expect(underClaimer.level).toBe('High');
-      expect(underClaimer.notes).toMatch(/Outperformed self-report/);
-      expect(overClaimer.level).toBe('Slight');
-    });
-
-    it('anchors chance accuracy (0.5) at rawOea 3.0 to bias ≈ 0, High level, and calibratedOeaScore ≈ 3.0', () => {
-      // Arrange
-      const rawOea = 3.0;
-      const chanceAccuracy = 0.5;
-
-      // Act
-      const cal = calibrateWLEIS(rawOea, chanceAccuracy);
-
-      // Assert
-      expect(cal.bias).toBeCloseTo(0, 6);
-      expect(cal.level).toBe('High');
-      expect(cal.calibratedOeaScore).toBeCloseTo(3.0, 6);
-    });
-
-    it('maintains strictly decreasing calibratedOeaScore across measured archetype accuracies at rawOea 3.0', () => {
-      // Arrange
-      const rawOea = 3.0;
-      const archetypeAccuracies = [0.8632, 0.6551, 0.5805, 0.4972];
-
-      // Act
-      const scores = archetypeAccuracies.map((acc) => calibrateWLEIS(rawOea, acc).calibratedOeaScore);
-
-      // Assert
-      for (let i = 0; i < scores.length - 1; i++) {
-        expect(scores[i]).toBeGreaterThan(scores[i + 1]);
-      }
     });
   });
 

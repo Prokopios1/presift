@@ -54,15 +54,6 @@ export interface SmileScoringResult {
   realResponseRate: number | null;
   genuineBias: number | null;
   answers: SmileScoredAnswer[];
-  calibration: {
-    rawOea: number;
-    calibratedOeaScore: number;
-    accuracy: number;
-    bias: number;
-    biasDirection: 'overestimating' | 'underestimating' | 'balanced';
-    level: 'High' | 'Moderate' | 'Slight';
-    notes: string;
-  };
 }
 
 const FAST_RT_THRESHOLD_MS = 300;
@@ -136,52 +127,7 @@ export function validateSmileAnswers(answers: any, trials: SmileTrialConfig[]): 
   return validated;
 }
 
-export function calibrateWLEIS(rawOea: number, accuracy: number) {
-  const normalizedAccuracy = accuracy * 4 + 1; // map [0, 1] -> [1, 5]
-  const bias = rawOea - normalizedAccuracy;
-
-  let biasDirection: 'overestimating' | 'underestimating' | 'balanced' = 'balanced';
-  if (bias > 0.3) {
-    biasDirection = 'overestimating';
-  } else if (bias < -0.3) {
-    biasDirection = 'underestimating';
-  }
-
-  // With the old symmetric |bias| rule, for a fixed raw OEA a rater got a WORSE label
-  // the more accurate they were (50% -> High, 85% -> Slight at rawOea 3.0).
-  // Level now answers one question: does the candidate claim more emotional awareness than they demonstrate?
-  const overestimation = Math.max(0, bias);
-  let level: 'High' | 'Moderate' | 'Slight' = 'High';
-  if (overestimation > 0.8) {
-    level = 'Slight';
-  } else if (overestimation > 0.3) {
-    level = 'Moderate';
-  }
-
-  const rawCalibrated = 0.5 * rawOea + 0.5 * normalizedAccuracy;
-  const calibratedOeaScore = Math.max(1.0, Math.min(5.0, rawCalibrated));
-
-  let notes = `High behavioral alignment between self-reported OEA (${rawOea.toFixed(2)}) and objective smile perception accuracy (${(accuracy * 100).toFixed(0)}%).`;
-  if (level === 'Moderate') {
-    notes = `Moderate alignment: self-reported OEA (${rawOea.toFixed(2)}) shows slight ${biasDirection} relative to facial micro-expression accuracy (${(accuracy * 100).toFixed(0)}%).`;
-  } else if (level === 'Slight') {
-    notes = `Low alignment: candidate is ${biasDirection} their emotional awareness capability (raw OEA ${rawOea.toFixed(2)} vs accuracy ${(accuracy * 100).toFixed(0)}%).`;
-  } else if (biasDirection === 'underestimating') {
-    notes = `Outperformed self-report: smile accuracy ${(accuracy * 100).toFixed(0)}% exceeds self-rated OEA ${rawOea.toFixed(2)} (underestimating capability, bias ${bias.toFixed(1)}).`;
-  }
-
-  return {
-    rawOea,
-    calibratedOeaScore,
-    accuracy,
-    bias,
-    biasDirection,
-    level,
-    notes,
-  };
-}
-
-export function scoreSmileTask(answers: SmileAnswer[], trials: SmileTrialConfig[], rawOea: number): SmileScoringResult {
+export function scoreSmileTask(answers: SmileAnswer[], trials: SmileTrialConfig[]): SmileScoringResult {
   const validated = validateSmileAnswers(answers, trials);
   const trialMap = new Map(trials.map((t) => [t.trialId, t]));
 
@@ -278,7 +224,6 @@ export function scoreSmileTask(answers: SmileAnswer[], trials: SmileTrialConfig[
   const realResponseRate = answeredCount > 0 ? genuineResponseCount / answeredCount : null;
   const genuineBias = realResponseRate !== null ? realResponseRate - baselineRealRate : null;
 
-  const calibration = calibrateWLEIS(rawOea, accuracy);
 
   return {
     score: correctCount,
@@ -309,6 +254,5 @@ export function scoreSmileTask(answers: SmileAnswer[], trials: SmileTrialConfig[
     realResponseRate,
     genuineBias,
     answers: scoredAnswers,
-    calibration,
   };
 }

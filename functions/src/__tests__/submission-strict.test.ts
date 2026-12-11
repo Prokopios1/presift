@@ -3,12 +3,10 @@ import { validateSubmission, candidateDocId } from '../submission';
 import { bank } from '../data/presift-bank';
 
 const ICAR_IDS = bank.cognitive.items.map((i) => i.id);
-const WLEIS_IDS = bank.wleis.items.map((i) => i.id);
 
 const validPayload = () => ({
   sessionId: 'sess_abc123',
   icar: ICAR_IDS.map((itemId, i) => ({ itemId, selectedIndex: i % 4 })),
-  wleis: WLEIS_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
 });
 
 describe('validateSubmission strict (iteration 5)', () => {
@@ -21,21 +19,21 @@ describe('validateSubmission strict (iteration 5)', () => {
   });
 
   it('rejects payloads carrying parameterization', () => {
-    // Arrange
+    // Arrange — the forbidden-key guard must still bite on an ICAR item
     const payload = validPayload();
-    (payload.wleis[0] as any).parameterization = {};
+    (payload.icar[0] as any).parameterization = {};
     // Act / Assert
     expect(() => validateSubmission(payload, bank)).toThrow(/key|forbidden/i);
   });
 
-  it('returns a normalized object containing ONLY sessionId, icar, wleis', () => {
+  it('returns a normalized object containing ONLY sessionId and icar', () => {
     // Arrange
     const payload = validPayload() as Record<string, unknown>;
     payload.extra = 'sneaky';
     // Act
     const result = validateSubmission(payload, bank);
     // Assert
-    expect(Object.keys(result).sort()).toEqual(['icar', 'sessionId', 'wleis']);
+    expect(Object.keys(result).sort()).toEqual(['icar', 'sessionId']);
   });
 });
 

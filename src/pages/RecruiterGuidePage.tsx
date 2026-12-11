@@ -43,7 +43,7 @@ export const RecruiterGuidePage = () => {
               <CardContent className="space-y-4">
                 <ul className="space-y-2 list-disc list-inside text-slate-600 dark:text-slate-300">
                   <li>{t('guide.s2.m1', 'Logic & Reasoning — 11 short tasks (numerical, verbal, abstract). 45-second limit per question.')}</li>
-                  <li>{t('guide.s2.m2', 'Emotional Intelligence — 16 self-report statements (WLEIS).')}</li>
+                  <li>{t('guide.s2.m2', 'Smile perception — 20 short clips, real versus posed.')}</li>
                   <li>{t('guide.s2.m3', 'Emotion Perception — short videos; the candidate decides whether the smile is spontaneous or posed.')}</li>
                 </ul>
                 <p className="text-sm text-slate-500 dark:text-slate-400 italic pt-2 border-t border-slate-100 dark:border-slate-800">{t('guide.s2.note', 'The first two measure ability; the third measures perception, not truthfulness. All three are indicative, not diagnostic.')}</p>

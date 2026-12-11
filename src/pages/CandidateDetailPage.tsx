@@ -41,35 +41,9 @@ function icarDomainColor(score: number): string {
   return 'text-red-600 dark:text-red-400';
 }
 
-function wleisLabel(total: number, t: TFn): string {
-  if (total >= 59) return t('candidate_detail.wleis.above_mid', 'Above the mid-range');
-  if (total >= 38) return t('candidate_detail.wleis.around_mid', 'Around the mid-range');
-  return t('candidate_detail.wleis.below_mid', 'Below the mid-range');
-}
-
-function wleisSentence(total: number, t: TFn): string {
-  if (total >= 59)
-    return t('candidate_detail.wleis.desc_strong', 'Reports strong emotional awareness and regulation relative to the norm group.');
-  if (total >= 38)
-    return t('candidate_detail.wleis.desc_mod', 'Reports moderate emotional intelligence — in line with most professionals.');
-  return t('candidate_detail.wleis.desc_low', 'Reports lower emotional intelligence; explore specific subscales in the interview.');
-}
-
-function wleisSubscaleLabel(score: number, t: TFn): string {
-  if (score >= 15) return t('candidate_detail.wleis.high', 'High');
-  if (score >= 10) return t('candidate_detail.wleis.moderate', 'Moderate');
-  return t('candidate_detail.wleis.low', 'Low');
-}
-
-function wleisSubscaleColor(score: number): string {
-  if (score >= 15) return 'text-emerald-600 dark:text-emerald-400';
-  if (score >= 10) return 'text-amber-600 dark:text-amber-400';
-  return 'text-red-600 dark:text-red-400';
-}
-
 function fitBadgeSentence(badge: string, t: TFn): string {
   if (badge?.includes('Strong'))
-    return t('candidate_detail.fit.strong', 'Strong overall match — reasoning and EI align well with role demands.');
+    return t('candidate_detail.fit.strong', 'Strong overall match — reasoning and perception align well with role demands.');
   if (badge?.includes('Conditional'))
     return t('candidate_detail.fit.moderate', 'Moderate match — explore specific areas in the interview.');
   return t('candidate_detail.fit.weak', 'Weak overall match — probe carefully before advancing.');
@@ -142,16 +116,17 @@ export const CandidateDetailPage = () => {
   };
 
   const getDynamicPrompts = (c: any, t: TFn) => {
-    if (!c?.scoreResult?.wleis?.rawScores) return [];
-    const { SEA = 0, OEA = 0, UOE = 0, ROE = 0 } = c.scoreResult.wleis.rawScores;
-    let prompts = [];
-    if (SEA < 20) prompts.push(t('candidate_detail.prompt.sea', 'Can you describe a time you felt overwhelmed and how you recognized it?'));
-    if (OEA < 20) prompts.push(t('candidate_detail.prompt.oea', 'Tell me about a situation where you had to read the room and adjust your approach.'));
-    if (UOE < 20) prompts.push(t('candidate_detail.prompt.uoe', 'Describe a time when you motivated yourself to complete a tedious task.'));
-    if (ROE < 20) prompts.push(t('candidate_detail.prompt.roe', 'How do you handle working with someone who is extremely stressed or frustrated?'));
-    if (c.scoreResult?.icar?.percentile < 30) prompts.push(t('candidate_detail.prompt.icar', 'Can you walk me through your step-by-step process for solving a completely new problem?'));
+    const prompts: string[] = [];
+    const pct = c?.scoreResult?.icar?.percentile;
+    const acc = c?.scoreResult?.smile?.accuracy;
+    if (typeof pct === 'number' && pct < 30) {
+      prompts.push(t('candidate_detail.prompt.icar', 'Can you walk me through your step-by-step process for solving a completely new problem?'));
+    }
+    if (typeof acc === 'number' && acc < 0.6) {
+      prompts.push(t('candidate_detail.prompt.smile', 'Tell me about a time you misread how someone felt, and what you changed afterwards.'));
+    }
     if (prompts.length === 0) {
-      prompts.push(t('candidate_detail.prompt.balanced', 'Your scores indicate balanced emotional intelligence and cognitive skills. How do you plan to leverage these strengths in this role?'));
+      prompts.push(t('candidate_detail.prompt.balanced', 'Your scores indicate balanced reasoning and perception. How do you plan to leverage these strengths in this role?'));
     }
     return prompts.slice(0, 3);
   };
@@ -160,7 +135,7 @@ export const CandidateDetailPage = () => {
   if (!selectedCandidate) return <div className="p-8 text-center">{t("candidate.not_found", "Candidate not found.")}</div>;
 
   const icar = selectedCandidate.scoreResult?.icar;
-  const wleis = selectedCandidate.scoreResult?.wleis?.rawScores;
+  const smileAccuracy = selectedCandidate.scoreResult?.smile?.accuracy;
   const blurs = selectedCandidate.integrityEvents?.length || 0;
   const dur = selectedCandidate.duration;
 
@@ -223,8 +198,8 @@ export const CandidateDetailPage = () => {
             )}
           </div>
 
-          {/* ICAR percentile + WLEIS total score cards */}
-          <div className="grid grid-cols-2 gap-4">
+          {/* ICAR percentile + smile perception accuracy */}
+          <div className={`grid gap-4 ${typeof smileAccuracy === 'number' ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <Card>
               <CardHeader><CardTitle className="text-sm text-slate-500">{t("candidate_detail.cognitive", "Cognitive (ICAR)")}</CardTitle></CardHeader>
               <CardContent>
@@ -237,18 +212,16 @@ export const CandidateDetailPage = () => {
                 )}
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader><CardTitle className="text-sm text-slate-500">{t("candidate_detail.emotional_intelligence", "Emotional Intelligence")}</CardTitle></CardHeader>
-              <CardContent>
-                <p className="text-3xl font-bold">{wleis?.Total ?? 0} <span className="text-sm font-normal text-slate-500">{t("candidate_detail.score", "Score")}</span></p>
-                {wleis?.Total !== undefined && (
-                  <>
-                    <p className="text-sm font-semibold mt-1">{wleisLabel(wleis.Total, t)}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">{wleisSentence(wleis.Total, t)}</p>
-                  </>
-                )}
-              </CardContent>
-            </Card>
+            {typeof smileAccuracy === 'number' && (
+              <Card>
+                <CardHeader><CardTitle className="text-sm text-slate-500">{t("candidate_detail.smile_perception", "Smile perception")}</CardTitle></CardHeader>
+                <CardContent>
+                  <p className="text-3xl font-bold">{Math.round(smileAccuracy * 100)}<span className="text-sm font-normal text-slate-500">%</span></p>
+                  <p className="text-sm font-semibold mt-1">{t("candidate_detail.smile_accuracy_label", "Real vs posed clips answered correctly")}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{t("candidate_detail.smile_accuracy_desc", "Chance is 50%. A 20-clip result carries about ±14 points of uncertainty.")}</p>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Benchmark Manager Rating Card if purpose is benchmark */}
@@ -303,31 +276,6 @@ export const CandidateDetailPage = () => {
                 </div>
               </div>
 
-              {/* WLEIS 4x4 Breakdown with subscale meanings + Low/Moderate/High */}
-              <div className="space-y-2">
-                <h3 className="font-semibold text-lg">{t("candidate_detail.wleis_breakdown", "WLEIS 4×4 Breakdown")}</h3>
-                <div className="grid grid-cols-4 gap-2 text-center text-sm">
-                  {([
-                    { key: 'SEA', label: t('candidate_detail.wleis.self_label', 'Self'), meaning: t('candidate_detail.wleis.self_meaning', 'Reading your own emotions') },
-                    { key: 'OEA', label: t('candidate_detail.wleis.others_label', 'Others'), meaning: t('candidate_detail.wleis.others_meaning', "Reading others' emotions") },
-                    { key: 'UOE', label: t('candidate_detail.wleis.use_label', 'Use'), meaning: t('candidate_detail.wleis.use_meaning', 'Using emotions to guide thinking') },
-                    { key: 'ROE', label: t('candidate_detail.wleis.reg_label', 'Reg'), meaning: t('candidate_detail.wleis.reg_meaning', 'Managing your own emotions') },
-                  ] as const).map(({ key, label, meaning }) => {
-                    const val: number = wleis?.[key] ?? 0;
-                    const displayVal = `${(val / 20 * 10).toFixed(1).replace(/\.0$/, '')}/10`;
-                    return (
-                      <div key={key} className="bg-slate-100 dark:bg-slate-800 p-2 rounded">
-                        <div className="font-bold">{displayVal}</div>
-                        <div className="text-slate-500 text-[10px] uppercase">{label}</div>
-                        <div className={`text-[10px] font-semibold mt-0.5 ${wleisSubscaleColor(val)}`}>
-                          {wleisSubscaleLabel(val, t)}
-                        </div>
-                        <div className="text-[9px] text-slate-400 mt-0.5 leading-tight">{meaning}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
             </div>
           )}
 

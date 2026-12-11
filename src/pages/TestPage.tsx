@@ -39,13 +39,12 @@ interface SmileTaskConfig {
 interface SessionData {
   sessionId: string;
   items: SessionItem[];
-  wleisItems: SessionItem[];
   lang?: 'el' | 'en';
   purpose?: 'hire' | 'benchmark';
   smileTask?: SmileTaskConfig;
 }
 
-type TestStage = 'landing' | 'icar_intro' | 'icar' | 'wleis_intro' | 'wleis' | 'smile_intro' | 'smile_trials' | 'smile_summary';
+type TestStage = 'landing' | 'icar_intro' | 'icar' | 'smile_intro' | 'smile_trials' | 'smile_summary';
 
 interface SmileAnswerEntry {
   trialId: string;
@@ -57,13 +56,6 @@ interface SmileAnswerEntry {
 const SMILE_RESPONSE_WINDOW_MS = 7000;
 const SMILE_RESPONSE_WINDOW_SEC = Math.ceil(SMILE_RESPONSE_WINDOW_MS / 1000);
 
-const wleisOptions = (t: (k: string, fb?: string) => string) => [
-  t('test.wleis.opt.1', '1 Strongly disagree'),
-  t('test.wleis.opt.2', '2 Disagree'),
-  t('test.wleis.opt.3', '3 Neutral'),
-  t('test.wleis.opt.4', '4 Agree'),
-  t('test.wleis.opt.5', '5 Strongly agree'),
-];
 
 export const TestPage = () => {
   const { t, setLanguage } = useI18n();
@@ -93,10 +85,6 @@ export const TestPage = () => {
   // Storage for answers
   const [icarAnswers, setIcarAnswers] = useState<{ itemId: string; selectedIndex: number | null }[]>(() => {
     const saved = localStorage.getItem(`assessment_${assessmentId}_icar`);
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [wleisAnswers, setWleisAnswers] = useState<{ itemId: string; value: number | null }[]>(() => {
-    const saved = localStorage.getItem(`assessment_${assessmentId}_wleis`);
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -134,7 +122,6 @@ export const TestPage = () => {
 
   const clearLocalStorage = () => {
     localStorage.removeItem(`assessment_${assessmentId}_icar`);
-    localStorage.removeItem(`assessment_${assessmentId}_wleis`);
     localStorage.removeItem(`assessment_${assessmentId}_current`);
     localStorage.removeItem(`assessment_${assessmentId}_sessionData`);
     localStorage.removeItem(`assessment_${assessmentId}_started`);
@@ -147,14 +134,13 @@ export const TestPage = () => {
 
   useEffect(() => {
     localStorage.setItem(`assessment_${assessmentId}_icar`, JSON.stringify(icarAnswers));
-    localStorage.setItem(`assessment_${assessmentId}_wleis`, JSON.stringify(wleisAnswers));
     localStorage.setItem(`assessment_${assessmentId}_current`, JSON.stringify(currentQuestion));
     localStorage.setItem(`assessment_${assessmentId}_started`, JSON.stringify(started));
     localStorage.setItem(`assessment_${assessmentId}_stage`, stage);
     localStorage.setItem(`assessment_${assessmentId}_smile`, JSON.stringify(smileAnswers));
     localStorage.setItem(`assessment_${assessmentId}_smileStage`, JSON.stringify(smileStage));
     localStorage.setItem(`assessment_${assessmentId}_smileTrialIndex`, JSON.stringify(smileTrialIndex));
-  }, [icarAnswers, wleisAnswers, currentQuestion, started, stage, smileAnswers, smileStage, smileTrialIndex, assessmentId]);
+  }, [icarAnswers, currentQuestion, started, stage, smileAnswers, smileStage, smileTrialIndex, assessmentId]);
 
   useEffect(() => {
     const fetchSession = async () => {
@@ -195,15 +181,11 @@ export const TestPage = () => {
               const data = docSnap.data();
               if (data.answers && data.answers.length > 0) {
                 const newIcar = data.answers.filter((a: any) => a.selectedIndex !== undefined);
-                const newWleis = data.answers.filter((a: any) => a.value !== undefined);
                 setIcarAnswers(newIcar);
-                setWleisAnswers(newWleis);
-                setCurrentQuestion(data.answers.length);
+                setCurrentQuestion(newIcar.length);
                 setStarted(true);
                 if (newIcar.length < currentSession.items.length) {
                   setStage('icar');
-                } else if (newWleis.length < currentSession.wleisItems.length) {
-                  setStage('wleis');
                 } else if (currentSession.smileTask) {
                   setStage('smile_intro');
                 }
@@ -251,11 +233,11 @@ export const TestPage = () => {
     };
   }, [started, sessionData?.sessionId]);
 
-  // Timer for ICAR and WLEIS
+  // Timer for ICAR
   useEffect(() => {
     if (!started || isSubmitting.current) return;
-    if (stage !== 'icar' && stage !== 'wleis') return;
-    const totalQuestions = (sessionData?.items?.length || 0) + (sessionData?.wleisItems?.length || 0);
+    if (stage !== 'icar') return;
+    const totalQuestions = sessionData?.items?.length || 0;
     if (currentQuestion >= totalQuestions) return;
 
     if (timeLeft <= 0) {
@@ -307,7 +289,7 @@ export const TestPage = () => {
 
 
 
-  const submitTest = async (finalIcar: any, finalWleis: any, finalSmile?: any) => {
+  const submitTest = async (finalIcar: any, finalSmile?: any) => {
     if (!sessionData || isSubmitting.current) return;
     isSubmitting.current = true;
     try {
@@ -315,7 +297,6 @@ export const TestPage = () => {
       const response = await submitAssessment({
         sessionId: sessionData.sessionId,
         icar: finalIcar,
-        wleis: finalWleis,
         ...(finalSmile ? { smileAnswers: finalSmile } : {}),
       });
       const resData = response.data as any;
@@ -344,40 +325,14 @@ export const TestPage = () => {
   const handleNextQuestion = (selectedIndex: number | null = null) => {
     if (!sessionData) return;
 
-    let newIcar = [...icarAnswers];
-    let newWleis = [...wleisAnswers];
+    const newIcar = [...icarAnswers];
+    const activeItem = sessionData.items[currentQuestion];
+    newIcar.push({ itemId: activeItem.itemId, selectedIndex });
+    setIcarAnswers(newIcar);
 
-    const isIcar = currentQuestion < sessionData.items.length;
-    const activeItem = isIcar
-      ? sessionData.items[currentQuestion]
-      : sessionData.wleisItems[currentQuestion - sessionData.items.length];
+    const totalQuestions = sessionData.items.length;
 
-    if (isIcar) {
-      newIcar.push({ itemId: activeItem.itemId, selectedIndex });
-      setIcarAnswers(newIcar);
-    } else {
-      newWleis.push({ itemId: activeItem.itemId, value: selectedIndex !== null ? selectedIndex + 1 : null });
-      setWleisAnswers(newWleis);
-    }
-
-    const totalQuestions = sessionData.items.length + sessionData.wleisItems.length;
-
-    if (isIcar && currentQuestion >= sessionData.items.length - 1) {
-      if (sessionData.wleisItems && sessionData.wleisItems.length > 0) {
-        setCurrentQuestion(sessionData.items.length);
-        setStage('wleis_intro');
-        setAckChecked(false);
-        setIcarConsent(false);
-      } else if (sessionData.smileTask) {
-        setCurrentQuestion(totalQuestions);
-        setStage('smile_intro');
-        setSmileStage('instructions');
-        setAckChecked(false);
-        setIcarConsent(false);
-      } else {
-        submitTest(newIcar, newWleis);
-      }
-    } else if (!isIcar && currentQuestion >= totalQuestions - 1) {
+    if (currentQuestion >= totalQuestions - 1) {
       if (sessionData.smileTask) {
         setCurrentQuestion(totalQuestions);
         setStage('smile_intro');
@@ -385,7 +340,7 @@ export const TestPage = () => {
         setAckChecked(false);
         setIcarConsent(false);
       } else {
-        submitTest(newIcar, newWleis);
+        submitTest(newIcar);
       }
     } else {
       setCurrentQuestion((prev: number) => prev + 1);
@@ -425,7 +380,7 @@ export const TestPage = () => {
     if (smileTrialIndex >= totalTrials - 1) {
       setStage('smile_summary');
       setSmileStage('summary');
-      await submitTest(icarAnswers, wleisAnswers, newAnswers);
+      await submitTest(icarAnswers, newAnswers);
     } else {
       setSmileTrialIndex((prev) => prev + 1);
     }
@@ -444,8 +399,6 @@ export const TestPage = () => {
     });
     if (sessionData && sessionData.items.length > 0) {
       setStage('icar_intro');
-    } else if (sessionData && sessionData.wleisItems.length > 0) {
-      setStage('wleis_intro');
     } else if (sessionData?.smileTask) {
       setStage('smile_intro');
       setSmileStage('instructions');
@@ -570,59 +523,9 @@ export const TestPage = () => {
     );
   }
 
-  // Stage 2 Instructions: WLEIS
-  if (stage === 'wleis_intro') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-50 p-4 relative">
-        <nav className="absolute top-0 left-0 w-full p-4 flex items-center z-40 bg-transparent">
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="bg-slate-800 text-slate-100 border-slate-600 hover:bg-slate-700 hover:text-white disabled:text-slate-500" onClick={() => navigate(-1)}><ArrowLeft className="w-4 h-4 mr-1" /> {t("test_page.back", "Back")}</Button>
-            <Button variant="outline" size="sm" className="bg-slate-800 text-slate-100 border-slate-600 hover:bg-slate-700 hover:text-white disabled:text-slate-500" onClick={() => navigate(1)}>{t("test_page.forward", "Forward ")}<ArrowRight className="w-4 h-4 ml-1" /></Button>
-          </div>
-        </nav>
-        <Card className="max-w-2xl w-full bg-slate-900 border-slate-800 text-slate-100 shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-2xl text-purple-400">{t("test_page.stage2_title", "Stage 2: Emotional Intelligence (WLEIS)")}</CardTitle>
-            <CardDescription className="text-slate-400">
-              {t("test_page.stage2_desc", "Assessing workplace emotional intelligence and self-awareness.")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6 text-slate-300">
-            <div className="p-4 bg-slate-800/60 rounded-lg border border-slate-700 text-sm leading-relaxed space-y-3">
-              <p>
-                {t("test_page.stage2_instr", "16 statements — choose how much you agree on a 1–5 scale (1 = strongly disagree, 5 = strongly agree). You have 45 seconds per statement. Expected time: ~8 minutes.")}
-              </p>
-            </div>
-            <div className="flex items-start space-x-2">
-              <Checkbox id="ack-wleis" checked={ackChecked} onCheckedChange={(checked) => setAckChecked(checked as boolean)} className="mt-1 shrink-0 border-slate-400 bg-slate-800 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:text-white" />
-              <label htmlFor="ack-wleis" className="grid gap-1.5 leading-none cursor-pointer min-h-[44px] justify-center flex flex-col">
-                <span className="font-medium text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{t("test_page.instr_ack", "I have read and understand these instructions.")}</span>
-              </label>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  className="w-full h-12 text-lg bg-purple-600 hover:bg-purple-500 text-white font-semibold"
-                  disabled={!ackChecked}
-                  onClick={() => {
-                    setStage('wleis');
-                    setTimeLeft(45);
-                  }}
-                >
-                  {t("test.btn.go", "Go")}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{t("test.btn.begin_wleis", "Begin WLEIS statements")}</TooltipContent>
-            </Tooltip>
-          </CardFooter>
-        </Card>
-      </div>
-    );
-  }
 
-  const totalQuestions = sessionData.items.length + sessionData.wleisItems.length;
+
+  const totalQuestions = sessionData.items.length;
 
   // Active Stage 3: Smile Task UI
   if ((stage === 'smile_intro' || stage === 'smile_trials' || stage === 'smile_summary' || currentQuestion >= totalQuestions) && sessionData.smileTask) {
@@ -775,14 +678,11 @@ export const TestPage = () => {
     }
   }
 
-  // Active Stage 1 & 2: ICAR & WLEIS Interface
+  // Active Stage 1: ICAR interface
   const maxTime = 45;
   const progressPercent = (timeLeft / maxTime) * 100;
 
-  const isIcar = currentQuestion < sessionData.items.length;
-  const activeItem = isIcar
-    ? sessionData.items[currentQuestion]
-    : sessionData.wleisItems[currentQuestion - sessionData.items.length];
+  const activeItem = sessionData.items[currentQuestion];
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-50 flex flex-col select-none">
@@ -808,33 +708,18 @@ export const TestPage = () => {
             <div className="font-serif text-2xl font-bold whitespace-pre-wrap">{activeItem.prompt}</div>
           </div>
 
-          {isIcar ? (
-            <div className="grid grid-cols-2 gap-4">
-              {activeItem.options.map((opt, i) => (
-                <Button
-                  key={i}
-                  variant="outline"
-                  className="h-auto p-4 text-lg border-slate-700 bg-slate-800 hover:bg-slate-700 text-white whitespace-pre-wrap text-left justify-start"
-                  onClick={() => handleNextQuestion(i)}
-                >
-                  {opt}
-                </Button>
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {wleisOptions(t).map((opt, i) => (
-                <Button
-                  key={i}
-                  variant="outline"
-                  className="h-auto p-4 text-lg border-slate-700 bg-slate-800 hover:bg-slate-700 text-white whitespace-pre-wrap text-left justify-start"
-                  onClick={() => handleNextQuestion(i)}
-                >
-                  {opt}
-                </Button>
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-2 gap-4">
+            {activeItem.options.map((opt, i) => (
+              <Button
+                key={i}
+                variant="outline"
+                className="h-auto p-4 text-lg border-slate-700 bg-slate-800 hover:bg-slate-700 text-white whitespace-pre-wrap text-left justify-start"
+                onClick={() => handleNextQuestion(i)}
+              >
+                {opt}
+              </Button>
+            ))}
+          </div>
         </div>
       </main>
     </div>

@@ -12,12 +12,6 @@ vi.mock('firebase/functions', () => ({
         domain: 'cognitive',
         prompt: `Prompt ${i}`,
         options: ['A', 'B', 'C', 'D']
-      })),
-      wleisItems: Array.from({ length: 16 }, (_, i) => ({
-        itemId: `wleis_${i}`,
-        domain: 'wleis',
-        prompt: `WLEIS ${i}`,
-        options: ['1', '2', '3', '4', '5', '6', '7']
       }))
     }
   }))

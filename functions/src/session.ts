@@ -63,14 +63,6 @@ export interface ItemBank {
       irt: IrtParams;
     }>;
   };
-  wleis: {
-    items: Array<{
-      id: string;
-      subscale: string;
-      item: BilingualString;
-      reverse: boolean;
-    }>;
-  };
   smileTask?: {
     videoId: string;
     videoUrl: string;
@@ -96,9 +88,9 @@ export type Language = 'el' | 'en';
  * unchanged. PURE helper — does not touch sessions or the bank.
  */
 export function localizeSession(
-  session: { items: ResolvedSessionItem[]; wleisItems: ResolvedSessionItem[] },
+  session: { items: ResolvedSessionItem[] },
   lang: Language = 'el'
-): { items: LocalizedSessionItem[]; wleisItems: LocalizedSessionItem[] } {
+): { items: LocalizedSessionItem[] } {
   const pick = (b: BilingualString): string => (lang === 'en' ? b.en : b.el);
   const localize = (item: ResolvedSessionItem): LocalizedSessionItem => ({
     itemId: item.itemId,
@@ -108,7 +100,6 @@ export function localizeSession(
   });
   return {
     items: session.items.map(localize),
-    wleisItems: session.wleisItems.map(localize),
   };
 }
 
@@ -134,7 +125,7 @@ function sampleDistinct<T>(pool: T[], n: number, random: () => number): T[] | nu
   return picked.length === n ? picked : null;
 }
 
-export function resolveSession(assessmentId: string, bank: ItemBank, rng?: () => number): { sessionId: string; items: ResolvedSessionItem[]; wleisItems: ResolvedSessionItem[]; keys: SessionKey[]; smileTask?: SmileClientTask } {
+export function resolveSession(assessmentId: string, bank: ItemBank, rng?: () => number): { sessionId: string; items: ResolvedSessionItem[]; keys: SessionKey[]; smileTask?: SmileClientTask } {
   if (!assessmentId) throw new Error("ERR_MISSING_ASSESSMENT_ID");
   if (!bank || !bank.cognitive || !bank.cognitive.items || bank.cognitive.items.length === 0) {
     throw new Error("ERR_INVALID_BANK");
@@ -332,13 +323,6 @@ export function resolveSession(assessmentId: string, bank: ItemBank, rng?: () =>
     };
   });
 
-  const wleisItems = bank.wleis.items.map(item => ({
-    itemId: item.id,
-    domain: 'wleis',
-    prompt: item.item,
-    options: ['1', '2', '3', '4', '5', '6', '7'].map(num => ({ en: num, el: num }))
-  }));
-
   const smileTask: SmileClientTask | undefined = bank.smileTask
     ? {
         videoId: bank.smileTask.videoId,
@@ -355,7 +339,7 @@ export function resolveSession(assessmentId: string, bank: ItemBank, rng?: () =>
     : undefined;
 
   const sessionId = `${assessmentId}_sess_${Math.random().toString(36).substring(2, 9)}`;
-  return { sessionId, items, wleisItems, keys, smileTask };
+  return { sessionId, items, keys, smileTask };
 }
 
 export function buildSessionKeys(session: { items: ResolvedSessionItem[], keys?: SessionKey[] }, bank: ItemBank, _rng?: () => number): SessionKey[] {
@@ -367,10 +351,6 @@ export function buildSessionKeys(session: { items: ResolvedSessionItem[], keys?:
 
   // Fallback for tests that don't pass _keys
   for (const sessionItem of session.items) {
-    if (sessionItem.domain === 'wleis') {
-      continue; // WLEIS scored separately via transformLikert
-    }
-
     const bankItem = bank.cognitive.items.find(i => i.id === sessionItem.itemId);
     if (!bankItem) {
       throw new Error(`ERR_UNKNOWN_ITEM`);

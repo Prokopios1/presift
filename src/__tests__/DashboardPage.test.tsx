@@ -19,7 +19,6 @@ const { docs, mockArchiveCandidate } = vi.hoisted(() => ({
       archived: false,
       scoreResult: {
         icar: { percentile: 88, standardScore: 118, rawScore: 14, maxRawScore: 16, theta: 1.2 },
-        wleis: { rawScores: { SEA: 20, OEA: 20, UOE: 20, ROE: 20, Total: 100 } },
       },
     },
     {
@@ -32,7 +31,6 @@ const { docs, mockArchiveCandidate } = vi.hoisted(() => ({
       archived: false,
       scoreResult: {
         icar: { percentile: 10, standardScore: 81, rawScore: 4, maxRawScore: 16, theta: -1.2 },
-        wleis: { rawScores: { SEA: 20, OEA: 20, UOE: 20, ROE: 20, Total: 100 } },
       },
     },
   ],

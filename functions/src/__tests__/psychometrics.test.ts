@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  transformLikert, estimateTheta, mapToScale, scoreWleis, evaluateCandidate,
-  type IrtParams, type WleisAnswer,
+  transformLikert, estimateTheta, mapToScale, evaluateCandidate,
+  type IrtParams,
 } from '../psychometrics';
 
 const PARAMS: IrtParams[] = [
@@ -130,52 +130,17 @@ describe('mapToScale', () => {
   });
 });
 
-describe('scoreWleis', () => {
-  it('applies reverse scoring and totals per subscale', () => {
-    // Arrange
-    const answers: WleisAnswer[] = [
-      { subscale: 'SEA', value: 4, reverse: false },
-      { subscale: 'SEA', value: 2, reverse: true },  // -> 4
-      { subscale: 'OEA', value: 5, reverse: false },
-      { subscale: 'UOE', value: 1, reverse: true },  // -> 5
-      { subscale: 'ROE', value: 3, reverse: false },
-    ];
-    // Act
-    const s = scoreWleis(answers);
-    // Assert
-    expect(s.SEA).toBe(8); // 4 + 4
-    expect(s.OEA).toBe(5);
-    expect(s.UOE).toBe(5);
-    expect(s.ROE).toBe(3);
-    expect(s.Total).toBe(21);
-  });
-
-  it('throws when a subscale is invalid', () => {
-    // Arrange
-    const answers = [{ subscale: 'XYZ', value: 4, reverse: false }] as unknown as WleisAnswer[];
-    // Act / Assert
-    expect(() => scoreWleis(answers)).toThrow();
-  });
-});
-
 describe('evaluateCandidate', () => {
-  it('produces a complete ScoringResult without domains (domainScores absent)', () => {
+  it('produces a complete ICAR scoring result without domains (domainScores absent)', () => {
     // Arrange
     const vector = PARAMS.map(() => 1);
-    const subscales: WleisAnswer['subscale'][] = ['SEA', 'OEA', 'UOE', 'ROE'];
-    const wleis: WleisAnswer[] = PARAMS.map((_, i) => ({
-      subscale: subscales[i % 4],
-      value: (i % 5) + 1,
-      reverse: i % 3 === 0,
-    }));
     // Act
-    const result = evaluateCandidate(vector, wleis, PARAMS);
+    const result = evaluateCandidate(vector, PARAMS);
     // Assert
     expect(result.icar.rawScore).toBe(16);
     expect(result.icar.maxRawScore).toBe(16);
     expect(result.icar.standardScore).toBeGreaterThan(100);
     expect(result.icar.percentile).toBeGreaterThan(50);
-    expect(Object.keys(result.wleis.rawScores)).toEqual(['SEA', 'OEA', 'UOE', 'ROE', 'Total']);
     expect(result.icar.domainScores).toBeUndefined();
   });
 
@@ -190,14 +155,8 @@ describe('evaluateCandidate', () => {
     ];
     // responseVector: 4 correct numerical (first 4), 0 verbal, 2 abstract, 4 more numerical
     const vector = [1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1];
-    const subscales: WleisAnswer['subscale'][] = ['SEA', 'OEA', 'UOE', 'ROE'];
-    const wleis: WleisAnswer[] = PARAMS.map((_, i) => ({
-      subscale: subscales[i % 4],
-      value: 3,
-      reverse: false,
-    }));
     // Act
-    const result = evaluateCandidate(vector, wleis, PARAMS, domains);
+    const result = evaluateCandidate(vector, PARAMS, domains);
     // Assert
     expect(result.icar.domainScores).toBeDefined();
     expect(result.icar.domainScores!.numerical).toBe(8); // 4 + 4
@@ -209,13 +168,8 @@ describe('evaluateCandidate', () => {
     // Arrange — one item has domain 'spatial' which is not in counts
     const domains = PARAMS.map((_, i) => (i === 0 ? 'spatial' : 'numerical'));
     const vector = PARAMS.map(() => 1);
-    const wleis: WleisAnswer[] = PARAMS.map((_, i) => ({
-      subscale: (['SEA', 'OEA', 'UOE', 'ROE'] as WleisAnswer['subscale'][])[i % 4],
-      value: 3,
-      reverse: false,
-    }));
     // Act
-    const result = evaluateCandidate(vector, wleis, PARAMS, domains);
+    const result = evaluateCandidate(vector, PARAMS, domains);
     // Assert — spatial item is silently skipped; 15 numerical items correct
     expect(result.icar.domainScores!.numerical).toBe(15);
     expect(result.icar.domainScores!.verbal).toBe(0);

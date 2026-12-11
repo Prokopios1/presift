@@ -161,8 +161,8 @@ export const DashboardPage = () => {
   const chartData = filteredCandidates.map(c => ({
     name: c.name,
     icar: c.scoreResult?.icar?.percentile || 0,
-    wleis: c.scoreResult?.wleis?.rawScores?.Total || 0,
-  }));
+    smile: typeof c.scoreResult?.smile?.accuracy === 'number' ? Math.round(c.scoreResult.smile.accuracy * 100) : null,
+  })).filter(d => d.smile !== null);
 
   // Benchmark correlation data: completed candidates with purpose === 'benchmark' & performanceRating
   const completedBenchmarkCandidates = candidates.filter(
@@ -170,15 +170,13 @@ export const DashboardPage = () => {
   );
 
   const benchmarkPairs = completedBenchmarkCandidates.map(c => {
-    // PreSift scaled index (1-10): blend of ICAR (cognitive percentile / 10) and WLEIS (total / 16 * 10 or scaled)
-    const icarVal = (c.scoreResult?.icar?.percentile ?? 50) / 10; // 0-10
-    const wleisRaw = c.scoreResult?.wleis?.rawScores?.Total ?? 48; // max ~64
-    const wleisVal = Math.min(10, Math.max(1, (wleisRaw / 64) * 10)); // 0-10
-    const blended = Math.round(((icarVal * 0.6 + wleisVal * 0.4) || 5) * 10) / 10;
+    // PreSift scaled index (0-10): the cognitive percentile alone. No self-report measure is
+    // blended in any more: the self-report instrument was removed from the product.
+    const presift = Math.round(((c.scoreResult?.icar?.percentile ?? 50) / 10) * 10) / 10;
     return {
       name: c.name,
       managerRating: Number(c.performanceRating),
-      presiftScore: blended
+      presiftScore: presift
     };
   });
 
@@ -567,14 +565,14 @@ export const DashboardPage = () => {
         <Card className="shadow-sm mt-6">
           <CardHeader>
             <CardTitle>{t("dashboard.benchmarking", "Candidate Benchmarking")}</CardTitle>
-            <CardDescription>{t("dashboard.chart.desc", "ICAR (Cognitive) vs WLEIS (Emotional Intelligence) Score Distribution")}</CardDescription>
+            <CardDescription>{t("dashboard.chart.desc", "ICAR percentile versus smile-perception accuracy, candidates who completed both")}</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis type="number" dataKey="icar" name="ICAR Percentile" unit="%ile" domain={[0, 100]} />
-                <YAxis type="number" dataKey="wleis" name="WLEIS Score" domain={[16, 112]} />
+                <YAxis type="number" dataKey="smile" name="Smile accuracy" unit="%" domain={[0, 100]} />
                 <ChartTooltip cursor={{ strokeDasharray: '3 3' }} content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload;
@@ -582,7 +580,7 @@ export const DashboardPage = () => {
                       <div className="bg-white dark:bg-slate-900 border p-2 rounded shadow-sm text-xs">
                         <p className="font-semibold">{data.name}</p>
                         <p>ICAR: {data.icar}%ile</p>
-                        <p>WLEIS: {data.wleis}</p>
+                        <p>Smile accuracy: {data.smile}%</p>
                       </div>
                     );
                   }

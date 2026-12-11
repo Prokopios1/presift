@@ -15,10 +15,6 @@ describe('buildDemoData full schema (iteration 5)', () => {
       expect(Number.isInteger(icar.standardScore)).toBe(true);
       expect(icar.percentile).toBeGreaterThanOrEqual(0);
       expect(icar.percentile).toBeLessThanOrEqual(100);
-      const w = c.scoreResult.wleis.rawScores;
-      for (const sub of ['SEA', 'OEA', 'UOE', 'ROE', 'Total']) {
-        expect(typeof w[sub as keyof typeof w]).toBe('number');
-      }
     }
   });
 

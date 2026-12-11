@@ -58,7 +58,6 @@ function validPayload(sessionId: string) {
   return {
     sessionId,
     icar: bank.cognitive.items.map((i) => ({ itemId: i.id, selectedIndex: 0 })),
-    wleis: bank.wleis.items.map((i) => ({ itemId: i.id, value: 4 })),
   };
 }
 
