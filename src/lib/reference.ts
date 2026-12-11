@@ -32,13 +32,6 @@ export interface RawReference {
 
 type TFn = (key: string, fallback?: string) => string;
 
-const fmtDate = (iso?: string | null): string => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
-};
-
 export function buildReference(
   raw: RawReference | null | undefined,
   sex: 'male' | 'female' | null,
@@ -62,10 +55,9 @@ export function buildReference(
       ? t('results.group_female', 'Women')
       : t('results.group_all', 'All candidates');
 
-  const from = fmtDate(raw.window?.from);
-  const to = fmtDate(raw.window?.to);
-  const span = from && to ? `${from}–${to}` : from || to || '';
-  const label = span ? `${group} · ${span}` : group;
+  // No date window in the label: P. reads it as clutter, and the group plus n
+  // already identify the sample well enough for a report footnote.
+  const label = group;
 
   const minN = raw.minGroupN ?? 10;
   const means: Record<string, number> = {};

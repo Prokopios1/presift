@@ -23,11 +23,10 @@ describe('reference means', () => {
     expect(buildReference(raw(), null, t)?.means.PROS).toBe(3.6);
   });
 
-  it('names the group and the window so the sample is identifiable', () => {
+  it('names the group so the sample is identifiable', () => {
     const ref = buildReference(raw(), 'female', t)!;
     expect(ref.n).toBe(18);
-    expect(ref.label).toContain('Women');
-    expect(ref.label).toContain('02.01.2026');
+    expect(ref.label).toBe('Women');
   });
 
   it('refuses to draw a mean below the minimum group size', () => {
