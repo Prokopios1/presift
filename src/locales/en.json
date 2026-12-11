@@ -437,7 +437,7 @@
   "candidate_detail.prompt.oea": "Tell me about a situation where you had to read the room and adjust your approach.",
   "candidate_detail.prompt.uoe": "Describe a time when you motivated yourself to complete a tedious task.",
   "candidate_detail.prompt.roe": "How do you handle working with someone who is extremely stressed or frustrated?",
-  "candidate_detail.prompt.balanced": "Your scores indicate balanced emotional intelligence and cognitive skills. How do you plan to leverage these strengths in this role?",
+  "candidate_detail.prompt.balanced": "The profile shows balanced values across the seven facets. How would you use those strengths in this role?",
   "candidate_detail.not_available": "N/A",
   "fit.label.strong": "Strong Fit",
   "fit.label.conditional": "Conditional Fit",
