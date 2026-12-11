@@ -111,13 +111,21 @@ export const ResultSummary = ({ variant, smile, ipipFacets, directionalMean, fac
               </p>
             )}
 
-            {variant === 'recruiter' && smile?.answers?.length ? (
+            {smile?.answers?.length ? (
               <div className="pt-1">
                 <p className="text-xs text-slate-500 mb-1.5">{t('results.clip_strip', 'Clip by clip (left to right)')}</p>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1" data-testid="clip-strip">
                   {smile.answers.map((a) => (
                     <span
                       key={a.trialId}
+                      data-testid={`clip-cell-${a.trialId}`}
+                      data-outcome={
+                        a.status === 'timeout' || a.perceived === null
+                          ? 'timeout'
+                          : a.correct
+                            ? 'correct'
+                            : 'wrong'
+                      }
                       title={`${a.trialId} · ${a.perceived ?? 'timeout'} · ${a.rtMs ?? '—'} ms`}
                       className={`h-4 w-4 rounded-sm ${
                         a.status === 'timeout' || a.perceived === null
