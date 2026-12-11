@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-08T11:29:04.200719+00:00",
+    "generated_at": "2026-12-11T08:38:46.237662+00:00",
     "node_count": 133,
     "edge_count": 343,
     "parse_failures": []
@@ -129,7 +129,7 @@
     {
       "id": "functions/src/__tests__/psychometrics.test.ts",
       "type": "module",
-      "loc": 224,
+      "loc": 178,
       "exports": []
     },
     {
@@ -153,13 +153,13 @@
     {
       "id": "functions/src/__tests__/seeder-schema.test.ts",
       "type": "module",
-      "loc": 53,
+      "loc": 49,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/seeder.test.ts",
       "type": "module",
-      "loc": 71,
+      "loc": 67,
       "exports": []
     },
     {
@@ -177,13 +177,13 @@
     {
       "id": "functions/src/__tests__/session.test.ts",
       "type": "module",
-      "loc": 137,
+      "loc": 130,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/smile.test.ts",
       "type": "module",
-      "loc": 462,
+      "loc": 348,
       "exports": []
     },
     {
@@ -201,31 +201,31 @@
     {
       "id": "functions/src/__tests__/submission-identity.test.ts",
       "type": "module",
-      "loc": 187,
+      "loc": 186,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/submission-integration.test.ts",
       "type": "module",
-      "loc": 258,
+      "loc": 209,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/submission-strict.test.ts",
       "type": "module",
-      "loc": 56,
+      "loc": 54,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/submission.test.ts",
       "type": "module",
-      "loc": 106,
+      "loc": 94,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/submitAssessment.test.ts",
       "type": "module",
-      "loc": 352,
+      "loc": 350,
       "exports": []
     },
     {
@@ -237,7 +237,7 @@
     {
       "id": "functions/src/data/presift-bank.json",
       "type": "module",
-      "loc": 1642,
+      "loc": 1477,
       "exports": []
     },
     {
@@ -257,7 +257,7 @@
     {
       "id": "functions/src/index.ts",
       "type": "function",
-      "loc": 1455,
+      "loc": 1448,
       "exports": [
         "*",
         "adjustClientCredits",
@@ -315,23 +315,21 @@
     {
       "id": "functions/src/psychometrics.ts",
       "type": "function",
-      "loc": 180,
+      "loc": 143,
       "exports": [
         "IrtParams",
         "PsychometricError",
         "ScoringResult",
-        "WleisAnswer",
         "estimateTheta",
         "evaluateCandidate",
         "mapToScale",
-        "scoreWleis",
         "transformLikert"
       ]
     },
     {
       "id": "functions/src/seeder.ts",
       "type": "function",
-      "loc": 102,
+      "loc": 101,
       "exports": [
         "buildDemoData",
         "seedDemoData"
@@ -340,7 +338,7 @@
     {
       "id": "functions/src/session.ts",
       "type": "function",
-      "loc": 393,
+      "loc": 373,
       "exports": [
         "BilingualString",
         "ItemBank",
@@ -358,14 +356,13 @@
     {
       "id": "functions/src/smile.ts",
       "type": "function",
-      "loc": 314,
+      "loc": 258,
       "exports": [
         "SmileAnswer",
         "SmileRtFlags",
         "SmileScoredAnswer",
         "SmileScoringResult",
         "SmileTrialConfig",
-        "calibrateWLEIS",
         "scoreSmileTask",
         "validateSmileAnswers"
       ]
@@ -382,7 +379,7 @@
     {
       "id": "functions/src/submission.ts",
       "type": "function",
-      "loc": 114,
+      "loc": 90,
       "exports": [
         "AssessmentSubmission",
         "SubmissionError",
@@ -533,7 +530,7 @@
     {
       "id": "src/__tests__/DashboardPage.test.tsx",
       "type": "module",
-      "loc": 305,
+      "loc": 303,
       "exports": []
     },
     {
@@ -581,7 +578,7 @@
     {
       "id": "src/__tests__/TestPage.test.tsx",
       "type": "module",
-      "loc": 299,
+      "loc": 262,
       "exports": []
     },
     {
@@ -619,7 +616,7 @@
     {
       "id": "src/components/DevToolbar.tsx",
       "type": "component",
-      "loc": 109,
+      "loc": 104,
       "exports": [
         "DevToolbar"
       ]
@@ -903,13 +900,13 @@
     {
       "id": "src/locales/en.json",
       "type": "module",
-      "loc": 598,
+      "loc": 570,
       "exports": []
     },
     {
       "id": "src/locales/gr.json",
       "type": "module",
-      "loc": 598,
+      "loc": 570,
       "exports": []
     },
     {
@@ -938,7 +935,7 @@
     {
       "id": "src/pages/CandidateDetailPage.tsx",
       "type": "page",
-      "loc": 393,
+      "loc": 341,
       "exports": [
         "CandidateDetailPage"
       ]
@@ -946,7 +943,7 @@
     {
       "id": "src/pages/DashboardPage.tsx",
       "type": "page",
-      "loc": 1145,
+      "loc": 1143,
       "exports": [
         "DashboardPage",
         "getSelectionState",
@@ -1021,7 +1018,7 @@
     {
       "id": "src/pages/TestPage.tsx",
       "type": "page",
-      "loc": 842,
+      "loc": 727,
       "exports": [
         "TestPage"
       ]
@@ -1043,7 +1040,7 @@
     {
       "id": "src/pages/__tests__/W6W8Pages.test.tsx",
       "type": "module",
-      "loc": 400,
+      "loc": 398,
       "exports": []
     },
     {
@@ -1055,7 +1052,7 @@
     {
       "id": "src/setupTests.ts",
       "type": "module",
-      "loc": 44,
+      "loc": 38,
       "exports": []
     }
   ],
