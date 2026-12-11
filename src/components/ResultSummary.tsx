@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useI18n } from '@/contexts/I18nContext';
-import { FACET_REFERENCE, SMILE_REFERENCE, facetReference, smileReferencePercent } from '@/lib/referenceMeans';
+import { SMILE_REFERENCE, facetReference, smileReferencePercent } from '@/lib/referenceMeans';
 import { hitMiss, sensitivity, sensitivityBand, wilsonPercent, type StoredSmileResult } from '@/lib/results';
 
 /**
@@ -36,7 +36,7 @@ interface Props {
 }
 
 export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directionalMean, facets, band }: Props) => {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
   const table = hitMiss(smile);
   const sens = sensitivity(table);
   const accuracy = typeof smile?.accuracy === 'number' ? smile.accuracy : null;
@@ -186,14 +186,7 @@ export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directio
               );
             })}
             <p className="text-xs text-slate-500 pt-1">
-              {t('results.reference_note', 'The red line is the mean for men/women of an English-speaking sample{prov}.').replace(
-                '{prov}',
-                FACET_REFERENCE.provisional
-                  ? language === 'gr'
-                    ? ' (προσωρινές τιμές)'
-                    : ' (provisional values)'
-                  : ''
-              )}
+              {t('results.reference_note', 'The red line is the mean for men/women of an English-speaking sample.')}
             </p>
           </CardContent>
         </Card>

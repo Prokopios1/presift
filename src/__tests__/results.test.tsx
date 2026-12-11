@@ -182,7 +182,7 @@ describe('ResultSummary reference markers and copy', () => {
     // Assert
     expect(screen.getByText('Reference mean: 12/20 (60 %).')).toBeTruthy();
     expect(
-      screen.getByText('The red line is the mean for men/women of an English-speaking sample (provisional values).')
+      screen.getByText('The red line is the mean for men/women of an English-speaking sample.')
     ).toBeTruthy();
     expect(screen.queryByText(/Ten completed assessments are needed/i)).toBeNull();
     expect(screen.queryByText(/No Greek population norms exist/i)).toBeNull();
