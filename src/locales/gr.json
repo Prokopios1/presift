@@ -592,5 +592,15 @@
   "results.dprime.chance": "κοντά στην τύχη",
   "results.dprime.modest": "λίγο καλύτερα από την τύχη",
   "results.dprime.clear": "σαφώς καλύτερα από την τύχη",
-  "results.dprime.strong": "πολύ πάνω από την τύχη"
+  "results.dprime.strong": "πολύ πάνω από την τύχη",
+  "test_page.gender_q": "Φύλο (απαιτείται για τη σύγκριση με το δείγμα)",
+  "test_page.gender_male": "Άνδρας",
+  "test_page.gender_female": "Γυναίκα",
+  "results.smile_sample_mean": "Μέσος όρος δείγματος: {v}% (n={n}).",
+  "results.sample_marker": "Μέσος όρος δείγματος",
+  "results.sample_identity": "Κόκκινη γραμμή = μέσος όρος δείγματος. Ομάδα: {label} — {n} ολοκληρωμένες αξιολογήσεις.",
+  "results.sample_insufficient": "Ομάδα: {label} — n={n}. Χρειάζονται 10 ολοκληρωμένες αξιολογήσεις για να σχεδιαστεί μέσος όρος.",
+  "results.group_male": "Άνδρες",
+  "results.group_female": "Γυναίκες",
+  "results.group_all": "Όλοι οι υποψήφιοι"
 }

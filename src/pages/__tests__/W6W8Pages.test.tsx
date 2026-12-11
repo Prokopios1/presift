@@ -242,6 +242,7 @@ describe('TestPage W3b events & W7 smile counter', () => {
     // Act — accept consent and begin assessment
     const consentBox = await screen.findByRole('checkbox');
     fireEvent.click(consentBox);
+    fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
     fireEvent.click(screen.getByRole('button', { name: /Begin Assessment/i }));
 
     // Assert — screen_started fired with raw candidate_id and benchmark purpose
@@ -305,6 +306,7 @@ describe('TestPage W3b events & W7 smile counter', () => {
 
     // Act
     fireEvent.click(await screen.findByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
     fireEvent.click(screen.getByRole('button', { name: /Έναρξη Αξιολόγησης|Begin Assessment/i }));
 
     // Assert

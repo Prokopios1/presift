@@ -13,7 +13,8 @@ import { httpsCallable } from 'firebase/functions';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { type TFn } from '@/lib/fitBadge';
 import { IPIP_FACETS, facetBand } from '@/lib/ipip';
-import { ResultSummary } from '@/components/ResultSummary';
+import { ResultSummary, type ReferenceMeans } from '@/components/ResultSummary';
+import { buildReference, type RawReference } from '@/lib/reference';
 
 // ── Interpretation helpers ───────────────────────────────────────────────────
 
@@ -28,6 +29,7 @@ export const CandidateDetailPage = () => {
   const state = location.state as { fromAdmin?: boolean; clientId?: string } | null;
   const [selectedCandidate, setSelectedCandidate] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [reference, setReference] = useState<ReferenceMeans | null>(null);
 
   const handleBack = () => {
     if (state?.fromAdmin && state?.clientId) {
@@ -46,7 +48,16 @@ export const CandidateDetailPage = () => {
         const docRef = doc(db, 'candidates', candidateId);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          setSelectedCandidate({ id: docSnap.id, ...docSnap.data() });
+          const candidateData = docSnap.data() as any;
+        setSelectedCandidate({ id: docSnap.id, ...candidateData });
+        // Reference means for this recruiter account, split by declared sex.
+        try {
+          const res = await httpsCallable(functions, 'getReferenceMeans')({ candidateId: docSnap.id });
+          const sex = candidateData?.gender === 'male' || candidateData?.gender === 'female' ? candidateData.gender : null;
+          setReference(buildReference(res.data as RawReference, sex, t));
+        } catch {
+          setReference(null);
+        }
         } else {
           console.error("No such candidate!");
         }
@@ -181,6 +192,7 @@ export const CandidateDetailPage = () => {
           {selectedCandidate.scoreResult?.smile && (
             <ResultSummary
               variant="recruiter"
+              reference={reference}
               smile={selectedCandidate.scoreResult.smile}
               facets={IPIP_FACETS}
               band={(m: number) => facetBand(m, t)}

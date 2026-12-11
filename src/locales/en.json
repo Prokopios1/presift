@@ -592,5 +592,15 @@
   "results.dprime.chance": "near chance",
   "results.dprime.modest": "slightly better than chance",
   "results.dprime.clear": "clearly better than chance",
-  "results.dprime.strong": "well above chance"
+  "results.dprime.strong": "well above chance",
+  "test_page.gender_q": "Sex (required for the sample comparison)",
+  "test_page.gender_male": "Man",
+  "test_page.gender_female": "Woman",
+  "results.smile_sample_mean": "Reference group mean: {v}% (n={n}).",
+  "results.sample_marker": "Sample mean",
+  "results.sample_identity": "Red line = reference mean. Group: {label} — {n} completed assessments.",
+  "results.sample_insufficient": "Group: {label} — n={n}. Ten completed assessments are needed before a mean is drawn.",
+  "results.group_male": "Men",
+  "results.group_female": "Women",
+  "results.group_all": "All candidates"
 }

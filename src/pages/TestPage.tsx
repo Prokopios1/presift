@@ -72,7 +72,14 @@ export const TestPage = () => {
     return saved ? JSON.parse(saved) : false;
   });
   const [consent, setConsent] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem(`assessment_${assessmentId}_gender`);
+    if (saved === 'male' || saved === 'female') setGender(saved);
+  }, [assessmentId]);
   const [ackChecked, setAckChecked] = useState(false);
+  // Declared sex: drives which reference mean the report highlights. Kept in
+  // localStorage so a mid-test refresh does not silently drop it.
+  const [gender, setGender] = useState<'male' | 'female' | null>(null);
   const [ipipConsent, setIpipConsent] = useState(false);
 
   const [currentQuestion, setCurrentQuestion] = useState(() => {
@@ -280,6 +287,7 @@ export const TestPage = () => {
         sessionId: sessionData.sessionId,
         ipip: finalIpip,
         ...(finalSmile ? { smileAnswers: finalSmile } : {}),
+        ...(gender ? { gender } : {}),
       });
       const resData = response.data as any;
       const langParam: 'el' | 'en' = sessionData.lang === 'en' ? 'en' : 'el';
@@ -421,6 +429,33 @@ export const TestPage = () => {
             <CardDescription>{t("test_page.session_id", "Session ID:")} {sessionData.sessionId}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-8">
+             {/* Declared sex — used to pick the matching reference mean, nothing else. */}
+             <div className="space-y-2">
+               <p className="font-medium text-sm">{t('test_page.gender_q', 'Φύλο (απαιτείται για τη σύγκριση με το δείγμα)')}</p>
+               <div className="grid grid-cols-2 gap-3">
+                 {([
+                   { value: 'male', key: 'test_page.gender_male', fallback: 'Άνδρας' },
+                   { value: 'female', key: 'test_page.gender_female', fallback: 'Γυναίκα' },
+                 ] as const).map((opt) => (
+                   <Button
+                     key={opt.value}
+                     type="button"
+                     variant="outline"
+                     aria-pressed={gender === opt.value}
+                     className={`h-12 text-base ${gender === opt.value
+                       ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-500 hover:text-white'
+                       : 'bg-slate-800 text-slate-100 border-slate-600 hover:bg-slate-700 hover:text-white'}`}
+                     onClick={() => {
+                       setGender(opt.value);
+                       localStorage.setItem(`assessment_${assessmentId}_gender`, opt.value);
+                     }}
+                   >
+                     {t(opt.key, opt.fallback)}
+                   </Button>
+                 ))}
+               </div>
+             </div>
+
 
 
             <div className="flex items-start space-x-2">
@@ -436,7 +471,7 @@ export const TestPage = () => {
           <CardFooter>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button className="w-full h-12 text-lg" disabled={!consent} onClick={startTest}>
+                <Button className="w-full h-12 text-lg" disabled={!consent || !gender} onClick={startTest}>
                   {t("test.btn.begin", "Begin Assessment")}
                 </Button>
               </TooltipTrigger>

@@ -39,7 +39,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteClient = exports.getCandidateStatus = exports.integrity = exports.archiveCandidate = exports.archiveClient = exports.updateClient = exports.adjustClientCredits = exports.updateCandidateClients = exports.checkAbandonedSessions = exports.submitAssessment = exports.startSession = exports.bulkDeleteCandidates = exports.updateCandidate = exports.updateCandidateStatus = exports.getCandidateSelf = exports.deleteCandidateSelf = exports.deleteCandidate = exports.createAssessmentLink = exports.topUpCredits = exports.generateB2BInvoice = exports.createClient = exports.registerRecruiter = void 0;
+exports.deleteClient = exports.getCandidateStatus = exports.integrity = exports.archiveCandidate = exports.archiveClient = exports.updateClient = exports.adjustClientCredits = exports.updateCandidateClients = exports.checkAbandonedSessions = exports.submitAssessment = exports.startSession = exports.bulkDeleteCandidates = exports.updateCandidate = exports.updateCandidateStatus = exports.getReferenceMeans = exports.getCandidateSelf = exports.deleteCandidateSelf = exports.deleteCandidate = exports.createAssessmentLink = exports.topUpCredits = exports.generateB2BInvoice = exports.createClient = exports.registerRecruiter = void 0;
 const admin = __importStar(require("firebase-admin"));
 const firestore_1 = require("firebase-admin/firestore");
 const functions = __importStar(require("firebase-functions"));
@@ -566,6 +566,117 @@ exports.getCandidateSelf = functions.https.onCall(async (data, _context) => {
     // tells them the recruiter will review). Never expose scoring here.
     return safeData;
 });
+/**
+ * Reference means for one candidate: aggregate scores of the completed
+ * candidates that belong to the same recruiter account, split by declared sex.
+ *
+ * Why this exists: the Greek IPIP-EI form has no population norms, so the only
+ * defensible comparison we can print is "these are the means of the N people who
+ * have finished the same screen in this account". Returning aggregates only —
+ * never rows — keeps individual candidates out of each other's reports.
+ *
+ * Groups smaller than MIN_GROUP_N are reported with `n` but the client must not
+ * draw a mean line from them.
+ */
+exports.getReferenceMeans = functions.https.onCall(async (data) => {
+    const candidateId = typeof data?.candidateId === "string" ? data.candidateId : "";
+    if (!candidateId) {
+        throw new functions.https.HttpsError("invalid-argument", "Missing candidateId");
+    }
+    const db = admin.firestore();
+    const meSnap = await db.collection("candidates").doc(candidateId).get();
+    if (!meSnap.exists) {
+        throw new functions.https.HttpsError("not-found", "Candidate not found");
+    }
+    const recruiterId = meSnap.data()?.recruiterId;
+    if (!recruiterId) {
+        throw new functions.https.HttpsError("failed-precondition", "Candidate has no recruiter");
+    }
+    const snap = await db
+        .collection("candidates")
+        .where("recruiterId", "==", recruiterId)
+        .where("status", "==", "Completed")
+        .limit(2000)
+        .get();
+    const facetSums = {
+        all: {},
+        male: {},
+        female: {},
+    };
+    const smileSums = {
+        all: { sum: 0, n: 0 },
+        male: { sum: 0, n: 0 },
+        female: { sum: 0, n: 0 },
+    };
+    const counts = { all: 0, male: 0, female: 0, unknown: 0 };
+    let first = null;
+    let last = null;
+    const addFacet = (bucket, code, mean) => {
+        if (!Number.isFinite(mean))
+            return;
+        const cell = bucket[code] ?? { sum: 0, n: 0 };
+        cell.sum += mean;
+        cell.n += 1;
+        bucket[code] = cell;
+    };
+    for (const doc of snap.docs) {
+        const d = doc.data() || {};
+        const ipip = d?.scoreResult?.ipip;
+        if (!ipip?.facets)
+            continue;
+        const rawGender = typeof d.gender === "string" ? d.gender : null;
+        const sex = rawGender === "male" || rawGender === "female" ? rawGender : null;
+        counts.all += 1;
+        if (sex)
+            counts[sex] += 1;
+        else
+            counts.unknown += 1;
+        for (const [code, value] of Object.entries(ipip.facets)) {
+            const mean = typeof value?.mean === "number" ? value.mean : null;
+            if (mean === null)
+                continue;
+            addFacet(facetSums.all, code, mean);
+            if (sex)
+                addFacet(facetSums[sex], code, mean);
+        }
+        const acc = d?.scoreResult?.smile?.accuracy;
+        if (typeof acc === "number" && Number.isFinite(acc)) {
+            smileSums.all.sum += acc;
+            smileSums.all.n += 1;
+            if (sex) {
+                smileSums[sex].sum += acc;
+                smileSums[sex].n += 1;
+            }
+        }
+        const completedAt = d?.completionDate ? Date.parse(d.completionDate) : NaN;
+        if (Number.isFinite(completedAt)) {
+            if (first === null || completedAt < first)
+                first = completedAt;
+            if (last === null || completedAt > last)
+                last = completedAt;
+        }
+    }
+    const toMeans = (bucket) => {
+        const out = {};
+        for (const [code, cell] of Object.entries(bucket)) {
+            if (cell.n > 0)
+                out[code] = { mean: Math.round((cell.sum / cell.n) * 100) / 100, n: cell.n };
+        }
+        return out;
+    };
+    const toMean = (cell) => cell.n > 0 ? { mean: Math.round((cell.sum / cell.n) * 1000) / 1000, n: cell.n } : null;
+    return {
+        scope: "account",
+        minGroupN: 10,
+        counts,
+        means: { all: toMeans(facetSums.all), male: toMeans(facetSums.male), female: toMeans(facetSums.female) },
+        smile: { all: toMean(smileSums.all), male: toMean(smileSums.male), female: toMean(smileSums.female) },
+        window: {
+            from: first ? new Date(first).toISOString() : null,
+            to: last ? new Date(last).toISOString() : null,
+        },
+    };
+});
 const ALLOWED_CANDIDATE_STATUSES = new Set([
     "Invited", "In Progress", "Shortlisted", "Interviewing", "Rejected", "Completed", "Abandoned",
 ]);
@@ -775,6 +886,10 @@ exports.startSession = functions.https.onCall(async (data, _context) => {
 exports.submitAssessment = functions.https.onCall(async (data, _context) => {
     try {
         const validData = (0, submission_1.validateSubmission)(data, presift_bank_1.bank);
+        // Declared sex, used only to select the matching reference mean. Binary by
+        // product decision; anything else is stored as null, never guessed.
+        const rawGender = data?.gender;
+        const gender = rawGender === "male" || rawGender === "female" ? rawGender : null;
         const sessionDoc = await admin.firestore().collection("sessions").doc(validData.sessionId).get();
         if (!sessionDoc.exists) {
             throw new functions.https.HttpsError("not-found", "This test session has expired or already been submitted.");
@@ -830,6 +945,7 @@ exports.submitAssessment = functions.https.onCall(async (data, _context) => {
             },
             ...(smileScoringResult ? { smileResult: smileScoringResult } : {}),
             fitBadge,
+            ...(gender ? { gender } : {}),
             status: "Completed",
             reportStatus: "completed",
             completedAt: firestore_1.FieldValue.serverTimestamp(),

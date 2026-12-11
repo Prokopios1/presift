@@ -24,8 +24,20 @@ export interface FacetMeta {
   directional: boolean;
 }
 
+export interface ReferenceMeans {
+  /** Facet code -> mean of the reference group, on the same 1-5 scale. */
+  means: Record<string, number>;
+  /** Reference mean of smile accuracy, 0-1, when the group has any. */
+  smileMean?: number | null;
+  /** How many completed assessments the mean came from. */
+  n: number;
+  /** Which group this is, in words, for the footnote. */
+  label: string;
+}
+
 interface Props {
   variant: 'candidate' | 'recruiter';
+  reference?: ReferenceMeans | null;
   smile?: StoredSmileResult | null;
   ipipFacets?: Record<string, { mean: number | null }> | null;
   directionalMean?: number | null;
@@ -33,7 +45,7 @@ interface Props {
   band: (mean: number) => string;
 }
 
-export const ResultSummary = ({ variant, smile, ipipFacets, directionalMean, facets, band }: Props) => {
+export const ResultSummary = ({ variant, reference, smile, ipipFacets, directionalMean, facets, band }: Props) => {
   const { t } = useI18n();
   const table = hitMiss(smile);
   const sens = sensitivity(table);
@@ -91,6 +103,14 @@ export const ResultSummary = ({ variant, smile, ipipFacets, directionalMean, fac
                   tone="bad"
                 />
               </div>
+            )}
+
+            {reference && typeof reference.smileMean === 'number' && (
+              <p className="text-xs text-slate-500">
+                {t('results.smile_sample_mean', 'Reference group mean: {v}% (n={n}).')
+                  .replace('{v}', String(Math.round((reference.smileMean ?? 0) * 100)))
+                  .replace('{n}', String(reference.n))}
+              </p>
             )}
 
             {sens && (
@@ -152,17 +172,39 @@ export const ResultSummary = ({ variant, smile, ipipFacets, directionalMean, fac
               return (
                 <div key={facet.code} className="flex items-center gap-2 text-sm">
                   <span className="w-56 shrink-0 truncate">{t(`candidate_detail.facet.${facet.code}`, facet.en)}</span>
-                  <div className="flex-1 h-2.5 rounded bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                  <div className="flex-1 relative h-2.5 rounded bg-slate-200 dark:bg-slate-700">
                     <div
-                      className={`h-full ${facet.directional ? 'bg-blue-500' : 'bg-slate-400'}`}
+                      className={`h-full rounded ${facet.directional ? 'bg-blue-500' : 'bg-slate-400'}`}
                       style={{ width: value !== null ? `${((value - 1) / 4) * 100}%` : '0%' }}
                     />
+                    {typeof reference?.means?.[facet.code] === 'number' && (
+                      <span
+                        title={`${t('results.sample_marker', 'Sample mean')}: ${reference!.means[facet.code].toFixed(1)}`}
+                        className="absolute -top-1 h-4.5 w-0.5 bg-rose-500"
+                        style={{
+                          left: `${((Number(reference!.means[facet.code]) - 1) / 4) * 100}%`,
+                          height: '1.05rem',
+                          marginTop: '-0.15rem',
+                        }}
+                      />
+                    )}
                   </div>
                   <span className="w-10 text-right font-mono text-xs">{value !== null ? value.toFixed(1) : '—'}</span>
                   <span className="w-24 text-right text-xs text-slate-500">{value !== null ? band(value) : ''}</span>
                 </div>
               );
             })}
+            {reference && (
+              <p className="text-xs text-slate-500 pt-1">
+                {Object.keys(reference.means).length > 0
+                  ? t('results.sample_identity', 'Red line = reference mean. Group: {label} — {n} completed assessments.')
+                      .replace('{label}', reference.label)
+                      .replace('{n}', String(reference.n))
+                  : t('results.sample_insufficient', 'Group: {label} — n={n}. Ten completed assessments are needed before a mean is drawn.')
+                      .replace('{label}', reference.label)
+                      .replace('{n}', String(reference.n))}
+              </p>
+            )}
             <p className="text-xs text-slate-500 pt-1">
               {t('results.no_norms', 'No Greek population norms exist for this form, so these are raw means, not percentiles. EBDM has no better or worse direction.')}
             </p>

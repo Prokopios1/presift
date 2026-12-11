@@ -31,9 +31,20 @@ describe('TestPage pre-test gate', () => {
     localStorage.clear();
   });
 
+  it('keeps the start button disabled until a sex is declared', async () => {
+    renderTest();
+    const checkbox = await screen.findByRole('checkbox');
+    fireEvent.click(checkbox);
+    const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
+    expect((btn as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
+    expect((btn as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('blocks start until GDPR consent is checked', async () => {
     renderTest();
     const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
+    fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
     fireEvent.click(btn);
     expect(screen.getByText(/Psychometric Assessment/)).toBeTruthy();
   });
@@ -52,6 +63,8 @@ describe('TestPage pre-test gate', () => {
     const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
 
     fireEvent.click(checkbox);
+    // Sex is required: it selects the reference mean in the report.
+    fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
     fireEvent.click(btn);
 
     // Stage 1 is the IPIP-EI self-report, not a timed reasoning test.
@@ -98,6 +111,8 @@ describe('TestPage pre-test gate', () => {
     const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
     
     fireEvent.click(checkbox);
+    // Sex is required: it selects the reference mean in the report.
+    fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
     fireEvent.click(btn);
     
     expect(await screen.findByText(/Stage 2: Emotion Perception \(EPA\)/i)).toBeTruthy();
@@ -124,6 +139,8 @@ describe('TestPage pre-test gate', () => {
     const checkbox = await screen.findByRole('checkbox');
     const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
     fireEvent.click(checkbox);
+    // Sex is required: it selects the reference mean in the report.
+    fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
     fireEvent.click(btn);
 
     const goBtn = await screen.findByRole('button', { name: /Go/i });
@@ -161,6 +178,7 @@ describe('TestPage pre-test gate', () => {
       const checkbox = await screen.findByRole('checkbox');
       const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
       fireEvent.click(checkbox);
+      fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
       fireEvent.click(btn);
 
       const goBtn = await screen.findByRole('button', { name: /Go/i });
@@ -222,6 +240,7 @@ describe('TestPage pre-test gate', () => {
       const checkbox = await screen.findByRole('checkbox');
       const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
       fireEvent.click(checkbox);
+      fireEvent.click(screen.getByRole('button', { name: /^(Άνδρας|Man)$/ }));
       fireEvent.click(btn);
 
       const goBtn = await screen.findByRole('button', { name: /Go/i });

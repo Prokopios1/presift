@@ -8,6 +8,8 @@ import { functions } from '@/lib/firebase';
 import { useI18n } from '@/contexts/I18nContext';
 import { ResultSummary } from '@/components/ResultSummary';
 import { IPIP_FACETS, facetBand } from '@/lib/ipip';
+import { buildReference, type RawReference } from '@/lib/reference';
+import type { ReferenceMeans } from '@/components/ResultSummary';
 
 export const ThankYouPage = () => {
   const { t, setLanguage } = useI18n();
@@ -20,6 +22,7 @@ export const ThankYouPage = () => {
   // redirect. Absent when someone opens /thank-you directly — the panel then
   // simply does not render.
   const [result, setResult] = useState<{ smile?: any; ipip?: any } | null>(null);
+  const [reference, setReference] = useState<ReferenceMeans | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,6 +35,25 @@ export const ThankYouPage = () => {
       setResult(null);
     }
   }, [candidateId]);
+
+  // Reference means: the completed assessments of the same recruiter account,
+  // split by the sex the candidate declared. Aggregates only.
+  useEffect(() => {
+    if (!candidateId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await httpsCallable(functions, 'getReferenceMeans')({ candidateId });
+        if (cancelled) return;
+        const declared = localStorage.getItem(`assessment_${candidateId}_gender`);
+        const sex = declared === 'male' || declared === 'female' ? declared : null;
+        setReference(buildReference(res.data as RawReference, sex, t));
+      } catch {
+        if (!cancelled) setReference(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [candidateId, t]);
 
   useEffect(() => {
     // Render in the candidate's assessment language: ?lang= drives it when
@@ -109,6 +131,7 @@ export const ThankYouPage = () => {
                 </p>
                 <ResultSummary
                   variant="candidate"
+                  reference={reference}
                   smile={result.smile}
                   ipipFacets={result.ipip?.facets}
                   directionalMean={result.ipip?.directionalMean}
