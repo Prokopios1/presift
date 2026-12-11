@@ -7,11 +7,11 @@ vi.mock('firebase/functions', () => ({
   httpsCallable: vi.fn(() => async () => ({
     data: {
       sessionId: 'sess_123',
-      items: Array.from({ length: 16 }, (_, i) => ({
-        itemId: `icar_${i}`,
-        domain: 'cognitive',
-        prompt: `Prompt ${i}`,
-        options: ['A', 'B', 'C', 'D']
+      items: Array.from({ length: 24 }, (_, i) => ({
+        itemId: `ipip_${i}`,
+        domain: 'PROS',
+        prompt: `Δήλωση ${i}`,
+        options: ['Καθόλου ακριβές', 'Λίγο ακριβές', 'Ούτε ακριβές ούτε όχι', 'Αρκετά ακριβές', 'Απόλυτα ακριβές']
       }))
     }
   }))

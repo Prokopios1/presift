@@ -57,7 +57,7 @@ function createFakeFirestore(initial: Record<string, Record<string, DocData>> = 
 function validPayload(sessionId: string) {
   return {
     sessionId,
-    icar: bank.cognitive.items.map((i) => ({ itemId: i.id, selectedIndex: 0 })),
+    ipip: bank.ipip.items.map((i) => ({ itemId: i.id, value: 3 })),
   };
 }
 
@@ -110,7 +110,7 @@ describe('submitAssessment orphan handling', () => {
     holder.fs = createFakeFirestore({
       sessions: {
         [session.sessionId]: {
-          keys: session.keys, assessmentId, sessionToken: 'tok', answers: [], integrityEvents: [],
+          assessmentId, sessionToken: 'tok', answers: [], integrityEvents: [],
           recruiterId: 'demo_recruiter',
           candidateName: 'Prokopios', candidateEmail: 'p@example.com',
           appliedRole: 'Senior Consultant', candidateRecruiterId: 'demo_recruiter',
@@ -141,7 +141,7 @@ describe('submitAssessment orphan handling', () => {
     holder.fs = createFakeFirestore({
       sessions: {
         [session.sessionId]: {
-          keys: session.keys, assessmentId, sessionToken: 'tok', answers: [], integrityEvents: [],
+          assessmentId, sessionToken: 'tok', answers: [], integrityEvents: [],
         },
       },
     });
@@ -163,7 +163,7 @@ describe('submitAssessment orphan handling', () => {
     holder.fs = createFakeFirestore({
       sessions: {
         [session.sessionId]: {
-          keys: session.keys, assessmentId, sessionToken: 'tok', answers: [], integrityEvents: [],
+          assessmentId, sessionToken: 'tok', answers: [], integrityEvents: [],
           candidateName: 'Alice', candidateRecruiterId: 'demo_recruiter',
         },
       },

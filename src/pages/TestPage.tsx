@@ -44,7 +44,7 @@ interface SessionData {
   smileTask?: SmileTaskConfig;
 }
 
-type TestStage = 'landing' | 'icar_intro' | 'icar' | 'smile_intro' | 'smile_trials' | 'smile_summary';
+type TestStage = 'landing' | 'ipip_intro' | 'ipip' | 'smile_intro' | 'smile_trials' | 'smile_summary';
 
 interface SmileAnswerEntry {
   trialId: string;
@@ -73,18 +73,17 @@ export const TestPage = () => {
   });
   const [consent, setConsent] = useState(false);
   const [ackChecked, setAckChecked] = useState(false);
-  const [icarConsent, setIcarConsent] = useState(false);
+  const [ipipConsent, setIpipConsent] = useState(false);
 
   const [currentQuestion, setCurrentQuestion] = useState(() => {
     const saved = localStorage.getItem(`assessment_${assessmentId}_current`);
     return saved ? JSON.parse(saved) : 0;
   });
-  const [timeLeft, setTimeLeft] = useState(45);
   const isSubmitting = useRef(false);
 
   // Storage for answers
-  const [icarAnswers, setIcarAnswers] = useState<{ itemId: string; selectedIndex: number | null }[]>(() => {
-    const saved = localStorage.getItem(`assessment_${assessmentId}_icar`);
+  const [ipipAnswers, setIpipAnswers] = useState<{ itemId: string; value: number }[]>(() => {
+    const saved = localStorage.getItem(`assessment_${assessmentId}_ipip`);
     return saved ? JSON.parse(saved) : [];
   });
 
@@ -111,7 +110,7 @@ export const TestPage = () => {
     const savedSmileStage = localStorage.getItem(`assessment_${assessmentId}_smileStage`);
     if (savedSmileStage === 'trials') return 'smile_trials';
     if (savedSmileStage === 'summary') return 'smile_summary';
-    return 'icar';
+    return 'ipip';
   });
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -121,7 +120,7 @@ export const TestPage = () => {
   const recordSmileAnswerRef = useRef<(perceived: 'genuine' | 'fake' | null) => Promise<void> | void>(() => {});
 
   const clearLocalStorage = () => {
-    localStorage.removeItem(`assessment_${assessmentId}_icar`);
+    localStorage.removeItem(`assessment_${assessmentId}_ipip`);
     localStorage.removeItem(`assessment_${assessmentId}_current`);
     localStorage.removeItem(`assessment_${assessmentId}_sessionData`);
     localStorage.removeItem(`assessment_${assessmentId}_started`);
@@ -133,14 +132,14 @@ export const TestPage = () => {
   };
 
   useEffect(() => {
-    localStorage.setItem(`assessment_${assessmentId}_icar`, JSON.stringify(icarAnswers));
+    localStorage.setItem(`assessment_${assessmentId}_ipip`, JSON.stringify(ipipAnswers));
     localStorage.setItem(`assessment_${assessmentId}_current`, JSON.stringify(currentQuestion));
     localStorage.setItem(`assessment_${assessmentId}_started`, JSON.stringify(started));
     localStorage.setItem(`assessment_${assessmentId}_stage`, stage);
     localStorage.setItem(`assessment_${assessmentId}_smile`, JSON.stringify(smileAnswers));
     localStorage.setItem(`assessment_${assessmentId}_smileStage`, JSON.stringify(smileStage));
     localStorage.setItem(`assessment_${assessmentId}_smileTrialIndex`, JSON.stringify(smileTrialIndex));
-  }, [icarAnswers, currentQuestion, started, stage, smileAnswers, smileStage, smileTrialIndex, assessmentId]);
+  }, [ipipAnswers, currentQuestion, started, stage, smileAnswers, smileStage, smileTrialIndex, assessmentId]);
 
   useEffect(() => {
     const fetchSession = async () => {
@@ -180,12 +179,12 @@ export const TestPage = () => {
             if (docSnap.exists()) {
               const data = docSnap.data();
               if (data.answers && data.answers.length > 0) {
-                const newIcar = data.answers.filter((a: any) => a.selectedIndex !== undefined);
-                setIcarAnswers(newIcar);
-                setCurrentQuestion(newIcar.length);
+                const resumedIpip = data.answers.filter((a: any) => typeof a.value === 'number');
+                setIpipAnswers(resumedIpip);
+                setCurrentQuestion(resumedIpip.length);
                 setStarted(true);
-                if (newIcar.length < currentSession.items.length) {
-                  setStage('icar');
+                if (resumedIpip.length < currentSession.items.length) {
+                  setStage('ipip');
                 } else if (currentSession.smileTask) {
                   setStage('smile_intro');
                 }
@@ -233,23 +232,6 @@ export const TestPage = () => {
     };
   }, [started, sessionData?.sessionId]);
 
-  // Timer for ICAR
-  useEffect(() => {
-    if (!started || isSubmitting.current) return;
-    if (stage !== 'icar') return;
-    const totalQuestions = sessionData?.items?.length || 0;
-    if (currentQuestion >= totalQuestions) return;
-
-    if (timeLeft <= 0) {
-      handleNextQuestion(null);
-      return;
-    }
-
-    const timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
-    return () => clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started, stage, timeLeft, currentQuestion, sessionData]);
-
   // Video trial control
   const currentSmileTrial = sessionData?.smileTask?.trials?.[smileTrialIndex];
   const currentSmileTrialId = currentSmileTrial?.trialId ?? null;
@@ -289,14 +271,14 @@ export const TestPage = () => {
 
 
 
-  const submitTest = async (finalIcar: any, finalSmile?: any) => {
+  const submitTest = async (finalIpip: any, finalSmile?: any) => {
     if (!sessionData || isSubmitting.current) return;
     isSubmitting.current = true;
     try {
       const submitAssessment = httpsCallable(functions, 'submitAssessment');
       const response = await submitAssessment({
         sessionId: sessionData.sessionId,
-        icar: finalIcar,
+        ipip: finalIpip,
         ...(finalSmile ? { smileAnswers: finalSmile } : {}),
       });
       const resData = response.data as any;
@@ -322,13 +304,15 @@ export const TestPage = () => {
     }
   };
 
-  const handleNextQuestion = (selectedIndex: number | null = null) => {
+  /** One tap on the accuracy scale records the answer and moves on. */
+  const handleNextQuestion = (value: number) => {
     if (!sessionData) return;
 
-    const newIcar = [...icarAnswers];
     const activeItem = sessionData.items[currentQuestion];
-    newIcar.push({ itemId: activeItem.itemId, selectedIndex });
-    setIcarAnswers(newIcar);
+    if (!activeItem) return;
+
+    const next = [...ipipAnswers, { itemId: activeItem.itemId, value }];
+    setIpipAnswers(next);
 
     const totalQuestions = sessionData.items.length;
 
@@ -338,13 +322,12 @@ export const TestPage = () => {
         setStage('smile_intro');
         setSmileStage('instructions');
         setAckChecked(false);
-        setIcarConsent(false);
+        setIpipConsent(false);
       } else {
-        submitTest(newIcar);
+        submitTest(next);
       }
     } else {
       setCurrentQuestion((prev: number) => prev + 1);
-      setTimeLeft(45);
     }
   };
 
@@ -380,7 +363,7 @@ export const TestPage = () => {
     if (smileTrialIndex >= totalTrials - 1) {
       setStage('smile_summary');
       setSmileStage('summary');
-      await submitTest(icarAnswers, newAnswers);
+      await submitTest(ipipAnswers, newAnswers);
     } else {
       setSmileTrialIndex((prev) => prev + 1);
     }
@@ -390,7 +373,7 @@ export const TestPage = () => {
   const startTest = () => {
     setStarted(true);
     setAckChecked(false);
-    setIcarConsent(false);
+    setIpipConsent(false);
     const eventLang: 'el' | 'en' = sessionData?.lang === 'en' ? 'en' : 'el';
     void logEvent(EVENT_SCREEN_STARTED, {
       lang: eventLang,
@@ -398,12 +381,12 @@ export const TestPage = () => {
       candidate_id: assessmentId,
     });
     if (sessionData && sessionData.items.length > 0) {
-      setStage('icar_intro');
+      setStage('ipip_intro');
     } else if (sessionData?.smileTask) {
       setStage('smile_intro');
       setSmileStage('instructions');
     } else {
-      setStage('icar_intro');
+      setStage('ipip_intro');
     }
   };
 
@@ -462,8 +445,8 @@ export const TestPage = () => {
     );
   }
 
-  // Stage 1 Instructions: ICAR
-  if (stage === 'icar_intro') {
+  // Stage 1 Instructions: IPIP-EI self-report
+  if (stage === 'ipip_intro') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-50 p-4 relative">
         <nav className="absolute top-0 left-0 w-full p-4 flex items-center z-40 bg-transparent">
@@ -474,26 +457,26 @@ export const TestPage = () => {
         </nav>
         <Card className="max-w-2xl w-full bg-slate-900 border-slate-800 text-slate-100 shadow-xl">
           <CardHeader>
-            <CardTitle className="text-2xl text-blue-400">{t("test_page.stage1_title", "Stage 1: Cognitive Reasoning (ICAR)")}</CardTitle>
+            <CardTitle className="text-2xl text-blue-400">{t("test_page.stage1_title", "Στάδιο 1: Περιγραφή του εαυτού σας")}</CardTitle>
             <CardDescription className="text-slate-400">
-              {t("test_page.stage1_desc", "Measuring general cognitive ability and problem-solving skills.")}
+              {t("test_page.stage1_desc", "24 statements about how you usually are. There are no right answers.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6 text-slate-300">
             <div className="p-4 bg-slate-800/60 rounded-lg border border-slate-700 text-sm leading-relaxed space-y-3">
               <p>
-                {t("test_page.stage1_instr", "11 short reasoning questions — numbers, words, shapes. Answer each one; you have 45 seconds per question. The timer is shown at the top of the screen. Expected time: ~10 minutes.")}
+                {t("test_page.stage1_instr", "Περιγράψτε τον εαυτό σας όπως είστε συνήθως τώρα, όχι όπως θα θέλατε να είστε. Απαντήστε με ειλικρίνεια, σε σχέση με άλλους ανθρώπους που γνωρίζετε, ίδιου φύλου και περίπου ίδιας ηλικίας με εσάς. Οι απαντήσεις σας θα παραμείνουν εμπιστευτικές. Δεν υπάρχει χρονικό όριο και δεν υπάρχουν σωστές απαντήσεις.")}
               </p>
             </div>
             <div className="flex items-start space-x-2">
-              <Checkbox id="ack-icar" checked={ackChecked} onCheckedChange={(checked) => setAckChecked(checked as boolean)} className="mt-1 shrink-0 border-slate-400 bg-slate-800 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:text-white" />
-              <label htmlFor="ack-icar" className="grid gap-1.5 leading-none cursor-pointer min-h-[44px] justify-center flex flex-col">
+              <Checkbox id="ack-ipip" checked={ackChecked} onCheckedChange={(checked) => setAckChecked(checked as boolean)} className="mt-1 shrink-0 border-slate-400 bg-slate-800 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:text-white" />
+              <label htmlFor="ack-ipip" className="grid gap-1.5 leading-none cursor-pointer min-h-[44px] justify-center flex flex-col">
                 <span className="font-medium text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{t("test_page.instr_ack", "I have read and understand these instructions.")}</span>
               </label>
             </div>
             <div className="flex items-start space-x-2">
-              <Checkbox id="icar-consent" checked={icarConsent} onCheckedChange={(checked) => setIcarConsent(checked as boolean)} className="mt-1 shrink-0 border-slate-400 bg-slate-800 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:text-white" />
-              <label htmlFor="icar-consent" className="grid gap-1.5 leading-none cursor-pointer min-h-[44px] justify-center flex flex-col">
+              <Checkbox id="ipip-consent" checked={ipipConsent} onCheckedChange={(checked) => setIpipConsent(checked as boolean)} className="mt-1 shrink-0 border-slate-400 bg-slate-800 data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600 data-[state=checked]:text-white" />
+              <label htmlFor="ipip-consent" className="grid gap-1.5 leading-none cursor-pointer min-h-[44px] justify-center flex flex-col">
                 <span className="font-medium text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{t("test_page.gdpr_consent", "Mandatory GDPR Consent")}</span>
                 <p className="text-sm text-slate-500 leading-relaxed">
                   {t("test_page.gdpr_consent_body", "I agree to the processing of my responses for psychological and perceptual assessment.")}
@@ -506,16 +489,13 @@ export const TestPage = () => {
               <TooltipTrigger asChild>
                 <Button
                   className="w-full h-12 text-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold"
-                  disabled={!ackChecked || !icarConsent}
-                  onClick={() => {
-                    setStage('icar');
-                    setTimeLeft(45);
-                  }}
+                  disabled={!ackChecked || !ipipConsent}
+                  onClick={() => setStage('ipip')}
                 >
                   {t("test.btn.go", "Go")}
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{t("test.btn.begin_icar", "Begin ICAR questions")}</TooltipContent>
+              <TooltipContent>{t("test.btn.begin_ipip", "Ξεκινήστε τις 24 δηλώσεις")}</TooltipContent>
             </Tooltip>
           </CardFooter>
         </Card>
@@ -678,9 +658,8 @@ export const TestPage = () => {
     }
   }
 
-  // Active Stage 1: ICAR interface
-  const maxTime = 45;
-  const progressPercent = (timeLeft / maxTime) * 100;
+  // Active Stage 1: IPIP-EI five-point self-report
+  const progressPercent = (currentQuestion / totalQuestions) * 100;
 
   const activeItem = sessionData.items[currentQuestion];
 
@@ -696,9 +675,6 @@ export const TestPage = () => {
             {t("test_page.question_of", "Question {current} of {total}").replace("{current}", String(currentQuestion + 1)).replace("{total}", String(totalQuestions))}
           </div>
         </div>
-        <div className={`font-mono text-xl shrink-0 ml-2 ${timeLeft <= 10 ? 'text-red-500 animate-pulse' : 'text-white'}`}>
-          00:{timeLeft.toString().padStart(2, '0')}
-        </div>
       </header>
       <Progress value={progressPercent} className="h-1 rounded-none bg-slate-800" />
 
@@ -708,14 +684,15 @@ export const TestPage = () => {
             <div className="font-serif text-2xl font-bold whitespace-pre-wrap">{activeItem.prompt}</div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            {activeItem.options.map((opt, i) => (
+          <div className="flex flex-col gap-3">
+            {activeItem.options.map((opt: string, i: number) => (
               <Button
                 key={i}
                 variant="outline"
-                className="h-auto p-4 text-lg border-slate-700 bg-slate-800 hover:bg-slate-700 text-white whitespace-pre-wrap text-left justify-start"
-                onClick={() => handleNextQuestion(i)}
+                className="h-auto min-h-[56px] p-4 text-lg border-slate-700 bg-slate-800 hover:bg-slate-700 text-white whitespace-normal text-left justify-start"
+                onClick={() => handleNextQuestion(i + 1)}
               >
+                <span className="mr-3 font-mono text-slate-400">{i + 1}</span>
                 {opt}
               </Button>
             ))}

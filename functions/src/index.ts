@@ -1,7 +1,7 @@
 import * as admin from "firebase-admin";
 import { FieldValue } from "firebase-admin/firestore";
 import * as functions from "firebase-functions";
-import { resolveSession, buildSessionKeys, localizeSession, SessionKey } from "./session";
+import { resolveSession, localizeSession } from "./session";
 import { validateSubmission, processSubmission, AssessmentSubmission } from "./submission";
 import { scoreSmileTask, SmileTrialConfig } from "./smile";
 import { bank } from "./data/presift-bank";
@@ -732,7 +732,6 @@ export const startSession = functions.https.onCall(async (data, _context) => {
 
   try {
     const session = resolveSession(assessmentId, bank);
-    const sessionKeys = buildSessionKeys(session, bank);
     const sessionToken = crypto.randomUUID();
 
     // Capture the candidate's identity from the candidate record (if it exists
@@ -782,9 +781,7 @@ export const startSession = functions.https.onCall(async (data, _context) => {
       console.error("startSession: could not read candidate identity for", assessmentId, err);
     }
 
-    // Store session keys securely on the server
     await admin.firestore().collection("sessions").doc(session.sessionId).set({
-      keys: sessionKeys,
       createdAt: FieldValue.serverTimestamp(),
       assessmentId,
       sessionToken,
@@ -821,8 +818,7 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
       throw new functions.https.HttpsError("not-found", "This test session has expired or already been submitted.");
     }
 
-    const { keys, assessmentId, integrityEvents, candidateName, candidateEmail, appliedRole, candidateRecruiterId } = sessionDoc.data() as {
-      keys: SessionKey[];
+    const { assessmentId, integrityEvents, candidateName, candidateEmail, appliedRole, candidateRecruiterId } = sessionDoc.data() as {
       assessmentId: string;
       integrityEvents?: any[];
       candidateName?: string;
@@ -833,11 +829,11 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
 
     const submission: AssessmentSubmission = {
       sessionId: validData.sessionId,
-      answers: validData.icar,
+      answers: validData.ipip,
       smileAnswers: validData.smileAnswers,
     };
 
-    const scoreResult = processSubmission(submission, keys);
+    const scoreResult = processSubmission(submission, bank.ipip);
 
     let smileScoringResult = null;
     if (validData.smileAnswers && bank.smileTask?.trials) {
@@ -850,18 +846,6 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
           groundTruth: (t.groundTruth === 'fake' ? 'fake' : 'genuine') as 'genuine' | 'fake',
         }));
       smileScoringResult = scoreSmileTask(validData.smileAnswers, smileTrials);
-    }
-
-    // Compute per-domain correct counts using bank domain tags + session keys
-    const domainCounts = { numerical: 0, verbal: 0, abstract: 0 };
-    for (const answer of validData.icar) {
-      const bankItem = bank.cognitive.items.find((i: { id: string }) => i.id === answer.itemId);
-      if (!bankItem) continue;
-      const sessionKey = keys.find((k: SessionKey) => k.itemId === answer.itemId);
-      if (!sessionKey) continue;
-      const isCorrect = answer.selectedIndex === sessionKey.correctIndex ? 1 : 0;
-      const d = bankItem.domain as keyof typeof domainCounts;
-      if (d in domainCounts) domainCounts[d] += isCorrect;
     }
 
     // Compute session duration in seconds (session createdAt → now)
@@ -877,9 +861,9 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
       }
     }
 
-    let fitBadge = "🔴 Low Fit";
-    if (scoreResult.icar.percentile >= 80) fitBadge = "🟢 Strong Fit";
-    else if (scoreResult.icar.percentile >= 50) fitBadge = "🟡 Conditional Fit";
+    // No fit badge: the IPIP-EI is a profile, and PreSift does not issue hiring
+    // verdicts. `fitBadge` stays null so older UI paths render nothing.
+    const fitBadge: string | null = null;
 
     const finalIntegrityEvents = Array.isArray(integrityEvents) ? [...integrityEvents] : [];
     if (typeof duration === "number" && duration < 90) {
@@ -892,11 +876,7 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
 
     const resultPayload = {
       scoreResult: {
-        ...scoreResult,
-        icar: {
-          ...scoreResult.icar,
-          domainScores: domainCounts,
-        },
+        ipip: scoreResult,
         ...(smileScoringResult ? { smile: smileScoringResult } : {}),
       },
       ...(smileScoringResult ? { smileResult: smileScoringResult } : {}),
@@ -969,6 +949,16 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
                 ? `Assessment completed — ${displayCandidateName} (${displayRole})`
                 : `Assessment completed — ${displayCandidateName}`;
 
+          const smilePct = smileScoringResult && typeof (smileScoringResult as any).accuracy === "number"
+            ? Math.round((smileScoringResult as any).accuracy * 100)
+            : null;
+          const summaryLineEl = smilePct === null
+            ? "Προφίλ IPIP-EI (24 στοιχεία)"
+            : `Αναγνώριση εκφράσεων: ${smilePct}% (${bank.smileTask?.trials?.filter((x: any) => !x.isPractice).length ?? 20} κλιπ)`;
+          const summaryLineEn = smilePct === null
+            ? "IPIP-EI profile (24 items)"
+            : `Expression recognition: ${smilePct}% (${bank.smileTask?.trials?.filter((x: any) => !x.isPractice).length ?? 20} clips)`;
+
           const text =
             notifyLang === "el"
               ? [
@@ -976,7 +966,7 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
                     ? `Ο/Η ${displayCandidateName} ολοκλήρωσε την αξιολόγηση για τη θέση «${displayRole}».`
                     : `Ο/Η ${displayCandidateName} ολοκλήρωσε την αξιολόγηση.`,
                   "",
-                  `Καταλληλότητα: ${fitBadge}`,
+                  summaryLineEl,
                   "",
                   "Δείτε την αναφορά:",
                   reportUrl,
@@ -986,7 +976,7 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
                     ? `${displayCandidateName} has completed the assessment for the role "${displayRole}".`
                     : `${displayCandidateName} has completed the assessment.`,
                   "",
-                  `Fit: ${fitBadge}`,
+                  summaryLineEn,
                   "",
                   "View the report:",
                   reportUrl,
@@ -1000,7 +990,7 @@ export const submitAssessment = functions.https.onCall(async (data, _context) =>
               : displayRole
                 ? `${displayCandidateName} has completed the assessment for the role "${displayRole}".`
                 : `${displayCandidateName} has completed the assessment.`;
-          const fitLine = notifyLang === "el" ? `Καταλληλότητα: ${fitBadge}` : `Fit: ${fitBadge}`;
+          const fitLine = notifyLang === "el" ? summaryLineEl : summaryLineEn;
           const ctaLabel = notifyLang === "el" ? "Προβολή αναφοράς" : "View report";
 
           const html = `<!doctype html>

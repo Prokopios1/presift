@@ -190,7 +190,7 @@ describe('W4 PaymentPage signed-out view and localized features', () => {
     expect(screen.queryByText(/Αποσύνδεση/i)).toBeNull();
     expect(screen.queryByRole('button', { name: /^Dashboard$/i })).toBeNull();
     expect(screen.queryByText(/GDPR/i)).toBeNull();
-    expect(screen.getByText('Full ICAR cognitive assessment')).toBeTruthy();
+    expect(screen.getByText('IPIP-EI 24-item emotional-intelligence profile')).toBeTruthy();
     expect(screen.getByText('Auto-refund for abandoned sessions')).toBeTruthy();
   });
 

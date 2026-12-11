@@ -20,21 +20,14 @@ describe('buildDemoData', () => {
     for (const a of data.assessments) expect(a.active).toBe(true);
   });
 
-  it('creates 9 candidates with 2 strong / 3 conditional / 2 low / 1 locked / 1 integrity flag', () => {
+  it('creates 9 candidates: 8 completed, 1 locked, 1 integrity-flagged, no fit badges', () => {
     // Act
     const data = buildDemoData();
     // Assert
     expect(data.candidates).toHaveLength(9);
-    const strong = data.candidates.filter((c) => c.fitBadge.includes('Strong Fit'));
-    const conditional = data.candidates.filter((c) => c.fitBadge.includes('Conditional Fit'));
-    const low = data.candidates.filter((c) => c.fitBadge.includes('Low Fit'));
-    const locked = data.candidates.filter((c) => c.fitBadge.includes('Locked'));
-    const integrity = data.candidates.filter((c) => c.fitBadge.includes('Integrity Flag'));
-    expect(strong).toHaveLength(2);
-    expect(conditional).toHaveLength(3);
-    expect(low).toHaveLength(2);
-    expect(locked).toHaveLength(1);
-    expect(integrity).toHaveLength(1);
+    expect(data.candidates.filter((c) => c.isLocked)).toHaveLength(1);
+    expect(data.candidates.filter((c) => c.status === 'Completed')).toHaveLength(8);
+    expect(data.candidates.every((c) => c.fitBadge === null)).toBe(true);
   });
 
   it('locks exactly one candidate and it is Frank Pending', () => {
@@ -54,14 +47,17 @@ describe('buildDemoData', () => {
     expect(flagged).toHaveLength(1);
   });
 
-  it('produces scoreResults matching the engine schema', () => {
+  it('produces IPIP profiles and smile accuracies within range', () => {
     // Act
     const data = buildDemoData();
     // Assert
     for (const c of data.candidates) {
-      expect(c.scoreResult.icar.percentile).toBeGreaterThanOrEqual(0);
-      expect(c.scoreResult.icar.percentile).toBeLessThanOrEqual(100);
-      expect(c.scoreResult.icar.standardScore).toBeGreaterThanOrEqual(40);
+      for (const facet of Object.values(c.scoreResult.ipip.facets) as any[]) {
+        expect(facet.mean).toBeGreaterThanOrEqual(1);
+        expect(facet.mean).toBeLessThanOrEqual(5);
+      }
+      expect(c.scoreResult.smile.accuracy).toBeGreaterThanOrEqual(0);
+      expect(c.scoreResult.smile.accuracy).toBeLessThanOrEqual(1);
     }
   });
 });

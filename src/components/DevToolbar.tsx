@@ -59,12 +59,12 @@ export const DevToolbar = () => {
     isSubmitting.current = true;
     try {
       const sessionData = JSON.parse(savedSession);
-      const icar = sessionData.items.map((i: any) => ({
+      const ipip = sessionData.items.map((i: any) => ({
         itemId: i.itemId,
-        selectedIndex: Math.floor(Math.random() * 4),
+        value: Math.floor(Math.random() * 5) + 1,
       }));
       const submitAssessment = httpsCallable(functions, 'submitAssessment');
-      await submitAssessment({ sessionId: sessionData.sessionId, icar });
+      await submitAssessment({ sessionId: sessionData.sessionId, ipip });
       alert("Auto-Submitted!");
       navigate('/');
     } catch (e) {

@@ -1,130 +1,63 @@
 import { describe, it, expect } from 'vitest';
-import { resolveSession, buildSessionKeys, localizeSession } from '../session';
+import { resolveSession, localizeSession } from '../session';
 import { bank } from '../data/presift-bank';
 
-const SEEDED = () => 0;
-
-describe('resolveSession', () => {
-  it('resolves exactly 16 items, one per bank item', () => {
-    // Arrange
-    // Act
-    const session = resolveSession('assess_1', bank, SEEDED);
-    // Assert
-    const expectedLength = bank.cognitive.items.length;
-    expect(session.items).toHaveLength(expectedLength);
-    expect(session.items.map((i) => i.itemId)).toEqual(bank.cognitive.items.map((i) => i.id));
-  });
-
-  it('never exposes answer data in the client payload', () => {
-    // Arrange
-    const forbidden = ['correctIndex', 'correctAnswerKey', 'difficulty', 'irt', 'parameterization'];
-    // Act
-    const session = resolveSession('assess_1', bank, SEEDED);
-    // Assert
+describe('resolveSession (IPIP-EI)', () => {
+  it('serves all 24 items in bank order with the five scale labels each', () => {
+    const session = resolveSession('cand_abc', bank as any);
+    expect(session.items).toHaveLength(24);
+    expect(session.items.map((i) => i.itemId)).toEqual(bank.ipip.items.map((i) => i.id));
     for (const item of session.items) {
-      for (const key of forbidden) {
-        expect(Object.keys(item)).not.toContain(key);
-      }
+      expect(item.options).toHaveLength(5);
+      expect(item.options[0].el).toBe('Καθόλου ακριβές');
+      expect(item.options[4].el).toBe('Απόλυτα ακριβές');
     }
   });
 
-  it('resolves all template variables (no "{{" remains)', () => {
-    // Act
-    const session = resolveSession('assess_1', bank, SEEDED);
-    // Assert
-    for (const item of session.items) {
-      expect(item.prompt.en).not.toMatch(/\{\{/);
-      expect(item.prompt.el).not.toMatch(/\{\{/);
-      for (const opt of item.options) {
-        expect(opt.en).not.toMatch(/\{\{/);
-        expect(opt.el).not.toMatch(/\{\{/);
-      }
-    }
+  it('carries the facet code as the item domain', () => {
+    const session = resolveSession('cand_abc', bank as any);
+    expect(session.items[0].domain).toBe('PROS');
+    expect(session.items[23].domain).toBe('EBDM');
   });
 
-  it('serves exactly 4 distinct options per item', () => {
-    // Act
-    const session = resolveSession('assess_1', bank, SEEDED);
-    // Assert
-    for (const item of session.items) {
-      expect(item.options).toHaveLength(4);
-      expect(new Set(item.options.map((o: any) => o.en)).size).toBe(4);
-    }
+  it('leaks no scoring metadata to the client', () => {
+    const session = resolveSession('cand_abc', bank as any);
+    expect(JSON.stringify(session)).not.toMatch(/reverse|groundTruth|correctIndex/);
   });
 
-  it('is deterministic under a seeded rng', () => {
-    // Arrange
-    // Act
-    const a = resolveSession('assess_1', bank, SEEDED);
-    const b = resolveSession('assess_1', bank, SEEDED);
-    // Assert
-    expect(a.items).toEqual(b.items);
+  it('passes the smile task through without ground truth', () => {
+    const session = resolveSession('cand_abc', bank as any);
+    expect(session.smileTask).toBeDefined();
+    expect(session.smileTask!.trials.length).toBeGreaterThan(0);
+    expect(JSON.stringify(session.smileTask)).not.toMatch(/groundTruth/);
   });
 
-  it('throws on an unknown assessment or empty bank', () => {
-    // Act / Assert
-    expect(() => resolveSession('', bank, SEEDED)).toThrow();
+  it('is deterministic in item order for the same bank', () => {
+    const a = resolveSession('cand_abc', bank as any);
+    const b = resolveSession('cand_abc', bank as any);
+    expect(a.items.map((i) => i.itemId)).toEqual(b.items.map((i) => i.itemId));
+    expect(a.sessionId).not.toBe(b.sessionId);
+  });
+
+  it('rejects an empty assessment id or an empty bank', () => {
+    expect(() => resolveSession('', bank as any)).toThrow(/ERR_MISSING_ASSESSMENT_ID/);
+    expect(() => resolveSession('cand_abc', { ipip: { items: [] } } as any)).toThrow(/ERR_INVALID_BANK/);
   });
 });
 
 describe('localizeSession', () => {
-  // Bilingual stub mirroring resolveSession's shape (prompt/options carry both langs).
-  const bilingual = {
-    items: [
-      { itemId: 'c1', domain: 'numerical', prompt: { en: 'Add 2 and 3', el: 'Πρόσθεσε το 2 και το 3' }, options: [{ en: '5', el: '5' }, { en: '7', el: '7' }, { en: '9', el: '9' }, { en: '11', el: '11' }] },
-      { itemId: 'v1', domain: 'verbal', prompt: { en: 'Pick the synonym', el: 'Επίλεξε το συνώνυμο' }, options: [{ en: 'car', el: 'αυτοκίνητο' }, { en: 'boat', el: 'βάρκα' }, { en: 'ship', el: 'πλοίο' }, { en: 'air', el: 'αέρας' }] },
-    ],
-  } as any;
-
-  it('maps every prompt/option to Greek (el) by default ', () => {
-    // Act — lang omitted
-    const out = localizeSession(bilingual);
-    // Assert — everything is now a plain string in the Greek language
-    expect(out.items[0].prompt).toBe('Πρόσθεσε το 2 και το 3');
-    expect(out.items[0].options).toEqual(['5', '7', '9', '11']);
-    expect(out.items[1].prompt).toBe('Επίλεξε το συνώνυμο');
-    expect(out.items[1].options).toEqual(['αυτοκίνητο', 'βάρκα', 'πλοίο', 'αέρας']);
-    // Asserts on passive test data, never a live evaluation
+  it('collapses bilingual prompts and options into one language', () => {
+    const session = resolveSession('cand_abc', bank as any);
+    const el = localizeSession(session, 'el');
+    const en = localizeSession(session, 'en');
+    expect(el.items[0].prompt).toBe('Σκέφτομαι τις αιτίες των συναισθημάτων μου.');
+    expect(en.items[0].prompt).toBe('I think about the causes of my feelings.');
+    expect(el.items[0].options[2]).toBe('Ούτε ακριβές ούτε όχι');
+    expect(en.items[0].options[2]).toBe('Neither accurate nor inaccurate');
   });
 
-  it('maps every prompt/option to English when lang=en', () => {
-    // Act
-    const out = localizeSession(bilingual, 'en');
-    // Assert
-    expect(out.items[0].prompt).toBe('Add 2 and 3');
-    expect(out.items[1].prompt).toBe('Pick the synonym');
-    expect(out.items[1].options).toEqual(['car', 'boat', 'ship', 'air']);
-  });
-
-  it('passes numeric/Likert options through unchanged in either language', () => {
-    // Act
-    const gr = localizeSession(bilingual, 'el');
-    const en = localizeSession(bilingual, 'en');
-    // Assert — identical numbers, no i18n drift on language-neutral options
-    expect(gr.items[0].options).toEqual(en.items[0].options);
-    expect(gr.items[0].options).toEqual(['5', '7', '9', '11']);
-  });
-
-  it('defaults to el when lang is omitted (not the undefined branch)', () => {
-    // Act / Assert
-    expect(localizeSession(bilingual).items[0].prompt).toBe('Πρόσθεσε το 2 και το 3');
-    expect(localizeSession(bilingual, 'el').items[0].prompt).toBe('Πρόσθεσε το 2 και το 3');
-  });
-});
-
-describe('buildSessionKeys', () => {
-  it('returns one key per item with valid correctIndex and irt', () => {
-    // Arrange
-    const session = resolveSession('assess_1', bank, SEEDED);
-    // Act
-    const keys = buildSessionKeys(session, bank, SEEDED);
-    // Assert
-    const expectedLength = bank.cognitive.items.length;
-    expect(keys).toHaveLength(expectedLength);
-    for (const k of keys) {
-      expect(k.correctIndex).toBeGreaterThanOrEqual(0);
-      expect(k.correctIndex).toBeLessThanOrEqual(3);
-      expect(k.irt.a).toBeGreaterThan(0);
-    }
+  it('defaults to Greek', () => {
+    const session = resolveSession('cand_abc', bank as any);
+    expect(localizeSession(session).items[1].prompt).toBe('Παρατηρώ τα συναισθήματά μου.');
   });
 });

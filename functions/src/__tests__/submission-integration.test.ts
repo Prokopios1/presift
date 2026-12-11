@@ -2,13 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as functions from 'firebase-functions';
 import { submitAssessment } from '../index';
 import { bank } from '../data/presift-bank';
-import { resolveSession, buildSessionKeys } from '../session';
+import { resolveSession } from '../session';
 
-const ICAR_IDS = bank.cognitive.items.map((i) => i.id);
+const ICAR_IDS = bank.ipip.items.map((i) => i.id);
 
 const validPayload = () => ({
   sessionId: 'sess_abc123',
-  icar: ICAR_IDS.map((itemId, i) => ({ itemId, selectedIndex: i % 4 })),
+  ipip: ICAR_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
 });
 
 // Mock Firestore
@@ -52,12 +52,10 @@ vi.mock('firebase-admin', () => {
 });
 
 describe('submitAssessment integration', () => {
-  let validKeys: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    const session = resolveSession('fake_id', bank, () => 0);
-    validKeys = buildSessionKeys(session, bank, () => 0);
+    const session = resolveSession('fake_id', bank);
   });
 
   it('merges into invited doc if candidates/<assessmentId> exists', async () => {
@@ -69,7 +67,6 @@ describe('submitAssessment integration', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: []
       }),
@@ -91,7 +88,7 @@ describe('submitAssessment integration', () => {
       expect.objectContaining({
         status: 'Completed',
         scoreResult: expect.any(Object),
-        fitBadge: expect.any(String),
+        fitBadge: null,
         completedAt: 'TIMESTAMP',
       }),
       { merge: true }
@@ -109,7 +106,6 @@ describe('submitAssessment integration', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: []
       }),
@@ -150,7 +146,6 @@ describe('submitAssessment integration', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: []
       }),
@@ -187,7 +182,6 @@ describe('submitAssessment integration', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: []
       }),

@@ -1,49 +1,50 @@
 import { describe, it, expect } from 'vitest';
 import { buildDemoData } from '../seeder';
+import { bank } from '../data/presift-bank';
 
-describe('buildDemoData full schema (iteration 5)', () => {
-  it('every scoreResult matches the complete ScoringResult schema', () => {
-    // Arrange
-    // Act
-    const data = buildDemoData();
-    // Assert
-    for (const c of data.candidates) {
-      const icar = c.scoreResult.icar;
-      expect(Number.isInteger(icar.rawScore)).toBe(true);
-      expect(Number.isInteger(icar.maxRawScore)).toBe(true);
-      expect(Number.isFinite(icar.theta)).toBe(true);
-      expect(Number.isInteger(icar.standardScore)).toBe(true);
-      expect(icar.percentile).toBeGreaterThanOrEqual(0);
-      expect(icar.percentile).toBeLessThanOrEqual(100);
+const FACETS = ['PROS', 'CARE', 'JOY', 'DIST', 'POSEX', 'NEGEX', 'EBDM'];
+
+describe('buildDemoData shape', () => {
+  const demo = buildDemoData();
+
+  it('builds the demo roster with one row per status', () => {
+    expect(demo.candidates.length).toBe(9);
+    expect(demo.candidates.some((c: any) => c.status === 'Completed')).toBe(true);
+    expect(demo.candidates.some((c: any) => c.isLocked === true)).toBe(true);
+  });
+
+  it('carries no fit badge: the product issues profiles, not verdicts', () => {
+    for (const c of demo.candidates) {
+      expect((c as any).fitBadge).toBeNull();
     }
   });
 
-  it('candidate records carry every contract field', () => {
-    // Act
-    const data = buildDemoData();
-    // Assert
-    for (const c of data.candidates) {
-      expect(typeof c.name).toBe('string');
-      expect(typeof c.appliedRole).toBe('string');
-      expect(typeof c.fitBadge).toBe('string');
-      expect(typeof c.status).toBe('string');
-      expect(Array.isArray(c.integrityEvents)).toBe(true);
-      expect(typeof c.isLocked).toBe('boolean');
-      expect(typeof c.completionDate).toBe('string');
-      expect(typeof c.duration).toBe('number');
-      expect(typeof c.email).toBe('string');
-    }
-  });
-
-  it('integrity events follow the {type, at} shape', () => {
-    // Act
-    const data = buildDemoData();
-    // Assert
-    for (const c of data.candidates) {
-      for (const ev of c.integrityEvents) {
-        expect(typeof ev.type).toBe('string');
-        expect(typeof ev.at).toBe('number');
+  it('gives every completed candidate an IPIP profile with all seven facets', () => {
+    for (const c of demo.candidates) {
+      const ipip = (c as any).scoreResult.ipip;
+      expect(Object.keys(ipip.facets).sort()).toEqual([...FACETS].sort());
+      for (const code of FACETS) {
+        expect(typeof ipip.facets[code].mean).toBe('number');
+        expect(ipip.facets[code].mean).toBeGreaterThanOrEqual(1);
+        expect(ipip.facets[code].mean).toBeLessThanOrEqual(5);
       }
+      expect(ipip.ranked).toBe(false);
+      expect(ipip.answered).toBe(24);
+      expect(ipip.form).toBe(bank.ipip.form);
     }
+  });
+
+  it('gives every candidate a smile accuracy between 0 and 1', () => {
+    for (const c of demo.candidates) {
+      const smile = (c as any).scoreResult.smile;
+      expect(smile.accuracy).toBeGreaterThanOrEqual(0);
+      expect(smile.accuracy).toBeLessThanOrEqual(1);
+      expect(smile.total).toBe(20);
+    }
+  });
+
+  it('writes no ICAR or WLEIS fields', () => {
+    const dump = JSON.stringify(demo);
+    expect(dump).not.toMatch(/icar|percentile|wleis/i);
   });
 });

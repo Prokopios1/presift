@@ -319,10 +319,10 @@ export const PaymentPage = () => {
             <h3 className="font-bold text-xl">{t("payment.includes", "Each credit includes:")}</h3>
             <ul className="space-y-4">
               {[
-                { key: "payment.feature.icar", fallback: "Full ICAR cognitive assessment" },
+                { key: "payment.feature.ipip", fallback: "IPIP-EI 24-item emotional-intelligence profile" },
                 { key: "payment.feature.smile", fallback: "Smile perception screen — 20 real vs posed clips" },
                 { key: "payment.feature.integrity", fallback: "Anti-cheating & integrity monitoring" },
-                { key: "payment.feature.percentile", fallback: "Percentile scores + fit badge" },
+                { key: "payment.feature.profile", fallback: "Seven-facet profile with plain-language bands" },
                 { key: "payment.feature.prompts", fallback: "Tailored behavioral interview prompts" },
                 { key: "payment.feature.pdf", fallback: "Executive summary PDF export" },
                 { key: "payment.feature.refund", fallback: "Auto-refund for abandoned sessions" },

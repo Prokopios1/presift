@@ -21,7 +21,6 @@ import { collection, query, where, getDocs, doc, getDoc, orderBy } from 'firebas
 import { db, functions } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip as ChartTooltip, ResponsiveContainer, LabelList, BarChart, Bar, Legend } from 'recharts';
-import { fitBadgeLabel } from '@/lib/fitBadge';
 import { calculatePearsonCorrelation, getCorrelationDescriptor } from '@/lib/psychometrics';
 import { EVENT_LINK_CREATED, logEvent } from '@/lib/analytics';
 
@@ -158,11 +157,15 @@ export const DashboardPage = () => {
     fetchData();
   }, []);
 
-  const chartData = filteredCandidates.map(c => ({
-    name: c.name,
-    icar: c.scoreResult?.icar?.percentile || 0,
-    smile: typeof c.scoreResult?.smile?.accuracy === 'number' ? Math.round(c.scoreResult.smile.accuracy * 100) : null,
-  })).filter(d => d.smile !== null);
+  const chartData = filteredCandidates.map(c => {
+    const smile = typeof c.scoreResult?.smile?.accuracy === 'number'
+      ? Math.round(c.scoreResult.smile.accuracy * 100)
+      : null;
+    const profile = typeof c.scoreResult?.ipip?.directionalMean === 'number'
+      ? c.scoreResult.ipip.directionalMean
+      : null;
+    return { name: c.name, smile, profile };
+  }).filter(d => d.smile !== null && d.profile !== null);
 
   // Benchmark correlation data: completed candidates with purpose === 'benchmark' & performanceRating
   const completedBenchmarkCandidates = candidates.filter(
@@ -170,13 +173,15 @@ export const DashboardPage = () => {
   );
 
   const benchmarkPairs = completedBenchmarkCandidates.map(c => {
-    // PreSift scaled index (0-10): the cognitive percentile alone. No self-report measure is
-    // blended in any more: the self-report instrument was removed from the product.
-    const presift = Math.round(((c.scoreResult?.icar?.percentile ?? 50) / 10) * 10) / 10;
+    // Profile summary: mean of the directional IPIP-EI facets (1-5). Never a
+    // percentile, never a blend with a cognitive score that no longer exists.
+    const profile = typeof c.scoreResult?.ipip?.directionalMean === 'number'
+      ? c.scoreResult.ipip.directionalMean
+      : null;
     return {
       name: c.name,
       managerRating: Number(c.performanceRating),
-      presiftScore: presift
+      presiftScore: profile
     };
   });
 
@@ -464,14 +469,10 @@ export const DashboardPage = () => {
                     </TableCell>
                     <TableCell>{t(`status.${(c.status || 'pending').toLowerCase()}`, c.status || 'Pending')}</TableCell>
                     <TableCell className="text-slate-500 text-sm">{c.completionDate ? new Date(c.completionDate).toLocaleDateString() : '-'}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={
-                        (c.fitBadge || c.fit || '').includes('Strong') ? 'bg-green-50 text-green-700 border-green-200' :
-                        (c.fitBadge || c.fit || '').includes('Conditional') ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
-                        'bg-red-50 text-red-700 border-red-200'
-                      }>
-                        {c.fitBadge || c.fit ? fitBadgeLabel(c.fitBadge || c.fit, t) : t("dashboard.badge.unknown", "Unknown")}
-                      </Badge>
+                    <TableCell className="text-sm">
+                      {typeof c.scoreResult?.smile?.accuracy === 'number'
+                        ? `${Math.round(c.scoreResult.smile.accuracy * 100)}% ${t("dashboard.col.expressions", "expressions")}`
+                        : t("dashboard.badge.unknown", "—")}
                     </TableCell>
                     <TableCell>
                       {c.integrityEvents?.length > 0 ? (
@@ -565,22 +566,22 @@ export const DashboardPage = () => {
         <Card className="shadow-sm mt-6">
           <CardHeader>
             <CardTitle>{t("dashboard.benchmarking", "Candidate Benchmarking")}</CardTitle>
-            <CardDescription>{t("dashboard.chart.desc", "ICAR percentile versus smile-perception accuracy, candidates who completed both")}</CardDescription>
+            <CardDescription>{t("dashboard.chart.desc", "IPIP-EI profile mean (1-5) versus smile-perception accuracy, candidates who completed both")}</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" dataKey="icar" name="ICAR Percentile" unit="%ile" domain={[0, 100]} />
-                <YAxis type="number" dataKey="smile" name="Smile accuracy" unit="%" domain={[0, 100]} />
+                <XAxis type="number" dataKey="smile" name="Smile accuracy" unit="%" domain={[0, 100]} />
+                <YAxis type="number" dataKey="profile" name="Profile mean" domain={[1, 5]} />
                 <ChartTooltip cursor={{ strokeDasharray: '3 3' }} content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     const data = payload[0].payload;
                     return (
                       <div className="bg-white dark:bg-slate-900 border p-2 rounded shadow-sm text-xs">
                         <p className="font-semibold">{data.name}</p>
-                        <p>ICAR: {data.icar}%ile</p>
                         <p>Smile accuracy: {data.smile}%</p>
+                        <p>Profile mean: {data.profile}/5</p>
                       </div>
                     );
                   }
@@ -637,7 +638,7 @@ export const DashboardPage = () => {
                             Manager Rating: {payload[0]?.value}/10
                           </p>
                           <p className="text-emerald-600 dark:text-emerald-400">
-                            PreSift Index: {payload[1]?.value}/10
+                            Profile mean: {payload[1]?.value}/5
                           </p>
                         </div>
                       );
@@ -646,7 +647,7 @@ export const DashboardPage = () => {
                   }} />
                   <Legend />
                   <Bar dataKey="managerRating" name="Manager Rating (1-10)" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="presiftScore" name="PreSift Scaled Score (1-10)" fill="#10b981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="presiftScore" name="Profile mean (1-5)" fill="#10b981" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>

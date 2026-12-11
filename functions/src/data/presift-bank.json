@@ -1,1319 +1,289 @@
 {
   "$schema": "presift-bank.schema.json",
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "2.0.0",
   "platform": "PreSift",
-  "generatedAt": "2026-08-06T12:47:00Z",
+  "generatedAt": "2026-12-11T08:52:00Z",
   "notes": [
-    "difficulty is the classical p-value (proportion correct in the norming sample); range 0.1-1.0, HIGHER = EASIER. irt.b is derived as b = -ln(p/(1-p)), with p capped to [0.02, 0.98] for derivation.",
-    "IRT model: 3PL (a = discrimination, b = difficulty on the logit scale, c = pseudo-guessing). Theta is on the N(0,1) logit scale.",
-    "Scale mapping: percentileRank = Phi(theta)*100 (0-100); standardScore = 100 + 15*z (baseline mean 100, SD 15). Both interpretations of the spec are emitted.",
-    "This is an 11-item adapted cognitive scale (numerical/verbal/abstract; spatial excluded) and not verbatim copyrighted ICAR items.",
-    "All templates and answer keys are server-side only. Clients receive fully resolved session instances (see antiCheat).",
-    "WLEIS-16 removed in schema 1.1.0: unlicensed for commercial use and superseded. The candidate flow is ICAR + smile task only."
+    "2.0.0 (2026-12-11): ICAR cognitive items and the WLEIS-16 were both removed at the product owner's instruction. The scored instruments are the 24-item Greek IPIP-EI self-report (public domain, Barchard 2001) and the smile real-vs-posed discrimination task.",
+    "The IPIP-EI is a facet profile, not a single number: there is no total score, no percentile and no 'fit' verdict. EBDM (emotion-based decisions) has no better/worse direction and is reported as information only.",
+    "Facet means are on the 1-5 answer scale after reverse-keying (score = 6 - answer for items 4, 8, 11, 14, 17, 20, 23, 24). No norms exist for this Greek form: never convert to a percentile.",
+    "Historical candidate documents may still carry icar / wleis fields from schema 1.x. They are never read by scoring and never deleted."
   ],
-  "norming": {
-    "baseline": {
-      "mean": 100,
-      "sd": 15,
-      "thetaPriorMean": 0,
-      "thetaPriorSd": 1
+  "ipip": {
+    "form": "IPIP-EI-24-GR-v1.1",
+    "license": "IPIP items are public domain (ipip.ori.org). Greek wording frozen 30 Nov 2026, self-checked, not yet blind back-translated.",
+    "instructions": {
+      "el": "Παρακαλώ περιγράψτε τον εαυτό σας όπως είστε συνήθως τώρα, όχι όπως θα θέλατε να είστε. Απαντήστε με ειλικρίνεια, σε σχέση με άλλους ανθρώπους που γνωρίζετε, ίδιου φύλου και περίπου ίδιας ηλικίας με εσάς. Οι απαντήσεις σας θα παραμείνουν εμπιστευτικές.",
+      "en": "Please describe yourself as you generally are now, not as you wish to be. Answer honestly, comparing yourself with other people you know, of the same sex and roughly the same age. Your answers stay confidential."
     },
-    "estimator": "EAP (default): deterministic midpoint quadrature over [-6, 6], step 0.025. MLE (bisection on the 3PL score function) available with EAP fallback."
-  },
-  "antiCheat": {
-    "templateDelivery": "Templates and answer keys are stored server-side only; clients receive a fully resolved session instance.",
-    "perSessionSeed": "crypto.getRandomValues(new Uint32Array(1))[0] generated at session start; one draw per randomized variable per item per session.",
-    "parameterRandomization": "Every variable listed under item.parameterization.randomizedVariables is re-sampled per session; no parameter set is reused across sessions for the same candidate.",
-    "distractorUniqueness": "After sampling, options are deduplicated and checked against the correct answer; collision triggers a re-sample (max 5 attempts, then a deterministic fallback pool).",
-    "optionShuffle": "Option order MAY be shuffled server-side; correctIndex is recomputed and stored on the session record. Never shipped in the template.",
-    "answerValidation": "Answer keys are never exposed to the client; scoring runs exclusively server-side.",
-    "itemVersioning": "Every resolved instance carries itemId + variantHash (SHA-256 of the resolved prompt/options) for post-hoc audit."
-  },
-  "banks": {
-    "analogyPairs": {
-      "en": [
-        [
-          "doctor",
-          "hospital",
-          "teacher",
-          "school"
-        ],
-        [
-          "chef",
-          "kitchen",
-          "pilot",
-          "cockpit"
-        ],
-        [
-          "author",
-          "book",
-          "composer",
-          "symphony"
-        ],
-        [
-          "carpenter",
-          "wood",
-          "tailor",
-          "fabric"
-        ],
-        [
-          "driver",
-          "vehicle",
-          "captain",
-          "ship"
-        ]
-      ],
+    "scale": {
       "el": [
-        [
-          "γιατρός",
-          "νοσοκομείο",
-          "δάσκαλος",
-          "σχολείο"
-        ],
-        [
-          "μάγειρας",
-          "κουζίνα",
-          "πιλότος",
-          "πιλοτήριο"
-        ],
-        [
-          "συγγραφέας",
-          "βιβλίο",
-          "συνθέτης",
-          "συμφωνία"
-        ],
-        [
-          "ξυλουργός",
-          "ξύλο",
-          "ράφτης",
-          "ύφασμα"
-        ],
-        [
-          "οδηγός",
-          "όχημα",
-          "καπετάνιος",
-          "πλοίο"
-        ]
-      ]
-    },
-    "analogyDistractorPool": {
+        "Καθόλου ακριβές",
+        "Λίγο ακριβές",
+        "Ούτε ακριβές ούτε όχι",
+        "Αρκετά ακριβές",
+        "Απόλυτα ακριβές"
+      ],
       "en": [
-        "office",
-        "library",
-        "clinic",
-        "factory",
-        "studio",
-        "garage",
-        "court",
-        "ward"
-      ],
-      "el": [
-        "γραφείο",
-        "βιβλιοθήκη",
-        "κλινική",
-        "εργοστάσιο",
-        "στούντιο",
-        "γκαράζ",
-        "δικαστήριο",
-        "θάλαμος"
+        "Not at all accurate",
+        "A little accurate",
+        "Neither accurate nor inaccurate",
+        "Quite accurate",
+        "Extremely accurate"
       ]
     },
-    "synonymSets": {
-      "en": [
-        [
-          "rapid",
-          "fast",
-          "slow",
-          "loud",
-          "heavy",
-          "soft"
-        ],
-        [
-          "abundant",
-          "plentiful",
-          "scarce",
-          "tiny",
-          "empty",
-          "sparse"
-        ],
-        [
-          "candid",
-          "frank",
-          "vague",
-          "polite",
-          "harsh",
-          "secretive"
-        ],
-        [
-          "fragile",
-          "delicate",
-          "sturdy",
-          "coarse",
-          "heavy",
-          "rough"
-        ],
-        [
-          "evident",
-          "obvious",
-          "hidden",
-          "subtle",
-          "vague",
-          "obscure"
-        ]
-      ],
-      "el": [
-        [
-          "γρήγορος",
-          "ταχύς",
-          "αργός",
-          "θορυβώδης",
-          "βαρύς",
-          "απαλός"
-        ],
-        [
-          "άφθονος",
-          "πλούσιος",
-          "σπάνιος",
-          "μικροσκοπικός",
-          "άδειος",
-          "αραιός"
-        ],
-        [
-          "ειλικρινής",
-          "ευθύς",
-          "ασαφής",
-          "ευγενικός",
-          "σκληρός",
-          "μυστικοπαθής"
-        ],
-        [
-          "εύθραυστος",
-          "λεπτός",
-          "γερός",
-          "χονδροειδής",
-          "βαρύς",
-          "τραχύς"
-        ],
-        [
-          "προφανής",
-          "ολοφάνερος",
-          "κρυφός",
-          "ανεπαίσθητος",
-          "ασαφής",
-          "σκοτεινός"
-        ]
-      ]
-    },
-    "antonymSets": {
-      "en": [
-        [
-          "expand",
-          "shrink",
-          "grow",
-          "stretch",
-          "spread"
-        ],
-        [
-          "ancient",
-          "modern",
-          "old",
-          "aged",
-          "antique"
-        ],
-        [
-          "assemble",
-          "disassemble",
-          "gather",
-          "build",
-          "construct"
-        ],
-        [
-          "ascend",
-          "descend",
-          "climb",
-          "rise",
-          "soar"
-        ],
-        [
-          "generous",
-          "stingy",
-          "kind",
-          "giving",
-          "noble"
-        ]
-      ],
-      "el": [
-        [
-          "επεκτείνω",
-          "συρρικνώνω",
-          "μεγαλώνω",
-          "τεντώνω",
-          "απλώνω"
-        ],
-        [
-          "αρχαίος",
-          "σύγχρονος",
-          "παλιός",
-          "ηλικιωμένος",
-          "αντίκα"
-        ],
-        [
-          "συναρμολογώ",
-          "αποσυναρμολογώ",
-          "μαζεύω",
-          "χτίζω",
-          "κατασκευάζω"
-        ],
-        [
-          "ανεβαίνω",
-          "κατεβαίνω",
-          "σκαρφαλώνω",
-          "υψώνομαι",
-          "πετάω"
-        ],
-        [
-          "γενναιόδωρος",
-          "τσιγκούνης",
-          "ευγενικός",
-          "δοτικός",
-          "ευγενής"
-        ]
-      ]
-    },
-    "oddOneOutSets": {
-      "en": [
-        [
-          "apple",
-          "banana",
-          "carrot",
-          "cherry",
-          2
-        ],
-        [
-          "guitar",
-          "piano",
-          "drum",
-          "violin",
-          2
-        ],
-        [
-          "eagle",
-          "sparrow",
-          "penguin",
-          "hawk",
-          2
-        ],
-        [
-          "ruby",
-          "emerald",
-          "sapphire",
-          "diamond",
-          3
-        ],
-        [
-          "river",
-          "stream",
-          "ocean",
-          "lake",
-          2
-        ]
-      ],
-      "el": [
-        [
-          "μήλο",
-          "μπανάνα",
-          "καρότο",
-          "κεράσι",
-          2
-        ],
-        [
-          "κιθάρα",
-          "πιάνο",
-          "τύμπανο",
-          "βιολί",
-          2
-        ],
-        [
-          "αετός",
-          "σπουργίτι",
-          "πιγκουίνος",
-          "γεράκι",
-          2
-        ],
-        [
-          "ρουμπίνι",
-          "σμαράγδι",
-          "ζαφείρι",
-          "διαμάντι",
-          3
-        ],
-        [
-          "ποτάμι",
-          "ρυάκι",
-          "ωκεανός",
-          "λίμνη",
-          2
-        ]
-      ]
-    },
-    "abstractGlyphPairs": [
-      [
-        "◇",
-        "◆"
-      ],
-      [
-        "▲",
-        "●"
-      ],
-      [
-        "■",
-        "□"
-      ]
-    ],
-    "spatialShapes": [
-      {
-        "code": "L-UP",
-        "rot90cw": "L-RIGHT",
-        "rot90ccw": "L-LEFT",
-        "rot180": "L-DOWN",
-        "mirror": "L-LEFT"
+    "facets": {
+      "PROS": {
+        "el": "Προσοχή στα συναισθήματα",
+        "en": "Attending to emotions",
+        "directional": true
       },
-      {
-        "code": "T-UP",
-        "rot90cw": "T-RIGHT",
-        "rot90ccw": "T-LEFT",
-        "rot180": "T-DOWN",
-        "mirror": "T-LEFT"
+      "CARE": {
+        "el": "Ενδιαφέρον για τους άλλους",
+        "en": "Empathic concern",
+        "directional": true
       },
-      {
-        "code": "F-UP",
-        "rot90cw": "F-RIGHT",
-        "rot90ccw": "F-LEFT",
-        "rot180": "F-DOWN",
-        "mirror": "F-LEFT"
+      "JOY": {
+        "el": "Χαρά των άλλων",
+        "en": "Responsive joy",
+        "directional": true
       },
-      {
-        "code": "P-RIGHT",
-        "rot90cw": "P-DOWN",
-        "rot90ccw": "P-UP",
-        "rot180": "P-LEFT",
-        "mirror": "P-LEFT"
+      "DIST": {
+        "el": "Αναστάτωση από τους άλλους",
+        "en": "Responsive distress",
+        "directional": true
+      },
+      "POSEX": {
+        "el": "Θετική έκφραση",
+        "en": "Positive expressivity",
+        "directional": true
+      },
+      "NEGEX": {
+        "el": "Αρνητική έκφραση",
+        "en": "Negative expressivity",
+        "directional": true
+      },
+      "EBDM": {
+        "el": "Αποφάσεις με συναίσθημα",
+        "en": "Emotion-based decisions",
+        "directional": false
       }
-    ]
-  },
-  "cognitive": {
-    "notes": "This is an 11-item adapted cognitive scale (numerical/verbal/abstract; spatial excluded) and not verbatim copyrighted ICAR items.",
-    "domains": {
-      "numerical": "Letter & Number Series",
-      "verbal": "Verbal Reasoning",
-      "abstract": "Pattern / Rule Inference",
-      "spatial": "Mental Rotation"
     },
-    "itemsPerDomain": 4,
-    "optionsPerItem": 4,
-    "scoring": "dichotomous (1 correct / 0 incorrect per item)",
     "items": [
       {
-        "id": "ICAR-N-01",
-        "domain": "numerical",
-        "promptTemplate": {
-          "en": "What number completes the series?  {{a}}, {{a+d}}, {{a+2d}}, {{a+3d}}, {{a+4d}}, ?",
-          "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  {{a}}, {{a+d}}, {{a+2d}}, {{a+3d}}, {{a+4d}}, ?"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{a+5d}}",
-            "{{a+5d-d}}",
-            "{{a+5d+d}}",
-            "{{a+5d-2d}}"
-          ],
-          "el": [
-            "{{a+5d}}",
-            "{{a+5d-d}}",
-            "{{a+5d+d}}",
-            "{{a+5d-2d}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.72,
-        "irt": {
-          "a": 1.1,
-          "b": -0.94,
-          "c": 0.15
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "a",
-            "d"
-          ],
-          "rules": [
-            {
-              "variable": "a",
-              "type": "integer",
-              "range": [
-                2,
-                9
-              ]
-            },
-            {
-              "variable": "d",
-              "type": "integer",
-              "range": [
-                2,
-                7
-              ],
-              "constraint": "(a + 5*d) <= 120"
-            }
-          ],
-          "distractorRules": [
-            "correct - d",
-            "correct + d",
-            "correct - 2*d"
-          ],
-          "uniqueness": [
-            "all four options distinct",
-            "all options >= 0",
-            "no distractor equals the correct answer"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 48
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "What number completes the series?  3, 7, 11, 15, 19, ?",
-            "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  3, 7, 11, 15, 19, ?"
-          },
-          "options": {
-            "en": [
-              "23",
-              "19",
-              "27",
-              "15"
-            ],
-            "el": [
-              "23",
-              "19",
-              "27",
-              "15"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-01",
+        "facet": "PROS",
+        "reverse": false,
+        "prompt": {
+          "el": "Σκέφτομαι τις αιτίες των συναισθημάτων μου.",
+          "en": "I think about the causes of my feelings."
         }
       },
       {
-        "id": "ICAR-N-02",
-        "domain": "numerical",
-        "promptTemplate": {
-          "en": "What number completes the series?  {{a}}, {{a*r}}, {{a*r^2}}, {{a*r^3}}, {{a*r^4}}, ?",
-          "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  {{a}}, {{a*r}}, {{a*r^2}}, {{a*r^3}}, {{a*r^4}}, ?"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{a*r^5}}",
-            "{{a*r^4 + a*r^3}}",
-            "{{a*r^5 - a*r^2}}",
-            "{{a*r^5 + a*r^2}}"
-          ],
-          "el": [
-            "{{a*r^5}}",
-            "{{a*r^4 + a*r^3}}",
-            "{{a*r^5 - a*r^2}}",
-            "{{a*r^5 + a*r^2}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.58,
-        "irt": {
-          "a": 1.3,
-          "b": -0.32,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "a",
-            "r"
-          ],
-          "rules": [
-            {
-              "variable": "a",
-              "type": "integer",
-              "range": [
-                2,
-                5
-              ]
-            },
-            {
-              "variable": "r",
-              "type": "integer",
-              "range": [
-                2,
-                3
-              ],
-              "constraint": "a * r^5 <= 1000"
-            }
-          ],
-          "distractorRules": [
-            "correct - a*r^2",
-            "a*r^4 + a*r^3",
-            "correct + a*r^2"
-          ],
-          "uniqueness": [
-            "all four options distinct",
-            "all options >= 0",
-            "no distractor equals the correct answer"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 7
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "What number completes the series?  4, 8, 16, 32, 64, ?",
-            "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  4, 8, 16, 32, 64, ?"
-          },
-          "options": {
-            "en": [
-              "128",
-              "96",
-              "112",
-              "144"
-            ],
-            "el": [
-              "128",
-              "96",
-              "112",
-              "144"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-02",
+        "facet": "PROS",
+        "reverse": false,
+        "prompt": {
+          "el": "Παρατηρώ τα συναισθήματά μου.",
+          "en": "I observe my feelings."
         }
       },
       {
-        "id": "ICAR-N-03",
-        "domain": "numerical",
-        "promptTemplate": {
-          "en": "What number completes the series?  {{a}}, {{a/3}}, {{a/9}}, {{a/27}}, {{a/81}}, ?",
-          "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  {{a}}, {{a/3}}, {{a/9}}, {{a/27}}, {{a/81}}, ?"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{a/243}}",
-            "{{a/243 + 1}}",
-            "{{a/81}}",
-            "{{a/243 - 1}}"
-          ],
-          "el": [
-            "{{a/243}}",
-            "{{a/243 + 1}}",
-            "{{a/81}}",
-            "{{a/243 - 1}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.55,
-        "irt": {
-          "a": 1.2,
-          "b": -0.2,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "a"
-          ],
-          "rules": [
-            {
-              "variable": "a",
-              "type": "integer",
-              "enum": [
-                243,
-                486,
-                729
-              ],
-              "constraint": "all terms stay integers"
-            }
-          ],
-          "distractorRules": [
-            "correct + 1",
-            "previous term (a/81)",
-            "correct - 1"
-          ],
-          "uniqueness": [
-            "all four options distinct",
-            "no distractor equals the correct answer"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 3
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "What number completes the series?  243, 81, 27, 9, 3, ?",
-            "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  243, 81, 27, 9, 3, ?"
-          },
-          "options": {
-            "en": [
-              "1",
-              "2",
-              "3",
-              "0"
-            ],
-            "el": [
-              "1",
-              "2",
-              "3",
-              "0"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-03",
+        "facet": "PROS",
+        "reverse": false,
+        "prompt": {
+          "el": "Συνήθως ξέρω τι νιώθω.",
+          "en": "I usually know what I feel."
         }
       },
       {
-        "id": "ICAR-N-04",
-        "domain": "numerical",
-        "promptTemplate": {
-          "en": "What number completes the series?  {{b^2}}, {{(b+1)^2}}, {{(b+2)^2}}, {{(b+3)^2}}, {{(b+4)^2}}, ?",
-          "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  {{b^2}}, {{(b+1)^2}}, {{(b+2)^2}}, {{(b+3)^2}}, {{(b+4)^2}}, ?"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{(b+5)^2}}",
-            "{{(b+5)^2 - (b+4)}}",
-            "{{(b+5)^2 - 2*(b+4)}}",
-            "{{(b+5)^2 + (b+4)}}"
-          ],
-          "el": [
-            "{{(b+5)^2}}",
-            "{{(b+5)^2 - (b+4)}}",
-            "{{(b+5)^2 - 2*(b+4)}}",
-            "{{(b+5)^2 + (b+4)}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.65,
-        "irt": {
-          "a": 1,
-          "b": -0.62,
-          "c": 0.15
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "b"
-          ],
-          "rules": [
-            {
-              "variable": "b",
-              "type": "integer",
-              "range": [
-                1,
-                3
-              ]
-            }
-          ],
-          "distractorRules": [
-            "correct - (b+4)",
-            "correct - 2*(b+4)",
-            "correct + (b+4)"
-          ],
-          "uniqueness": [
-            "all four options distinct",
-            "no distractor equals the correct answer"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 3
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "What number completes the series?  1, 4, 9, 16, 25, ?",
-            "el": "Ποιος αριθμός συμπληρώνει τη σειρά;  1, 4, 9, 16, 25, ?"
-          },
-          "options": {
-            "en": [
-              "36",
-              "31",
-              "26",
-              "41"
-            ],
-            "el": [
-              "36",
-              "31",
-              "26",
-              "41"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-04",
+        "facet": "PROS",
+        "reverse": true,
+        "prompt": {
+          "el": "Συχνά αγνοώ τα συναισθήματά μου.",
+          "en": "I often ignore my feelings."
         }
       },
       {
-        "id": "ICAR-V-01",
-        "domain": "verbal",
-        "promptTemplate": {
-          "en": "{{X}} is to {{Y}} as {{P}} is to ?",
-          "el": "Το {{X}} έχει σχέση με το {{Y}} όπως το {{P}} έχει σχέση με το;"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{Q}}",
-            "{{D1}}",
-            "{{D2}}",
-            "{{D3}}"
-          ],
-          "el": [
-            "{{Q}}",
-            "{{D1}}",
-            "{{D2}}",
-            "{{D3}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.85,
-        "irt": {
-          "a": 0.9,
-          "b": -1.73,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "analogyPair",
-            "distractors"
-          ],
-          "rules": [
-            {
-              "variable": "analogyPair",
-              "source": "banks.analogyPairs",
-              "strategy": "uniform random pick per session",
-              "shape": [
-                2,
-                4
-              ]
-            },
-            {
-              "variable": "distractors",
-              "source": "banks.analogyDistractorPool",
-              "strategy": "sample 3 of 8 without replacement",
-              "constraint": "distractors must differ from Q and from each other; semantic relatedness to the Y field preferred"
-            }
-          ],
-          "distractorRules": [
-            "D1..D3 sampled from pool, related to Y"
-          ],
-          "uniqueness": [
-            "all four options distinct",
-            "correct option (Q) never collides with distractors"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 280
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "doctor is to hospital as teacher is to ?",
-            "el": "Το doctor έχει σχέση με το hospital όπως το teacher έχει σχέση με το;"
-          },
-          "options": {
-            "en": [
-              "school",
-              "office",
-              "library",
-              "clinic"
-            ],
-            "el": [
-              "school",
-              "office",
-              "library",
-              "clinic"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-05",
+        "facet": "CARE",
+        "reverse": false,
+        "prompt": {
+          "el": "Νοιάζομαι για τους άλλους.",
+          "en": "I care about others."
         }
       },
       {
-        "id": "ICAR-V-02",
-        "domain": "verbal",
-        "promptTemplate": {
-          "en": "Which word is closest in meaning to '{{TARGET}}'?",
-          "el": "Ποια λέξη έχει την πιο κοντινή σημασία με τη λέξη '{{TARGET}}';"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{SYN}}",
-            "{{D1}}",
-            "{{D2}}",
-            "{{D3}}"
-          ],
-          "el": [
-            "{{SYN}}",
-            "{{D1}}",
-            "{{D2}}",
-            "{{D3}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.78,
-        "irt": {
-          "a": 1,
-          "b": -1.27,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "synonymSet",
-            "distractors"
-          ],
-          "rules": [
-            {
-              "variable": "synonymSet",
-              "source": "banks.synonymSets",
-              "strategy": "uniform pick",
-              "shape": [
-                6
-              ],
-              "mapping": "entry[0]=TARGET, entry[1]=SYN"
-            },
-            {
-              "variable": "distractors",
-              "source": "entries 2..5 of the selected set",
-              "strategy": "sample 3 of 4 without replacement"
-            }
-          ],
-          "distractorRules": [
-            "D1..D3 = sampled set entries"
-          ],
-          "uniqueness": [
-            "all four options distinct"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 20
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "Which word is closest in meaning to 'rapid'?",
-            "el": "Ποια λέξη έχει την πιο κοντινή σημασία με τη λέξη 'rapid';"
-          },
-          "options": {
-            "en": [
-              "fast",
-              "slow",
-              "loud",
-              "heavy"
-            ],
-            "el": [
-              "fast",
-              "slow",
-              "loud",
-              "heavy"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-06",
+        "facet": "CARE",
+        "reverse": false,
+        "prompt": {
+          "el": "Νιώθω συμπόνια για ανθρώπους σε χειρότερη θέση από τη δική μου.",
+          "en": "I feel sympathy for people worse off than me."
         }
       },
       {
-        "id": "ICAR-V-03",
-        "domain": "verbal",
-        "promptTemplate": {
-          "en": "Which word is the OPPOSITE of '{{TARGET}}'?",
-          "el": "Ποια λέξη είναι το ΑΝΤΙΘΕΤΟ της λέξης '{{TARGET}}';"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{ANT}}",
-            "{{D1}}",
-            "{{D2}}",
-            "{{D3}}"
-          ],
-          "el": [
-            "{{ANT}}",
-            "{{D1}}",
-            "{{D2}}",
-            "{{D3}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.7,
-        "irt": {
-          "a": 1.1,
-          "b": -0.85,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "antonymSet",
-            "distractors"
-          ],
-          "rules": [
-            {
-              "variable": "antonymSet",
-              "source": "banks.antonymSets",
-              "strategy": "uniform pick",
-              "shape": [
-                5
-              ],
-              "mapping": "entry[0]=TARGET, entry[1]=ANT"
-            },
-            {
-              "variable": "distractors",
-              "source": "entries 2..4 of the selected set",
-              "strategy": "all three served"
-            }
-          ],
-          "distractorRules": [
-            "D1..D3 = entries 2..4"
-          ],
-          "uniqueness": [
-            "all four options distinct"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 5
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "Which word is the OPPOSITE of 'expand'?",
-            "el": "Ποια λέξη είναι το ΑΝΤΙΘΕΤΟ της λέξης 'expand';"
-          },
-          "options": {
-            "en": [
-              "shrink",
-              "grow",
-              "stretch",
-              "spread"
-            ],
-            "el": [
-              "shrink",
-              "grow",
-              "stretch",
-              "spread"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-07",
+        "facet": "CARE",
+        "reverse": false,
+        "prompt": {
+          "el": "Νιώθω συμπόνια για τους άστεγους.",
+          "en": "I feel sympathy for homeless people."
         }
       },
       {
-        "id": "ICAR-V-04",
-        "domain": "verbal",
-        "promptTemplate": {
-          "en": "Which word does NOT belong with the others?  {{W1}}, {{W2}}, {{W3}}, {{W4}}",
-          "el": "Ποια λέξη ΔΕΝ ταιριάζει με τις άλλες;  {{W1}}, {{W2}}, {{W3}}, {{W4}}"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{W1}}",
-            "{{W2}}",
-            "{{W3}}",
-            "{{W4}}"
-          ],
-          "el": [
-            "{{W1}}",
-            "{{W2}}",
-            "{{W3}}",
-            "{{W4}}"
-          ]
-        },
-        "correctIndex": 2,
-        "difficulty": 0.62,
-        "irt": {
-          "a": 0.8,
-          "b": -0.49,
-          "c": 0.25
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "oddOneOutSet",
-            "optionOrder"
-          ],
-          "rules": [
-            {
-              "variable": "oddOneOutSet",
-              "source": "banks.oddOneOutSets",
-              "strategy": "uniform pick",
-              "shape": [
-                5
-              ],
-              "mapping": "entry[4] = index of the odd word"
-            },
-            {
-              "variable": "optionOrder",
-              "strategy": "server-side shuffle of the 4 words; correctIndex recomputed post-shuffle"
-            }
-          ],
-          "distractorRules": [
-            "n/a - options ARE the four set members"
-          ],
-          "uniqueness": [
-            "four distinct words guaranteed by bank construction"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 120
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "Which word does NOT belong with the others?  apple, banana, carrot, cherry",
-            "el": "Ποια λέξη ΔΕΝ ταιριάζει με τις άλλες;  apple, banana, carrot, cherry"
-          },
-          "options": {
-            "en": [
-              "apple",
-              "banana",
-              "carrot",
-              "cherry"
-            ],
-            "el": [
-              "apple",
-              "banana",
-              "carrot",
-              "cherry"
-            ]
-          },
-          "correctIndex": 2
+        "id": "IPIP-EI-08",
+        "facet": "CARE",
+        "reverse": true,
+        "prompt": {
+          "el": "Δεν με νοιάζουν οι άλλοι.",
+          "en": "Other people do not matter to me."
         }
       },
       {
-        "id": "ICAR-A-01",
-        "domain": "abstract",
-        "promptTemplate": {
-          "en": "Which arrow completes the sequence?  {{S0}} {{S1}} {{S2}} {{S3}} {{S4}} {{S5}} ?",
-          "el": "Ποιο βέλος συμπληρώνει την ακολουθία;  {{S0}} {{S1}} {{S2}} {{S3}} {{S4}} {{S5}} ?"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{S6}}",
-            "{{S0}}",
-            "{{S1}}",
-            "{{S3}}"
-          ],
-          "el": [
-            "{{S6}}",
-            "{{S0}}",
-            "{{S1}}",
-            "{{S3}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.68,
-        "irt": {
-          "a": 1,
-          "b": -0.75,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "startPhase"
-          ],
-          "rules": [
-            {
-              "variable": "startPhase",
-              "type": "integer",
-              "range": [
-                0,
-                3
-              ]
-            },
-            {
-              "variable": "cycle",
-              "type": "fixed",
-              "value": [
-                "↑",
-                "→",
-                "↓",
-                "←"
-              ],
-              "constraint": "S_i = cycle[(startPhase + i) mod 4]; correct = S6; distractors = S0, S1, S3 (always distinct mod 4)"
-            }
-          ],
-          "distractorRules": [
-            "S0, S1, S3 of the cycle window"
-          ],
-          "uniqueness": [
-            "guaranteed by modular distinctness of indices 0, 1, 3, 6 mod 4"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 4
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "Which arrow completes the sequence?  ↑ → ↓ ← ↑ → ?",
-            "el": "Ποιο βέλος συμπληρώνει την ακολουθία;  ↑ → ↓ ← ↑ → ?"
-          },
-          "options": {
-            "en": [
-              "↓",
-              "↑",
-              "→",
-              "←"
-            ],
-            "el": [
-              "↓",
-              "↑",
-              "→",
-              "←"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-09",
+        "facet": "JOY",
+        "reverse": false,
+        "prompt": {
+          "el": "Νιώθω τη χαρά των άλλων.",
+          "en": "I feel other people's joy."
         }
       },
       {
-        "id": "ICAR-A-02",
-        "domain": "abstract",
-        "promptTemplate": {
-          "en": "If  {{P1}}{{P2}}{{P1}}{{P2}}  becomes  {{P2}}{{P1}}{{P2}}{{P1}}  (reversal), then  {{G1}}{{G2}}{{G1}}{{G2}}  becomes ?",
-          "el": "Αν το  {{P1}}{{P2}}{{P1}}{{P2}}  γίνει  {{P2}}{{P1}}{{P2}}{{P1}}  (αντιστροφή), τότε το  {{G1}}{{G2}}{{G1}}{{G2}}  γίνεται;"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{G2}}{{G1}}{{G2}}{{G1}}",
-            "{{G1}}{{G2}}{{G1}}{{G2}}",
-            "{{G2}}{{G1}}{{G1}}{{G2}}",
-            "{{G1}}{{G2}}{{G2}}{{G1}}"
-          ],
-          "el": [
-            "{{G2}}{{G1}}{{G2}}{{G1}}",
-            "{{G1}}{{G2}}{{G1}}{{G2}}",
-            "{{G2}}{{G1}}{{G1}}{{G2}}",
-            "{{G1}}{{G2}}{{G2}}{{G1}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.6,
-        "irt": {
-          "a": 0.9,
-          "b": -0.41,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "sourcePair",
-            "targetPair"
-          ],
-          "rules": [
-            {
-              "variable": "sourcePair",
-              "source": "banks.abstractGlyphPairs",
-              "strategy": "uniform pick"
-            },
-            {
-              "variable": "targetPair",
-              "source": "banks.abstractGlyphPairs",
-              "strategy": "uniform pick, targetPair != sourcePair",
-              "constraint": "prevents trivial matching"
-            }
-          ],
-          "distractorRules": [
-            "original order",
-            "partial reversal (G2G1G1G2)",
-            "partial reversal (G1G2G2G1)"
-          ],
-          "uniqueness": [
-            "all four options distinct by construction"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 6
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "If  ◇◆◇◆  becomes  ◆◇◆◇  (reversal), then  ▲●▲●  becomes ?",
-            "el": "Αν το  ◇◆◇◆  γίνει  ◆◇◆◇  (αντιστροφή), τότε το  ▲●▲●  γίνεται;"
-          },
-          "options": {
-            "en": [
-              "●▲●▲",
-              "▲●▲●",
-              "●▲▲●",
-              "▲●●▲"
-            ],
-            "el": [
-              "●▲●▲",
-              "▲●▲●",
-              "●▲▲●",
-              "▲●●▲"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-10",
+        "facet": "JOY",
+        "reverse": false,
+        "prompt": {
+          "el": "Παρασύρομαι από τον ενθουσιασμό όταν οι άλλοι γιορτάζουν.",
+          "en": "I get carried away when others celebrate."
         }
       },
       {
-        "id": "ICAR-A-03",
-        "domain": "abstract",
-        "promptTemplate": {
-          "en": "Which figure completes the sequence?  {{G}}   {{G}}{{G}}   {{G}}{{G}}{{G}}   {{G}}{{G}}{{G}}{{G}}   ?",
-          "el": "Ποιο σχήμα συμπληρώνει την ακολουθία;  {{G}}   {{G}}{{G}}   {{G}}{{G}}{{G}}   {{G}}{{G}}{{G}}{{G}}   ?"
-        },
-        "optionTemplates": {
-          "en": [
-            "{{G}}{{G}}{{G}}{{G}}{{G}}",
-            "{{G}}{{G}}{{G}}{{G}}",
-            "{{G}}{{G}}{{G}}{{G}}{{G}}{{G}}",
-            "{{G}}{{G}}{{G}}"
-          ],
-          "el": [
-            "{{G}}{{G}}{{G}}{{G}}{{G}}",
-            "{{G}}{{G}}{{G}}{{G}}",
-            "{{G}}{{G}}{{G}}{{G}}{{G}}{{G}}",
-            "{{G}}{{G}}{{G}}"
-          ]
-        },
-        "correctIndex": 0,
-        "difficulty": 0.9,
-        "irt": {
-          "a": 1.2,
-          "b": -2.2,
-          "c": 0.2
-        },
-        "parameterization": {
-          "randomizedVariables": [
-            "glyph",
-            "startCount",
-            "step"
-          ],
-          "rules": [
-            {
-              "variable": "glyph",
-              "source": "banks.abstractGlyphPairs flattened",
-              "strategy": "uniform pick of 3 glyphs"
-            },
-            {
-              "variable": "startCount",
-              "type": "integer",
-              "range": [
-                1,
-                2
-              ]
-            },
-            {
-              "variable": "step",
-              "type": "integer",
-              "range": [
-                1,
-                2
-              ],
-              "constraint": "startCount + 4*step <= 6"
-            }
-          ],
-          "distractorRules": [
-            "previous term",
-            "correct + step",
-            "correct - step"
-          ],
-          "uniqueness": [
-            "all four options distinct by construction"
-          ],
-          "seed": "per-session crypto seed",
-          "estimatedUniqueInstances": 12
-        },
-        "resolvedExample": {
-          "prompt": {
-            "en": "Which figure completes the sequence?  ◆   ◆◆   ◆◆◆   ◆◆◆◆   ?",
-            "el": "Ποιο σχήμα συμπληρώνει την ακολουθία;  ◆   ◆◆   ◆◆◆   ◆◆◆◆   ?"
-          },
-          "options": {
-            "en": [
-              "◆◆◆◆◆",
-              "◆◆◆◆",
-              "◆◆◆◆◆◆",
-              "◆◆◆"
-            ],
-            "el": [
-              "◆◆◆◆◆",
-              "◆◆◆◆",
-              "◆◆◆◆◆◆",
-              "◆◆◆"
-            ]
-          },
-          "correctIndex": 0
+        "id": "IPIP-EI-11",
+        "facet": "JOY",
+        "reverse": true,
+        "prompt": {
+          "el": "Δεν με επηρεάζει η χαρά των άλλων.",
+          "en": "Others' joy does not affect me."
+        }
+      },
+      {
+        "id": "IPIP-EI-12",
+        "facet": "DIST",
+        "reverse": false,
+        "prompt": {
+          "el": "Συγκινούμαι βαθιά από τις ατυχίες των άλλων.",
+          "en": "I am deeply moved by others' misfortunes."
+        }
+      },
+      {
+        "id": "IPIP-EI-13",
+        "facet": "DIST",
+        "reverse": false,
+        "prompt": {
+          "el": "Αναστατώνομαι από τις ατυχίες αγνώστων.",
+          "en": "I get upset by strangers' misfortunes."
+        }
+      },
+      {
+        "id": "IPIP-EI-14",
+        "facet": "DIST",
+        "reverse": true,
+        "prompt": {
+          "el": "Διατηρώ την ψυχραιμία μου σε καταστάσεις έκτακτης ανάγκης.",
+          "en": "I stay calm in emergencies."
+        }
+      },
+      {
+        "id": "IPIP-EI-15",
+        "facet": "POSEX",
+        "reverse": false,
+        "prompt": {
+          "el": "Δείχνω τα συναισθήματά μου όταν χαίρομαι.",
+          "en": "I show my feelings when I am happy."
+        }
+      },
+      {
+        "id": "IPIP-EI-16",
+        "facet": "POSEX",
+        "reverse": false,
+        "prompt": {
+          "el": "Αγκαλιάζω τους στενούς μου φίλους.",
+          "en": "I hug my close friends."
+        }
+      },
+      {
+        "id": "IPIP-EI-17",
+        "facet": "POSEX",
+        "reverse": true,
+        "prompt": {
+          "el": "Μου είναι δύσκολο να δείξω στοργή.",
+          "en": "It is hard for me to show affection."
+        }
+      },
+      {
+        "id": "IPIP-EI-18",
+        "facet": "NEGEX",
+        "reverse": false,
+        "prompt": {
+          "el": "Δεν μπορώ να κρύψω ότι αναστατώνομαι όταν κάτι πάει στραβά.",
+          "en": "I cannot hide that I get upset when something goes wrong."
+        }
+      },
+      {
+        "id": "IPIP-EI-19",
+        "facet": "NEGEX",
+        "reverse": false,
+        "prompt": {
+          "el": "Δείχνω τη λύπη μου.",
+          "en": "I show my sadness."
+        }
+      },
+      {
+        "id": "IPIP-EI-20",
+        "facet": "NEGEX",
+        "reverse": true,
+        "prompt": {
+          "el": "Σπάνια δείχνω τον θυμό μου.",
+          "en": "I rarely show my anger."
+        }
+      },
+      {
+        "id": "IPIP-EI-21",
+        "facet": "EBDM",
+        "reverse": false,
+        "prompt": {
+          "el": "Ακούω τα συναισθήματά μου όταν παίρνω σημαντικές αποφάσεις.",
+          "en": "I listen to my feelings when making important decisions."
+        }
+      },
+      {
+        "id": "IPIP-EI-22",
+        "facet": "EBDM",
+        "reverse": false,
+        "prompt": {
+          "el": "Πιστεύω ότι τα συναισθήματα δίνουν κατεύθυνση στη ζωή.",
+          "en": "I believe emotions give direction to life."
+        }
+      },
+      {
+        "id": "IPIP-EI-23",
+        "facet": "EBDM",
+        "reverse": true,
+        "prompt": {
+          "el": "Σχεδιάζω τη ζωή μου με τη λογική μου.",
+          "en": "I plan my life with my logic."
+        }
+      },
+      {
+        "id": "IPIP-EI-24",
+        "facet": "EBDM",
+        "reverse": true,
+        "prompt": {
+          "el": "Παίρνω αποφάσεις με βάση τα γεγονότα, όχι τα συναισθήματα.",
+          "en": "I decide based on facts, not feelings."
         }
       }
     ]
@@ -1473,5 +443,10 @@
       }
     ],
     "notes": "V3: 1 practice (Fake1) + 20 scored clips (10 genuine / 10 fake), balanced difficulty (human mean pass .750 genuine vs .705 fake). Ground truth: Fake* = fake, real* = genuine."
+  },
+  "antiCheat": {
+    "serverSideOnly": "Item lists, ground truth and scoring live server-side; the client receives a session instance plus a session token.",
+    "answerValidation": "Answers are range-checked (1-5 integers, 24 items, no duplicates) before scoring.",
+    "noClientScoring": "No score is computed in the browser; the persisted result comes from the callable only."
   }
 }

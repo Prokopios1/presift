@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generated_at": "2026-12-11T08:38:46.237662+00:00",
-    "node_count": 133,
-    "edge_count": 343,
+    "generated_at": "2026-12-11T09:01:41.745257+00:00",
+    "node_count": 132,
+    "edge_count": 339,
     "parse_failures": []
   },
   "nodes": [
@@ -129,7 +129,7 @@
     {
       "id": "functions/src/__tests__/psychometrics.test.ts",
       "type": "module",
-      "loc": 178,
+      "loc": 119,
       "exports": []
     },
     {
@@ -153,31 +153,19 @@
     {
       "id": "functions/src/__tests__/seeder-schema.test.ts",
       "type": "module",
-      "loc": 49,
+      "loc": 50,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/seeder.test.ts",
       "type": "module",
-      "loc": 67,
-      "exports": []
-    },
-    {
-      "id": "functions/src/__tests__/session-bank-sources.test.ts",
-      "type": "module",
-      "loc": 89,
-      "exports": []
-    },
-    {
-      "id": "functions/src/__tests__/session-parameterization.test.ts",
-      "type": "module",
-      "loc": 106,
+      "loc": 63,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/session.test.ts",
       "type": "module",
-      "loc": 130,
+      "loc": 63,
       "exports": []
     },
     {
@@ -207,7 +195,7 @@
     {
       "id": "functions/src/__tests__/submission-integration.test.ts",
       "type": "module",
-      "loc": 209,
+      "loc": 203,
       "exports": []
     },
     {
@@ -225,7 +213,7 @@
     {
       "id": "functions/src/__tests__/submitAssessment.test.ts",
       "type": "module",
-      "loc": 350,
+      "loc": 344,
       "exports": []
     },
     {
@@ -237,7 +225,7 @@
     {
       "id": "functions/src/data/presift-bank.json",
       "type": "module",
-      "loc": 1477,
+      "loc": 452,
       "exports": []
     },
     {
@@ -257,7 +245,7 @@
     {
       "id": "functions/src/index.ts",
       "type": "function",
-      "loc": 1448,
+      "loc": 1438,
       "exports": [
         "*",
         "adjustClientCredits",
@@ -315,21 +303,26 @@
     {
       "id": "functions/src/psychometrics.ts",
       "type": "function",
-      "loc": 143,
+      "loc": 145,
       "exports": [
-        "IrtParams",
+        "IPIP_REVERSE_ITEM_NUMBERS",
+        "IPIP_SCALE_MAX",
+        "IPIP_SCALE_MIN",
+        "IpipAnswer",
+        "IpipFacetResult",
+        "IpipProfile",
+        "IpipsBank",
+        "IpipsBankItem",
         "PsychometricError",
-        "ScoringResult",
-        "estimateTheta",
-        "evaluateCandidate",
-        "mapToScale",
+        "reverseKey",
+        "scoreIpip",
         "transformLikert"
       ]
     },
     {
       "id": "functions/src/seeder.ts",
       "type": "function",
-      "loc": 101,
+      "loc": 117,
       "exports": [
         "buildDemoData",
         "seedDemoData"
@@ -338,17 +331,16 @@
     {
       "id": "functions/src/session.ts",
       "type": "function",
-      "loc": 373,
+      "loc": 130,
       "exports": [
         "BilingualString",
         "ItemBank",
         "Language",
         "LocalizedSessionItem",
+        "ResolvedSession",
         "ResolvedSessionItem",
-        "SessionKey",
         "SmileClientTask",
         "SmileClientTrial",
-        "buildSessionKeys",
         "localizeSession",
         "resolveSession"
       ]
@@ -379,7 +371,7 @@
     {
       "id": "functions/src/submission.ts",
       "type": "function",
-      "loc": 90,
+      "loc": 85,
       "exports": [
         "AssessmentSubmission",
         "SubmissionError",
@@ -459,6 +451,15 @@
         "cronbach",
         "load",
         "main"
+      ]
+    },
+    {
+      "id": "scripts/live_smoke_v2.py",
+      "type": "script",
+      "loc": 77,
+      "exports": [
+        "call",
+        "check"
       ]
     },
     {
@@ -578,7 +579,7 @@
     {
       "id": "src/__tests__/TestPage.test.tsx",
       "type": "module",
-      "loc": 262,
+      "loc": 258,
       "exports": []
     },
     {
@@ -900,13 +901,13 @@
     {
       "id": "src/locales/en.json",
       "type": "module",
-      "loc": 570,
+      "loc": 571,
       "exports": []
     },
     {
       "id": "src/locales/gr.json",
       "type": "module",
-      "loc": 570,
+      "loc": 571,
       "exports": []
     },
     {
@@ -935,15 +936,16 @@
     {
       "id": "src/pages/CandidateDetailPage.tsx",
       "type": "page",
-      "loc": 341,
+      "loc": 346,
       "exports": [
-        "CandidateDetailPage"
+        "CandidateDetailPage",
+        "IPIP_FACETS"
       ]
     },
     {
       "id": "src/pages/DashboardPage.tsx",
       "type": "page",
-      "loc": 1143,
+      "loc": 1144,
       "exports": [
         "DashboardPage",
         "getSelectionState",
@@ -1018,7 +1020,7 @@
     {
       "id": "src/pages/TestPage.tsx",
       "type": "page",
-      "loc": 727,
+      "loc": 704,
       "exports": [
         "TestPage"
       ]
@@ -1164,32 +1166,17 @@
     },
     {
       "source": "functions/src/__tests__/seeder-schema.test.ts",
+      "target": "functions/src/data/presift-bank.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "functions/src/__tests__/seeder-schema.test.ts",
       "target": "functions/src/seeder.ts",
       "kind": "imports"
     },
     {
       "source": "functions/src/__tests__/seeder.test.ts",
       "target": "functions/src/seeder.ts",
-      "kind": "imports"
-    },
-    {
-      "source": "functions/src/__tests__/session-bank-sources.test.ts",
-      "target": "functions/src/data/presift-bank.ts",
-      "kind": "imports"
-    },
-    {
-      "source": "functions/src/__tests__/session-bank-sources.test.ts",
-      "target": "functions/src/session.ts",
-      "kind": "imports"
-    },
-    {
-      "source": "functions/src/__tests__/session-parameterization.test.ts",
-      "target": "functions/src/data/presift-bank.ts",
-      "kind": "imports"
-    },
-    {
-      "source": "functions/src/__tests__/session-parameterization.test.ts",
-      "target": "functions/src/session.ts",
       "kind": "imports"
     },
     {
@@ -2305,11 +2292,6 @@
     {
       "source": "src/pages/DashboardPage.tsx",
       "target": "src/lib/firebase.ts",
-      "kind": "imports"
-    },
-    {
-      "source": "src/pages/DashboardPage.tsx",
-      "target": "src/lib/fitBadge.ts",
       "kind": "imports"
     },
     {

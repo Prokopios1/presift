@@ -1,23 +1,57 @@
-export interface IrtParams {
-  a: number;
-  b: number;
-  c: number;
+/**
+ * Scoring for the two instruments PreSift actually sells:
+ *
+ *   1. IPIP-EI 24-item self-report (public domain, Barchard 2001) — a facet
+ *      PROFILE. There is no total score, no percentile and no fit verdict, by
+ *      design: the facets are not one dimension and one of them (EBDM) has no
+ *      better/worse direction.
+ *   2. Smile real-vs-posed discrimination — scored in ./smile.ts.
+ *
+ * The ICAR item-response-theory path (3PL theta estimation, scaled scores,
+ * percentiles) was removed with the ICAR items in bank schema 2.0.0. No norms
+ * exist for the Greek IPIP form, so no transformed score may be produced.
+ */
+
+export interface IpipAnswer {
+  itemId: string;
+  /** Raw answer on the 1-5 "how accurate is this description of you" scale. */
+  value: number;
 }
 
-export interface ScoringResult {
-  icar: {
-    rawScore: number;
-    maxRawScore: number;
-    theta: number;
-    standardScore: number;
-    percentile: number;
-    domainScores?: {
-      numerical: number;
-      verbal: number;
-      abstract: number;
-    };
-  };
+export interface IpipFacetResult {
+  /** Facet code, e.g. PROS, CARE, EBDM. */
+  code: string;
+  /** Mean of the reverse-keyed item scores, 1.0-5.0. Null when nothing answered. */
+  mean: number | null;
+  /** Number of items answered in this facet. */
+  count: number;
+  /** Item ids that make up the facet, in bank order. */
+  items: string[];
 }
+
+export interface IpipProfile {
+  /** Form identity, e.g. IPIP-EI-24-GR-v1.1. */
+  form: string;
+  /** Facet results keyed by facet code. */
+  facets: Record<string, IpipFacetResult>;
+  /** Mean of the directional facets (EBDM excluded). Null when nothing answered. */
+  directionalMean: number | null;
+  /** Items answered in total. */
+  answered: number;
+  /** Items expected in total. */
+  expected: number;
+  /** Answer scale bounds, for honest reporting. */
+  scaleMin: number;
+  scaleMax: number;
+  /** Always false: this instrument yields a profile, not a ranking. */
+  ranked: false;
+}
+
+export const IPIP_SCALE_MIN = 1;
+export const IPIP_SCALE_MAX = 5;
+
+/** Reverse-keyed item numbers of the frozen Greek form (score = 6 - answer). */
+export const IPIP_REVERSE_ITEM_NUMBERS = [4, 8, 11, 14, 17, 20, 23, 24];
 
 export class PsychometricError extends Error {
   constructor(message: string) {
@@ -26,118 +60,86 @@ export class PsychometricError extends Error {
   }
 }
 
-export function transformLikert(value: number, reverse: boolean): number {
-  if (value < 1 || value > 5 || !Number.isInteger(value)) {
-    throw new PsychometricError(`Invalid Likert value: ${value}. Must be integer between 1 and 5.`);
-  }
-  return reverse ? 6 - value : value;
+/** Reverse-key a raw answer: the mirror of `value` on a 1-5 scale is 6 - value. */
+export function reverseKey(value: number, scaleMin = IPIP_SCALE_MIN, scaleMax = IPIP_SCALE_MAX): number {
+  return scaleMin + scaleMax - value;
 }
 
-// 3PL IRT probability
-function calculateProb(theta: number, a: number, b: number, c: number): number {
-  const logit = a * (theta - b);
-  return c + (1 - c) / (1 + Math.exp(-logit));
+/** Bounds-check and (optionally) reverse-key one answer. */
+export function transformLikert(value: number, reverse: boolean, scaleMin = 1, scaleMax = 5): number {
+  if (!Number.isInteger(value) || value < scaleMin || value > scaleMax) {
+    throw new PsychometricError(`ERR_INVALID_LIKERT_VALUE: ${value}`);
+  }
+  return reverse ? scaleMin + scaleMax - value : value;
 }
 
-// Normal PDF for N(0,1) prior
-function normalPdf(x: number): number {
-  return (1 / Math.sqrt(2 * Math.PI)) * Math.exp((-x * x) / 2);
+export interface IpipsBankItem {
+  id: string;
+  facet: string;
+  reverse: boolean;
 }
 
-export function estimateTheta(responseVector: number[], params: IrtParams[]): number {
-  if (responseVector.length === 0) {
-    throw new PsychometricError("Response vector cannot be empty.");
-  }
-  if (responseVector.length !== params.length) {
-    throw new PsychometricError("Length mismatch between response vector and IRT parameters.");
-  }
-  
-  for (const r of responseVector) {
-    if (r !== 0 && r !== 1) {
-      throw new PsychometricError(`Response vector must be binary, got ${r}.`);
-    }
-  }
-
-  // EAP using numerical integration (81 quadrature points from -4 to 4)
-  const nodes = [];
-  for (let i = -4; i <= 4; i += 0.1) {
-    nodes.push(i);
-  }
-
-  let numerator = 0;
-  let denominator = 0;
-
-  for (const theta of nodes) {
-    let likelihood = 1;
-    for (let i = 0; i < responseVector.length; i++) {
-      const { a, b, c } = params[i];
-      const p = calculateProb(theta, a, b, c);
-      likelihood *= responseVector[i] === 1 ? p : (1 - p);
-    }
-    
-    // Weight by prior N(0,1)
-    const priorWeight = normalPdf(theta);
-    const posterior = likelihood * priorWeight;
-
-    numerator += theta * posterior;
-    denominator += posterior;
-  }
-
-  if (denominator === 0) {
-    throw new PsychometricError("Mathematical domain error: likelihood integrated to zero.");
-  }
-
-  return numerator / denominator;
+export interface IpipsBank {
+  form: string;
+  facets: Record<string, { el: string; en: string; directional: boolean }>;
+  items: IpipsBankItem[];
 }
 
-function normalCdf(x: number): number {
-  let t = 1 / (1 + 0.2316419 * Math.abs(x));
-  let d = 0.3989423 * Math.exp(-x * x / 2);
-  let prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  if (x > 0) prob = 1 - prob;
-  return prob;
-}
-
-export function mapToScale(theta: number): { standardScore: number; percentile: number } {
-  const standardScore = Math.round(100 + 15 * theta);
-  let percentile = Number((normalCdf(theta) * 100).toFixed(2));
-  
-  // Clamp (0.1, 99.9)
-  percentile = Math.max(0.1, Math.min(99.9, percentile));
-  
-  return { standardScore, percentile };
-}
-
-export function evaluateCandidate(
-  responseVector: number[],
-  params: IrtParams[],
-  domains?: string[]
-): ScoringResult {
-  const theta = estimateTheta(responseVector, params);
-  const { standardScore, percentile } = mapToScale(theta);
-
-  const rawScore = responseVector.reduce((sum, val) => sum + val, 0);
-
-  let domainScores: { numerical: number; verbal: number; abstract: number } | undefined;
-  if (domains && domains.length === responseVector.length) {
-    const counts = { numerical: 0, verbal: 0, abstract: 0 };
-    for (let i = 0; i < responseVector.length; i++) {
-      const d = domains[i] as keyof typeof counts;
-      if (d in counts) {
-        counts[d] += responseVector[i];
-      }
-    }
-    domainScores = counts;
+/**
+ * Score the 24-item IPIP-EI form into facet means.
+ *
+ * Rules:
+ *  - Every answer must name a known item, at most once.
+ *  - A facet mean is the mean of its reverse-keyed answers on 1-5, rounded to 2 dp.
+ *  - `directionalMean` averages the facets flagged directional in the bank, equally
+ *    weighted. It is a profile summary, never a hiring verdict.
+ */
+export function scoreIpip(answers: IpipAnswer[], ipipBank: IpipsBank): IpipProfile {
+  if (!ipipBank || !Array.isArray(ipipBank.items) || ipipBank.items.length === 0) {
+    throw new PsychometricError('ERR_INVALID_BANK');
   }
+
+  const byId = new Map(ipipBank.items.map((i) => [i.id, i]));
+  const seen = new Set<string>();
+  const grouped = new Map<string, number[]>();
+  for (const facet of Object.keys(ipipBank.facets)) grouped.set(facet, []);
+
+  for (const answer of answers) {
+    const item = byId.get(answer.itemId);
+    if (!item) throw new PsychometricError(`ERR_UNKNOWN_IPIP_ITEM: ${answer.itemId}`);
+    if (seen.has(answer.itemId)) throw new PsychometricError(`ERR_DUPLICATE_IPIP_ITEM: ${answer.itemId}`);
+    seen.add(answer.itemId);
+
+    const keyed = transformLikert(answer.value, item.reverse, IPIP_SCALE_MIN, IPIP_SCALE_MAX);
+    const bucket = grouped.get(item.facet);
+    if (!bucket) throw new PsychometricError(`ERR_UNKNOWN_FACET: ${item.facet}`);
+    bucket.push(keyed);
+  }
+
+  const facets: Record<string, IpipFacetResult> = {};
+  for (const [code, values] of grouped.entries()) {
+    const items = ipipBank.items.filter((i) => i.facet === code).map((i) => i.id);
+    const mean = values.length === 0
+      ? null
+      : Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100;
+    facets[code] = { code, mean, count: values.length, items };
+  }
+
+  const directional = Object.values(facets)
+    .filter((f) => f.mean !== null && ipipBank.facets[f.code]?.directional)
+    .map((f) => f.mean as number);
+  const directionalMean = directional.length === 0
+    ? null
+    : Math.round((directional.reduce((a, b) => a + b, 0) / directional.length) * 100) / 100;
 
   return {
-    icar: {
-      rawScore,
-      maxRawScore: responseVector.length,
-      theta: Number(theta.toFixed(4)),
-      standardScore,
-      percentile,
-      ...(domainScores ? { domainScores } : {}),
-    },
+    form: ipipBank.form,
+    facets,
+    directionalMean,
+    answered: seen.size,
+    expected: ipipBank.items.length,
+    scaleMin: IPIP_SCALE_MIN,
+    scaleMax: IPIP_SCALE_MAX,
+    ranked: false,
   };
 }

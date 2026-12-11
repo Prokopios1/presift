@@ -11,42 +11,28 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db, functions } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { fitBadgeLabel, type TFn } from '@/lib/fitBadge';
+import { type TFn } from '@/lib/fitBadge';
 
 // ── Interpretation helpers ───────────────────────────────────────────────────
 
 
-function icarPercentileLabel(p: number, t: TFn): string {
-  if (p >= 90) return t('candidate_detail.icar.well_above_average', 'Well above average');
-  if (p >= 75) return t('candidate_detail.icar.above_average', 'Above average');
-  if (p >= 50) return t('candidate_detail.icar.average', 'Average');
-  if (p >= 25) return t('candidate_detail.icar.below_average', 'Below average');
-  return t('candidate_detail.icar.well_below_average', 'Well below average');
-}
+/** IPIP-EI facets, in reporting order. EBDM has no better/worse direction. */
+export const IPIP_FACETS: { code: string; el: string; en: string; directional: boolean }[] = [
+  { code: 'PROS', el: 'Προσοχή στα συναισθήματα', en: 'Attending to emotions', directional: true },
+  { code: 'CARE', el: 'Ενδιαφέρον για τους άλλους', en: 'Concern for others', directional: true },
+  { code: 'JOY', el: 'Χαρά των άλλων', en: 'Others\' joy', directional: true },
+  { code: 'DIST', el: 'Αναστάτωση από τους άλλους', en: 'Distress at others\' misfortune', directional: true },
+  { code: 'POSEX', el: 'Θετική έκφραση', en: 'Positive expressivity', directional: true },
+  { code: 'NEGEX', el: 'Αρνητική έκφραση', en: 'Negative expressivity', directional: true },
+  { code: 'EBDM', el: 'Αποφάσεις με συναίσθημα', en: 'Emotion-based decisions', directional: false },
+];
 
-function icarPercentileSentence(p: number, t: TFn): string {
-  const pct = Math.round(p);
-  return t('candidate_detail.icar.performs_better', 'Performs better than {pct}% of the reference group on reasoning tasks.').replace('{pct}', String(pct));
-}
-
-function icarDomainLabel(score: number, t: TFn): string {
-  if (score >= 3) return t('candidate_detail.domain.strong', 'Strong');
-  if (score === 2) return t('candidate_detail.domain.moderate', 'Moderate');
-  return t('candidate_detail.domain.weak', 'Weak');
-}
-
-function icarDomainColor(score: number): string {
-  if (score >= 3) return 'text-emerald-600 dark:text-emerald-400';
-  if (score === 2) return 'text-amber-600 dark:text-amber-400';
-  return 'text-red-600 dark:text-red-400';
-}
-
-function fitBadgeSentence(badge: string, t: TFn): string {
-  if (badge?.includes('Strong'))
-    return t('candidate_detail.fit.strong', 'Strong overall match — reasoning and perception align well with role demands.');
-  if (badge?.includes('Conditional'))
-    return t('candidate_detail.fit.moderate', 'Moderate match — explore specific areas in the interview.');
-  return t('candidate_detail.fit.weak', 'Weak overall match — probe carefully before advancing.');
+/** Plain band word for a facet mean on the 1-5 scale. Deliberately not a percentile. */
+function facetBand(mean: number, t: TFn): string {
+  if (mean >= 4.2) return t('candidate_detail.facet.high', 'High');
+  if (mean >= 3.2) return t('candidate_detail.facet.mid', 'Middle');
+  if (mean >= 2.2) return t('candidate_detail.facet.lowmid', 'Low-middle');
+  return t('candidate_detail.facet.low', 'Low');
 }
 
 // ── Component ────────────────────────────────────────────────────────────────
@@ -117,10 +103,10 @@ export const CandidateDetailPage = () => {
 
   const getDynamicPrompts = (c: any, t: TFn) => {
     const prompts: string[] = [];
-    const pct = c?.scoreResult?.icar?.percentile;
+    const pct = c?.scoreResult?.ipip?.directionalMean;
     const acc = c?.scoreResult?.smile?.accuracy;
-    if (typeof pct === 'number' && pct < 30) {
-      prompts.push(t('candidate_detail.prompt.icar', 'Can you walk me through your step-by-step process for solving a completely new problem?'));
+    if (typeof pct === 'number' && pct < 2.5) {
+      prompts.push(t('candidate_detail.prompt.low_attention', 'The profile shows low attention to emotions. How do you notice stress in yourself and in your team?'));
     }
     if (typeof acc === 'number' && acc < 0.6) {
       prompts.push(t('candidate_detail.prompt.smile', 'Tell me about a time you misread how someone felt, and what you changed afterwards.'));
@@ -134,7 +120,8 @@ export const CandidateDetailPage = () => {
   if (loading) return <div className="p-8 text-center">{t("candidate.loading", "Loading candidate...")}</div>;
   if (!selectedCandidate) return <div className="p-8 text-center">{t("candidate.not_found", "Candidate not found.")}</div>;
 
-  const icar = selectedCandidate.scoreResult?.icar;
+  const ipipProfile = selectedCandidate.scoreResult?.ipip;
+  const legacyIcar = selectedCandidate.scoreResult?.icar;
   const smileAccuracy = selectedCandidate.scoreResult?.smile?.accuracy;
   const blurs = selectedCandidate.integrityEvents?.length || 0;
   const dur = selectedCandidate.duration;
@@ -168,7 +155,7 @@ export const CandidateDetailPage = () => {
           {/* Fit badge + plain sentence */}
           <div className="flex flex-col gap-2">
             <div className="flex gap-4 items-center">
-              <Badge className="text-lg py-1 px-3" variant="secondary">{fitBadgeLabel(selectedCandidate.fitBadge || selectedCandidate.fit, t)}</Badge>
+              <Badge className="text-lg py-1 px-3" variant="secondary">{selectedCandidate.status}</Badge>
               {blurs > 0 && (
                 <Badge variant="destructive" className="text-lg py-1 px-3">{t('candidate_detail.integrity_flags', '⚠️ {count} Integrity Flags').replace('{count}', String(blurs))}</Badge>
               )}
@@ -193,23 +180,16 @@ export const CandidateDetailPage = () => {
                 </Tooltip>
               </div>
             </div>
-            {(selectedCandidate.fitBadge || selectedCandidate.fit) && (
-              <p className="text-sm text-slate-500 mt-1">{fitBadgeSentence(selectedCandidate.fitBadge || selectedCandidate.fit, t)}</p>
-            )}
           </div>
 
-          {/* ICAR percentile + smile perception accuracy */}
+          {/* IPIP-EI profile summary + smile perception accuracy */}
           <div className={`grid gap-4 ${typeof smileAccuracy === 'number' ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <Card>
-              <CardHeader><CardTitle className="text-sm text-slate-500">{t("candidate_detail.cognitive", "Cognitive (ICAR)")}</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-sm text-slate-500">{t("candidate_detail.profile", "IPIP-EI profile")}</CardTitle></CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold">{icar?.percentile ?? 0}{t('candidate_detail.percentile_ordinal', 'th')} <span className="text-sm font-normal text-slate-500">{t('candidate_detail.percentile_unit', '%ile')}</span></p>
-                {icar?.percentile !== undefined && (
-                  <>
-                    <p className="text-sm font-semibold mt-1">{icarPercentileLabel(icar.percentile, t)}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">{icarPercentileSentence(icar.percentile, t)}</p>
-                  </>
-                )}
+                <p className="text-3xl font-bold">{typeof ipipProfile?.directionalMean === 'number' ? ipipProfile.directionalMean.toFixed(1) : '—'}<span className="text-sm font-normal text-slate-500"> / 5</span></p>
+                <p className="text-sm font-semibold mt-1">{t("candidate_detail.profile_note", "Mean of the six directional facets")}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{t("candidate_detail.profile_desc", "A self-report profile, not a percentile and not a verdict. No Greek norms exist for this form.")}</p>
               </CardContent>
             </Card>
             {typeof smileAccuracy === 'number' && (
@@ -243,39 +223,64 @@ export const CandidateDetailPage = () => {
             </Card>
           )}
 
-          {/* Domain breakdowns */}
-          {selectedCandidate.scoreResult && (
-            <div className="grid grid-cols-2 gap-4">
-              {/* ICAR Domain Breakdown — 3 domains, no Spatial */}
-              <div className="space-y-2">
-                <h3 className="font-semibold text-lg">{t("candidate_detail.icar_breakdown", "ICAR Domain Breakdown")}</h3>
-                <div className="grid grid-cols-3 gap-2 text-center text-sm">
-                  {(['numerical', 'verbal', 'abstract'] as const).map(domain => {
-                    const val = icar?.domainScores?.[domain] ?? t('candidate_detail.not_available', 'N/A');
-                    const numVal = typeof val === 'number' ? val : -1;
-                    const maxVal = domain === 'abstract' ? 3 : 4;
-                    const displayVal = numVal >= 0
-                      ? `${(numVal / maxVal * 10).toFixed(1).replace(/\.0$/, '')}/10`
-                      : val;
-                    return (
-                      <div key={domain} className="bg-slate-100 dark:bg-slate-800 p-2 rounded">
-                        <div className="font-bold">{displayVal}</div>
-                        <div className="text-slate-500 text-[10px] uppercase">
-                          {domain === 'numerical' ? t('candidate_detail.icar.numerical', 'Numerical') : 
-                           domain === 'verbal' ? t('candidate_detail.icar.verbal', 'Verbal') : 
-                           t('candidate_detail.icar.abstract', 'Abstract')}
-                        </div>
-                        {numVal >= 0 && (
-                          <div className={`text-[10px] font-semibold mt-0.5 ${icarDomainColor(numVal)}`}>
-                            {icarDomainLabel(numVal, t)}
-                          </div>
-                        )}
+          {/* IPIP-EI facet profile */}
+          {ipipProfile && (
+            <div className="space-y-3">
+              <h3 className="font-semibold text-lg">{t("candidate_detail.facets_title", "IPIP-EI facet profile")}</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {IPIP_FACETS.map((facet) => {
+                  const mean = ipipProfile.facets?.[facet.code]?.mean;
+                  const pct = typeof mean === 'number' ? ((mean - 1) / 4) * 100 : 0;
+                  return (
+                    <div key={facet.code} className="bg-slate-100 dark:bg-slate-800 p-3 rounded">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-sm font-medium">{t(`candidate_detail.facet.${facet.code}`, facet.en)}</span>
+                        <span className="font-mono text-sm shrink-0">
+                          {typeof mean === 'number' ? mean.toFixed(2) : '—'}
+                        </span>
                       </div>
-                    );
-                  })}
+                      <div className="mt-2 h-2 rounded bg-slate-300 dark:bg-slate-700 overflow-hidden">
+                        <div className="h-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                      </div>
+                      <div className="flex justify-between text-[10px] text-slate-500 mt-1">
+                        <span>{typeof mean === 'number' ? facetBand(mean, t) : ''}</span>
+                        <span>
+                          {facet.directional
+                            ? t('candidate_detail.facet.directional', 'has a direction')
+                            : t('candidate_detail.facet.neutral', 'no better or worse')}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-slate-500">
+                {t('candidate_detail.facet_scale_note', 'Scores are means on the 1-5 answer scale after reverse-keying. Higher is not automatically better, and no total score is produced.')}
+              </p>
+            </div>
+          )}
+
+          {/* Legacy screens: documents from before the schema 2.0.0 change keep their numbers */}
+          {legacyIcar && (
+            <div className="space-y-2">
+              <h3 className="font-semibold text-lg">{t('candidate_detail.legacy_title', 'Legacy screen (ICAR, retired)')}</h3>
+              <p className="text-sm text-slate-500">
+                {t('candidate_detail.legacy_desc', 'This candidate sat the retired cognitive screen. The numbers are kept for the record and are not comparable with the IPIP-EI profile.')}
+              </p>
+              <div className="grid grid-cols-3 gap-2 text-center text-sm">
+                <div className="bg-slate-100 dark:bg-slate-800 p-2 rounded">
+                  <div className="font-bold">{legacyIcar.percentile ?? '—'}</div>
+                  <div className="text-slate-500 text-[10px] uppercase">percentile</div>
+                </div>
+                <div className="bg-slate-100 dark:bg-slate-800 p-2 rounded">
+                  <div className="font-bold">{legacyIcar.rawScore ?? '—'}/{legacyIcar.maxRawScore ?? '—'}</div>
+                  <div className="text-slate-500 text-[10px] uppercase">raw</div>
+                </div>
+                <div className="bg-slate-100 dark:bg-slate-800 p-2 rounded">
+                  <div className="font-bold">{legacyIcar.standardScore ?? '—'}</div>
+                  <div className="text-slate-500 text-[10px] uppercase">standard</div>
                 </div>
               </div>
-
             </div>
           )}
 

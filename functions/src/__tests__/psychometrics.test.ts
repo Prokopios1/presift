@@ -1,178 +1,119 @@
 import { describe, it, expect } from 'vitest';
 import {
-  transformLikert, estimateTheta, mapToScale, evaluateCandidate,
-  type IrtParams,
+  scoreIpip,
+  reverseKey,
+  transformLikert,
+  PsychometricError,
+  type IpipsBank,
 } from '../psychometrics';
 
-const PARAMS: IrtParams[] = [
-  { a: 1.1, b: -0.94, c: 0.15 },
-  { a: 1.3, b: -0.32, c: 0.20 },
-  { a: 1.2, b: -0.20, c: 0.20 },
-  { a: 1.0, b: -0.62, c: 0.15 },
-  { a: 0.9, b: -1.73, c: 0.20 },
-  { a: 1.0, b: -1.27, c: 0.20 },
-  { a: 1.1, b: -0.85, c: 0.20 },
-  { a: 0.8, b: -0.49, c: 0.25 },
-  { a: 1.0, b: -0.75, c: 0.20 },
-  { a: 0.9, b: -0.41, c: 0.20 },
-  { a: 1.2, b: -2.20, c: 0.20 },
-  { a: 1.1, b: -1.73, c: 0.20 },
-  { a: 1.4, b: -0.20, c: 0.20 },
-  { a: 1.3, b: -1.10, c: 0.20 },
-  { a: 1.5, b: 0.20, c: 0.20 },
-  { a: 1.4, b: 0.00, c: 0.20 },
-];
+const bank: IpipsBank = {
+  form: 'IPIP-EI-24-GR-v1.1',
+  facets: {
+    PROS: { el: 'Προσοχή', en: 'Attending', directional: true },
+    CARE: { el: 'Ενδιαφέρον', en: 'Concern', directional: true },
+    EBDM: { el: 'Αποφάσεις', en: 'Decisions', directional: false },
+  },
+  items: [
+    { id: 'A1', facet: 'PROS', reverse: false },
+    { id: 'A2', facet: 'PROS', reverse: false },
+    { id: 'A3', facet: 'PROS', reverse: true },
+    { id: 'B1', facet: 'CARE', reverse: false },
+    { id: 'B2', facet: 'CARE', reverse: true },
+    { id: 'C1', facet: 'EBDM', reverse: false },
+  ],
+};
 
-describe('transformLikert', () => {
-  it('returns the raw value when reverse is false', () => {
-    // Arrange
-    const cases = [1, 3, 5];
-    // Act / Assert
-    for (const v of cases) expect(transformLikert(v, false)).toBe(v);
+describe('reverseKey / transformLikert', () => {
+  it('mirrors a value on the 1-5 scale', () => {
+    expect(reverseKey(1)).toBe(5);
+    expect(reverseKey(3)).toBe(3);
+    expect(reverseKey(5)).toBe(1);
   });
 
-  it('maps reverse-scored 1-5 Likert via 6 - value', () => {
-    // Arrange
-    const cases: Array<[number, number]> = [[1, 5], [3, 3], [5, 1], [2, 4], [4, 2]];
-    // Act / Assert
-    for (const [input, expected] of cases) expect(transformLikert(input, true)).toBe(expected);
+  it('rejects non-integers and out-of-range values', () => {
+    expect(() => transformLikert(0, false)).toThrow(PsychometricError);
+    expect(() => transformLikert(6, false)).toThrow(PsychometricError);
+    expect(() => transformLikert(2.5, false)).toThrow(PsychometricError);
   });
 
-  it('throws on out-of-range Likert values', () => {
-    // Arrange
-    const bad = [0, 6, 8, -1, 5.5, NaN];
-    // Act / Assert
-    for (const v of bad) expect(() => transformLikert(v, false)).toThrow();
+  it('reverse-keys only when asked', () => {
+    expect(transformLikert(2, false)).toBe(2);
+    expect(transformLikert(2, true)).toBe(4);
   });
 });
 
-describe('estimateTheta', () => {
-  it('returns a finite positive theta for an all-correct vector', () => {
-    // Arrange
-    const vector = PARAMS.map(() => 1);
-    // Act
-    const theta = estimateTheta(vector, PARAMS);
-    // Assert
-    expect(Number.isFinite(theta)).toBe(true);
-    expect(theta).toBeGreaterThan(0);
+describe('scoreIpip', () => {
+  it('computes facet means on the reverse-keyed scale', () => {
+    const profile = scoreIpip(
+      [
+        { itemId: 'A1', value: 5 },
+        { itemId: 'A2', value: 3 },
+        { itemId: 'A3', value: 2 }, // reverse → 4
+        { itemId: 'B1', value: 4 },
+        { itemId: 'B2', value: 1 }, // reverse → 5
+        { itemId: 'C1', value: 2 },
+      ],
+      bank
+    );
+    expect(profile.facets.PROS.mean).toBe(4); // (5+3+4)/3
+    expect(profile.facets.CARE.mean).toBe(4.5); // (4+5)/2
+    expect(profile.facets.EBDM.mean).toBe(2);
+    expect(profile.answered).toBe(6);
+    expect(profile.expected).toBe(6);
   });
 
-  it('returns a finite negative theta for an all-incorrect vector', () => {
-    // Arrange
-    const vector = PARAMS.map(() => 0);
-    // Act
-    const theta = estimateTheta(vector, PARAMS);
-    // Assert
-    expect(Number.isFinite(theta)).toBe(true);
-    expect(theta).toBeLessThan(0);
+  it('excludes non-directional facets from directionalMean', () => {
+    const profile = scoreIpip(
+      [
+        { itemId: 'A1', value: 5 },
+        { itemId: 'A2', value: 5 },
+        { itemId: 'A3', value: 1 },
+        { itemId: 'B1', value: 4 },
+        { itemId: 'B2', value: 2 },
+        { itemId: 'C1', value: 1 },
+      ],
+      bank
+    );
+    // directional facets: PROS (5,5,5)=5 and CARE (4,4)=4 → 4.5; EBDM (1) ignored
+    expect(profile.facets.EBDM.mean).toBe(1);
+    expect(profile.directionalMean).toBe(4.5);
   });
 
-  it('is monotonic in raw score', () => {
-    // Arrange
-    const low = PARAMS.map((_, i) => (i < 6 ? 1 : 0));
-    const high = PARAMS.map((_, i) => (i < 10 ? 1 : 0));
-    // Act
-    const tLow = estimateTheta(low, PARAMS);
-    const tHigh = estimateTheta(high, PARAMS);
-    // Assert
-    expect(tHigh).toBeGreaterThan(tLow);
+  it('never ranks: ranked is always false', () => {
+    const profile = scoreIpip([{ itemId: 'A1', value: 3 }], bank);
+    expect(profile.ranked).toBe(false);
+    expect(profile.scaleMin).toBe(1);
+    expect(profile.scaleMax).toBe(5);
   });
 
-  it('throws on mismatched vector/params lengths', () => {
-    // Arrange
-    const vector = [1, 0, 1];
-    // Act / Assert
-    expect(() => estimateTheta(vector, PARAMS)).toThrow();
+  it('returns null means for unanswered facets', () => {
+    const profile = scoreIpip([{ itemId: 'A1', value: 4 }], bank);
+    expect(profile.facets.CARE.mean).toBeNull();
+    expect(profile.facets.CARE.count).toBe(0);
+    expect(profile.facets.PROS.mean).toBe(4);
   });
 
-  it('throws on non-binary responses', () => {
-    // Arrange
-    const vector = PARAMS.map(() => 2 as number);
-    // Act / Assert
-    expect(() => estimateTheta(vector, PARAMS)).toThrow();
+  it('rejects unknown, duplicate and out-of-range answers', () => {
+    expect(() => scoreIpip([{ itemId: 'ZZ', value: 3 }], bank)).toThrow(/ERR_UNKNOWN_IPIP_ITEM/);
+    expect(() =>
+      scoreIpip(
+        [
+          { itemId: 'A1', value: 3 },
+          { itemId: 'A1', value: 4 },
+        ],
+        bank
+      )
+    ).toThrow(/ERR_DUPLICATE_IPIP_ITEM/);
+    expect(() => scoreIpip([{ itemId: 'A1', value: 6 }], bank)).toThrow(PsychometricError);
   });
 
-  it('throws on empty vectors', () => {
-    // Act / Assert
-    expect(() => estimateTheta([], [])).toThrow();
-  });
-});
-
-describe('mapToScale', () => {
-  it('maps theta 0 to percentile 50 and standard score 100', () => {
-    // Act
-    const s = mapToScale(0);
-    // Assert
-    expect(s.percentile).toBeCloseTo(50, 1);
-    expect(s.standardScore).toBe(100);
+  it('rejects an empty bank', () => {
+    expect(() => scoreIpip([], { ...bank, items: [] })).toThrow(/ERR_INVALID_BANK/);
   });
 
-  it('maps theta 1 to ~84.13 percentile and standard score 115', () => {
-    // Act
-    const s = mapToScale(1);
-    // Assert
-    expect(s.percentile).toBeCloseTo(84.13, 1);
-    expect(s.standardScore).toBe(115);
-  });
-
-  it('maps theta -1 to ~15.87 percentile', () => {
-    // Act
-    const s = mapToScale(-1);
-    // Assert
-    expect(s.percentile).toBeCloseTo(15.87, 1);
-  });
-
-  it('clamps percentile to (0.1, 99.9)', () => {
-    // Act
-    const s = mapToScale(6);
-    // Assert
-    expect(s.percentile).toBeLessThanOrEqual(99.9);
-  });
-});
-
-describe('evaluateCandidate', () => {
-  it('produces a complete ICAR scoring result without domains (domainScores absent)', () => {
-    // Arrange
-    const vector = PARAMS.map(() => 1);
-    // Act
-    const result = evaluateCandidate(vector, PARAMS);
-    // Assert
-    expect(result.icar.rawScore).toBe(16);
-    expect(result.icar.maxRawScore).toBe(16);
-    expect(result.icar.standardScore).toBeGreaterThan(100);
-    expect(result.icar.percentile).toBeGreaterThan(50);
-    expect(result.icar.domainScores).toBeUndefined();
-  });
-
-  it('computes domainScores when a domains array is provided', () => {
-    // Arrange — 4 numerical, 4 verbal, 4 abstract, 4 numerical (16 items)
-    // Correct: all 4 numerical + 0 verbal + 2 abstract answered correctly
-    const domains = [
-      'numerical', 'numerical', 'numerical', 'numerical',
-      'verbal', 'verbal', 'verbal', 'verbal',
-      'abstract', 'abstract', 'abstract', 'abstract',
-      'numerical', 'numerical', 'numerical', 'numerical',
-    ];
-    // responseVector: 4 correct numerical (first 4), 0 verbal, 2 abstract, 4 more numerical
-    const vector = [1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1];
-    // Act
-    const result = evaluateCandidate(vector, PARAMS, domains);
-    // Assert
-    expect(result.icar.domainScores).toBeDefined();
-    expect(result.icar.domainScores!.numerical).toBe(8); // 4 + 4
-    expect(result.icar.domainScores!.verbal).toBe(0);
-    expect(result.icar.domainScores!.abstract).toBe(2);
-  });
-
-  it('ignores unknown domain labels gracefully', () => {
-    // Arrange — one item has domain 'spatial' which is not in counts
-    const domains = PARAMS.map((_, i) => (i === 0 ? 'spatial' : 'numerical'));
-    const vector = PARAMS.map(() => 1);
-    // Act
-    const result = evaluateCandidate(vector, PARAMS, domains);
-    // Assert — spatial item is silently skipped; 15 numerical items correct
-    expect(result.icar.domainScores!.numerical).toBe(15);
-    expect(result.icar.domainScores!.verbal).toBe(0);
-    expect(result.icar.domainScores!.abstract).toBe(0);
+  it('keeps facet item lists in bank order', () => {
+    const profile = scoreIpip([{ itemId: 'A1', value: 4 }], bank);
+    expect(profile.facets.PROS.items).toEqual(['A1', 'A2', 'A3']);
   });
 });

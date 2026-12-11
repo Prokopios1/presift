@@ -45,42 +45,38 @@ describe('TestPage pre-test gate', () => {
     expect(screen.queryByText(/Total Trials/i)).toBeNull();
   });
 
-  it('starts the test after consent, presents ICAR instructions, then starts 45s timer on Go', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+  it('starts the test after consent, presents the IPIP instructions, then the first statement', async () => {
     renderTest();
-    
+
     const checkbox = await screen.findByRole('checkbox');
     const btn = await screen.findByRole('button', { name: /Begin Assessment/i });
-    
+
     fireEvent.click(checkbox);
     fireEvent.click(btn);
-    
-    // ICAR instructions screen
-    expect(screen.getByText(/Stage 1: Cognitive Reasoning \(ICAR\)/i)).toBeTruthy();
-    expect(screen.getByText(/11 short reasoning questions — numbers, words, shapes/i)).toBeTruthy();
-    
+
+    // Stage 1 is the IPIP-EI self-report, not a timed reasoning test.
+    expect(screen.getByText(/Περιγραφή του εαυτού σας|About yourself/i)).toBeTruthy();
+    expect(screen.queryByText(/ICAR/i)).toBeNull();
+
     const goBtn = screen.getByRole('button', { name: /Go/i });
     // Stage-1 intro gates on TWO boxes: instructions ack + GDPR consent.
     expect((goBtn as HTMLButtonElement).disabled).toBe(true);
     const ack = await screen.findByRole('checkbox', { name: /I have read/i });
     fireEvent.click(ack);
-    // ack alone is not enough — Go stays disabled until consent is ticked too
     expect((goBtn as HTMLButtonElement).disabled).toBe(true);
     const consentBox = await screen.findByRole('checkbox', { name: /Mandatory GDPR Consent/i });
     fireEvent.click(consentBox);
     expect((goBtn as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(goBtn);
 
-    expect(screen.getByText(/Question 1 of 16/)).toBeTruthy();
-    expect(screen.getByText('00:45')).toBeTruthy();
-    
-    act(() => { vi.advanceTimersByTime(45000); });
-    
-    expect(screen.getByText(/Question 2 of 16/)).toBeTruthy();
-    vi.useRealTimers();
+    // 24 statements, five answer buttons, and no countdown clock.
+    expect(screen.getByText(/Question 1 of 24/)).toBeTruthy();
+    expect(screen.queryByText(/00:45/)).toBeNull();
+    expect(screen.getAllByRole('button', { name: /ακριβές/ }).length).toBe(5);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /ακριβές/ })[3]);
+    expect(screen.getByText(/Question 2 of 24/)).toBeTruthy();
   });
-
-
 
   it('renders Smile Stage 2 instructions with Go button after completing ICAR', async () => {
     vi.mocked(httpsCallable).mockReturnValueOnce((() => Promise.resolve({

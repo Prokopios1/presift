@@ -1,8 +1,8 @@
 # Graphify Report — b2b-assessment-engine
 
-- Total nodes: 133 (123 file nodes, 10 virtual target/collection nodes)
-- Total edges: 343
-- Commits indexed in CHANGELOG.jsonl: 83 (full per-commit graph reconstruction for all commits)
+- Total nodes: 132 (122 file nodes, 10 virtual target/collection nodes)
+- Total edges: 339
+- Commits indexed in CHANGELOG.jsonl: 84 (full per-commit graph reconstruction for all commits)
 
 ## Node Counts by Type
 
@@ -12,18 +12,18 @@
 | `component` | 19 |
 | `config` | 2 |
 | `function` | 10 |
-| `module` | 64 |
+| `module` | 62 |
 | `page` | 14 |
 | `page-html` | 4 |
 | `rules` | 1 |
-| `script` | 9 |
+| `script` | 10 |
 | `target` | 2 |
 
 ## Edge Counts by Kind
 
 | Kind | Count |
 |---|---:|
-| `imports` | 299 |
+| `imports` | 295 |
 | `references-collection` | 42 |
 | `serves` | 2 |
 
@@ -32,7 +32,7 @@
 | Rank | File | Type | In | Out | Total |
 |---:|---|---|---:|---:|---:|
 | 1 | `src/contexts/I18nContext.tsx` | `module` | 32 | 1 | 33 |
-| 2 | `src/pages/DashboardPage.tsx` | `page` | 5 | 22 | 27 |
+| 2 | `src/pages/DashboardPage.tsx` | `page` | 5 | 21 | 26 |
 | 3 | `src/pages/AdminClientPage.tsx` | `page` | 3 | 21 | 24 |
 | 4 | `src/pages/AdminPage.tsx` | `page` | 5 | 19 | 24 |
 | 5 | `functions/src/index.ts` | `function` | 10 | 13 | 23 |
@@ -42,7 +42,7 @@
 | 9 | `src/pages/PaymentPage.tsx` | `page` | 4 | 12 | 16 |
 | 10 | `src/pages/ProfilePage.tsx` | `page` | 1 | 15 | 16 |
 
-## Orphan Files (15)
+## Orphan Files (16)
 
 - `functions/src/__tests__/firestore-rules.test.ts`
 - `functions/src/data/presift_smile_onset.json`
@@ -51,6 +51,7 @@
 - `pilot_site/index.html`
 - `scripts/agency-agents-import.sh`
 - `scripts/eq24_alpha.py`
+- `scripts/live_smoke_v2.py`
 - `scripts/measure_presift_onset.py`
 - `scripts/smile4_alpha.py`
 - `src/App.css`

@@ -62,33 +62,49 @@ function buildDemoData() {
         { active: true, roleTitle: "Backend Developer" },
         { active: true, roleTitle: "Product Designer" },
     ];
-    const score = (pct, std) => ({
-        icar: {
-            rawScore: Math.round(pct / 6.25),
-            maxRawScore: 16,
-            percentile: pct,
-            standardScore: std,
-            theta: (std - 100) / 15,
-            standardError: 0.5,
-            domainScores: { numerical: Math.round(pct / 25), verbal: Math.round(pct / 30), abstract: Math.round(pct / 28), spatial: Math.round(pct / 26) },
-        },
-    });
+    // Demo rows only (emulator). Scores are IPIP-EI facet means on the 1-5 answer
+    // scale plus a smile accuracy, mirroring the real persisted shape. No fit
+    // badge: the product issues profiles, not verdicts.
+    const score = (level) => {
+        const facet = (n) => ({ mean: Math.max(1, Math.min(5, level + n * 0.1)), count: 4 });
+        return {
+            ipip: {
+                form: "IPIP-EI-24-GR-v1.1",
+                facets: {
+                    PROS: { code: "PROS", ...facet(0), items: ["IPIP-EI-01", "IPIP-EI-02", "IPIP-EI-03", "IPIP-EI-04"] },
+                    CARE: { code: "CARE", ...facet(0.2), items: ["IPIP-EI-05", "IPIP-EI-06", "IPIP-EI-07", "IPIP-EI-08"] },
+                    JOY: { code: "JOY", ...facet(0.1), items: ["IPIP-EI-09", "IPIP-EI-10", "IPIP-EI-11"] },
+                    DIST: { code: "DIST", ...facet(-0.2), items: ["IPIP-EI-12", "IPIP-EI-13", "IPIP-EI-14"] },
+                    POSEX: { code: "POSEX", ...facet(-0.1), items: ["IPIP-EI-15", "IPIP-EI-16", "IPIP-EI-17"] },
+                    NEGEX: { code: "NEGEX", ...facet(-0.3), items: ["IPIP-EI-18", "IPIP-EI-19", "IPIP-EI-20"] },
+                    EBDM: { code: "EBDM", ...facet(0), items: ["IPIP-EI-21", "IPIP-EI-22", "IPIP-EI-23", "IPIP-EI-24"] },
+                },
+                directionalMean: level,
+                answered: 24,
+                expected: 24,
+                scaleMin: 1,
+                scaleMax: 5,
+                ranked: false,
+            },
+            smile: { accuracy: Math.max(0, Math.min(1, level / 5)), correct: Math.round(level * 4), total: 20, trials: 20 },
+        };
+    };
     const now = new Date().toISOString();
     const candidates = [
-        // 2x 🟢 Strong Fit
-        { name: "Alice Strong", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1800, isLocked: false, email: "alice@example.com", integrityEvents: [], fitBadge: "🟢 Strong Fit", scoreResult: score(95, 125) },
-        { name: "Bob Stronger", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2000, isLocked: false, email: "bob@example.com", integrityEvents: [], fitBadge: "🟢 Strong Fit", scoreResult: score(90, 120) },
-        // 3x 🟡 Conditional Fit
-        { name: "Charlie Conditional", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1500, isLocked: false, email: "charlie@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(70, 108) },
-        { name: "Dave Conditional", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1600, isLocked: false, email: "dave@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(65, 106) },
-        { name: "Eve Conditional", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 1700, isLocked: false, email: "eve@example.com", integrityEvents: [], fitBadge: "🟡 Conditional Fit", scoreResult: score(55, 102) },
-        // 2x 🔴 Low Fit
-        { name: "Grace Low", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1900, isLocked: false, email: "grace@example.com", integrityEvents: [], fitBadge: "🔴 Low Fit", scoreResult: score(20, 87) },
-        { name: "Ivan Low", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2100, isLocked: false, email: "ivan@example.com", integrityEvents: [], fitBadge: "🔴 Low Fit", scoreResult: score(15, 83) },
+        // high profile
+        { name: "Alice Strong", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1800, isLocked: false, email: "alice@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(5) },
+        { name: "Bob Stronger", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2000, isLocked: false, email: "bob@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(4.8) },
+        // mid profile
+        { name: "Charlie Conditional", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1500, isLocked: false, email: "charlie@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(4) },
+        { name: "Dave Conditional", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1600, isLocked: false, email: "dave@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(3.8) },
+        { name: "Eve Conditional", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 1700, isLocked: false, email: "eve@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(3.4) },
+        // low profile
+        { name: "Grace Low", appliedRole: "Product Designer", status: "Completed", completionDate: now, duration: 1900, isLocked: false, email: "grace@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(2) },
+        { name: "Ivan Low", appliedRole: "Backend Developer", status: "Completed", completionDate: now, duration: 2100, isLocked: false, email: "ivan@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(1.8) },
         // 1x 🔒 Paywall/Locked
-        { name: "Frank Pending", appliedRole: "Senior Frontend Engineer", status: "Pending", completionDate: now, duration: 0, isLocked: true, email: "frank@example.com", integrityEvents: [], fitBadge: "🔒 Locked", scoreResult: score(50, 100) },
+        { name: "Frank Pending", appliedRole: "Senior Frontend Engineer", status: "Pending", completionDate: now, duration: 0, isLocked: true, email: "frank@example.com", integrityEvents: [], fitBadge: null, scoreResult: score(3) },
         // 1x ⚠️ Integrity Flag
-        { name: "Harry Flag", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1850, isLocked: false, email: "harry@example.com", integrityEvents: [{ type: "blur", at: Date.now() - 10000 }, { type: "blur", at: Date.now() - 5000 }, { type: "blur", at: Date.now() - 1000 }], fitBadge: "⚠️ Integrity Flag", scoreResult: score(35, 93) },
+        { name: "Harry Flag", appliedRole: "Senior Frontend Engineer", status: "Completed", completionDate: now, duration: 1850, isLocked: false, email: "harry@example.com", integrityEvents: [{ type: "blur", at: Date.now() - 10000 }, { type: "blur", at: Date.now() - 5000 }, { type: "blur", at: Date.now() - 1000 }], fitBadge: null, scoreResult: score(2.4) },
     ];
     return { recruiter, adminUser, assessments, candidates };
 }

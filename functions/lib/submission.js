@@ -18,29 +18,40 @@ function candidateDocId(sessionId) {
         throw new SubmissionError('ERR_MISSING_SESSION_ID');
     return 'cand_' + sessionId;
 }
+/**
+ * Validate a submitAssessment payload.
+ *
+ * The IPIP stage is a self-report: there is no answer key to leak, so the checks
+ * are about shape and range, not about guessing. Exactly one answer per bank item,
+ * 1-5 integer, no duplicates, no smuggled scoring fields.
+ */
 function validateSubmission(payload, bank) {
     if (!payload || typeof payload !== 'object')
         throw new SubmissionError('ERR_INVALID_PAYLOAD');
     if (!payload.sessionId)
         throw new SubmissionError('ERR_MISSING_SESSION_ID');
-    if (!Array.isArray(payload.icar) || payload.icar.length !== bank.cognitive.items.length)
-        throw new SubmissionError('ERR_INVALID_ICAR_ARRAY');
-    const icarIds = new Set();
-    const normalizedIcar = [];
-    for (const item of payload.icar) {
-        if ('correctAnswerKey' in item || 'correctIndex' in item || 'irt' in item || 'difficulty' in item || 'parameterization' in item) {
+    const expectedIds = new Set(bank.ipip.items.map((i) => i.id));
+    const rawIpip = payload.ipip ?? payload.answers;
+    if (!Array.isArray(rawIpip) || rawIpip.length !== expectedIds.size) {
+        throw new SubmissionError('ERR_INVALID_IPIP_ARRAY');
+    }
+    const seen = new Set();
+    const normalizedIpip = [];
+    for (const item of rawIpip) {
+        if (!item || typeof item !== 'object')
+            throw new SubmissionError('ERR_INVALID_IPIP_ARRAY');
+        if ('facet' in item || 'reverse' in item || 'correctIndex' in item || 'score' in item) {
             throw new SubmissionError('ERR_FORBIDDEN_KEY');
         }
-        const bankItem = bank.cognitive.items.find(i => i.id === item.itemId);
-        if (!bankItem)
-            throw new SubmissionError(`ERR_UNKNOWN_ICAR_ITEM`);
-        if (icarIds.has(item.itemId))
-            throw new SubmissionError(`ERR_DUPLICATE_ICAR_ITEM`);
-        icarIds.add(item.itemId);
-        if (item.selectedIndex !== null && (!Number.isInteger(item.selectedIndex) || item.selectedIndex < 0 || item.selectedIndex > 3)) {
-            throw new SubmissionError(`ERR_INVALID_SELECTED_INDEX`);
+        if (!expectedIds.has(item.itemId))
+            throw new SubmissionError('ERR_UNKNOWN_IPIP_ITEM');
+        if (seen.has(item.itemId))
+            throw new SubmissionError('ERR_DUPLICATE_IPIP_ITEM');
+        seen.add(item.itemId);
+        if (!Number.isInteger(item.value) || item.value < 1 || item.value > 5) {
+            throw new SubmissionError('ERR_INVALID_LIKERT_VALUE');
         }
-        normalizedIcar.push({ itemId: item.itemId, selectedIndex: item.selectedIndex });
+        normalizedIpip.push({ itemId: item.itemId, value: item.value });
     }
     let smileAnswers = undefined;
     const rawSmile = payload.smileAnswers || payload.smile;
@@ -59,25 +70,15 @@ function validateSubmission(payload, bank) {
     }
     return {
         sessionId: payload.sessionId,
-        icar: normalizedIcar,
+        ipip: normalizedIpip,
         ...(smileAnswers !== undefined ? { smileAnswers } : {}),
     };
 }
-function processSubmission(submission, sessionKeys) {
-    if (submission.answers.length !== sessionKeys.length) {
-        throw new SubmissionError("ERR_LENGTH_MISMATCH");
+/** Score a validated submission's IPIP stage. */
+function processSubmission(submission, ipipBank) {
+    if (submission.answers.length !== ipipBank.items.length) {
+        throw new SubmissionError('ERR_LENGTH_MISMATCH');
     }
-    const responseVector = [];
-    const irtParams = [];
-    for (const sessionKey of sessionKeys) {
-        const submittedAnswer = submission.answers.find(a => a.itemId === sessionKey.itemId);
-        if (!submittedAnswer) {
-            throw new SubmissionError(`ERR_MISSING_ANSWER`);
-        }
-        const isCorrect = submittedAnswer.selectedIndex === sessionKey.correctIndex ? 1 : 0;
-        responseVector.push(isCorrect);
-        irtParams.push(sessionKey.irt);
-    }
-    return (0, psychometrics_1.evaluateCandidate)(responseVector, irtParams);
+    return (0, psychometrics_1.scoreIpip)(submission.answers, ipipBank);
 }
 //# sourceMappingURL=submission.js.map

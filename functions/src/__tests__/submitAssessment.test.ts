@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { bank } from '../data/presift-bank';
-import { resolveSession, buildSessionKeys } from '../session';
+import { resolveSession } from '../session';
 
 const {
   sessionGetMock,
@@ -60,20 +60,19 @@ vi.mock('../mailer', async () => {
 
 import { submitAssessment } from '../index';
 
-const ICAR_IDS = bank.cognitive.items.map((i) => i.id);
+const ICAR_IDS = bank.ipip.items.map((i) => i.id);
 
 const validPayload = () => ({
   sessionId: 'sess_notify_123',
-  icar: ICAR_IDS.map((itemId, i) => ({ itemId, selectedIndex: i % 4 })),
+  ipip: ICAR_IDS.map((itemId, i) => ({ itemId, value: (i % 5) + 1 })),
 });
 
 describe('submitAssessment logic and recruiter completion notification', () => {
-  let validKeys: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    const session = resolveSession('cand_notify_1', bank, () => 0);
-    validKeys = buildSessionKeys(session, bank, () => 0);
+    const session = resolveSession('cand_notify_1', bank);
+    vi.clearAllMocks();
     candidateSetMock.mockResolvedValue(undefined);
     sessionDeleteMock.mockResolvedValue(undefined);
     sendMailMock.mockResolvedValue({ status: 'sent', messageId: 'msg_1' });
@@ -90,7 +89,6 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: [],
       }),
@@ -140,7 +138,6 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: [],
       }),
@@ -183,7 +180,6 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: [],
       }),
@@ -217,7 +213,7 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     );
   });
 
-  it('appends implausible-speed integrityEvent when duration < 90s without altering fitBadge or blocking submission (W9)', async () => {
+  it('appends implausible-speed integrityEvent when duration < 90s without inventing a fit badge or blocking submission (W9)', async () => {
     // Arrange
     const assessmentId = 'cand_fast_17s';
     const now = Date.now();
@@ -225,7 +221,6 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId,
         integrityEvents: existingEvents,
         createdAt: { toMillis: () => now - 17_000 },
@@ -250,7 +245,9 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     expect(res.success).toBe(true);
     expect(candidateSetMock).toHaveBeenCalled();
     const writtenPayload = candidateSetMock.mock.calls[0][0];
-    expect(['🔴 Low Fit', '🟡 Conditional Fit', '🟢 Strong Fit']).toContain(writtenPayload.fitBadge);
+    // No fit badge any more: the IPIP-EI is a profile, so the field is null.
+    expect(writtenPayload.fitBadge).toBeNull();
+    expect(writtenPayload.scoreResult.ipip.facets.PROS.mean).toBeGreaterThanOrEqual(1);
     expect(writtenPayload.duration).toBeGreaterThanOrEqual(16);
     expect(writtenPayload.duration).toBeLessThan(90);
     expect(writtenPayload.integrityEvents).toHaveLength(2);
@@ -271,7 +268,6 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId: 'cand_89s',
         integrityEvents: [],
         createdAt: { toMillis: () => now - 89_000 },
@@ -301,7 +297,6 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId: 'cand_90s',
         integrityEvents: [],
         createdAt: { toMillis: () => now2 - 90_000 },
@@ -327,7 +322,6 @@ describe('submitAssessment logic and recruiter completion notification', () => {
     sessionGetMock.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        keys: validKeys,
         assessmentId: 'cand_no_created_at',
         integrityEvents: null,
       }),
