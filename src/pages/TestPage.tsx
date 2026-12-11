@@ -288,8 +288,11 @@ export const TestPage = () => {
         purpose: screenPurpose,
         candidate_id: assessmentId,
       });
-      localStorage.setItem(`assessment_${assessmentId}_submittedResult`, JSON.stringify(resData?.scoreResult ?? null));
+      // clearLocalStorage() removes every assessment_<id>_* key, so write the
+      // result AFTER the clear or the candidate's own results page would find
+      // nothing to show.
       clearLocalStorage();
+      localStorage.setItem(`assessment_${assessmentId}_submittedResult`, JSON.stringify(resData?.scoreResult ?? null));
       navigate(`/thank-you?lang=${langParam}&c=${assessmentId}`);
     } catch (err: any) {
       isSubmitting.current = false;

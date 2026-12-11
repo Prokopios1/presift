@@ -12,28 +12,11 @@ import { db, functions } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { type TFn } from '@/lib/fitBadge';
+import { IPIP_FACETS, facetBand } from '@/lib/ipip';
+import { ResultSummary } from '@/components/ResultSummary';
 
 // ── Interpretation helpers ───────────────────────────────────────────────────
 
-
-/** IPIP-EI facets, in reporting order. EBDM has no better/worse direction. */
-export const IPIP_FACETS: { code: string; el: string; en: string; directional: boolean }[] = [
-  { code: 'PROS', el: 'Προσοχή στα συναισθήματα', en: 'Attending to emotions', directional: true },
-  { code: 'CARE', el: 'Ενδιαφέρον για τους άλλους', en: 'Concern for others', directional: true },
-  { code: 'JOY', el: 'Χαρά των άλλων', en: 'Others\' joy', directional: true },
-  { code: 'DIST', el: 'Αναστάτωση από τους άλλους', en: 'Distress at others\' misfortune', directional: true },
-  { code: 'POSEX', el: 'Θετική έκφραση', en: 'Positive expressivity', directional: true },
-  { code: 'NEGEX', el: 'Αρνητική έκφραση', en: 'Negative expressivity', directional: true },
-  { code: 'EBDM', el: 'Αποφάσεις με συναίσθημα', en: 'Emotion-based decisions', directional: false },
-];
-
-/** Plain band word for a facet mean on the 1-5 scale. Deliberately not a percentile. */
-function facetBand(mean: number, t: TFn): string {
-  if (mean >= 4.2) return t('candidate_detail.facet.high', 'High');
-  if (mean >= 3.2) return t('candidate_detail.facet.mid', 'Middle');
-  if (mean >= 2.2) return t('candidate_detail.facet.lowmid', 'Low-middle');
-  return t('candidate_detail.facet.low', 'Low');
-}
 
 // ── Component ────────────────────────────────────────────────────────────────
 
@@ -192,17 +175,17 @@ export const CandidateDetailPage = () => {
                 <p className="text-xs text-slate-500 mt-0.5">{t("candidate_detail.profile_desc", "A self-report profile, not a percentile and not a verdict. No Greek norms exist for this form.")}</p>
               </CardContent>
             </Card>
-            {typeof smileAccuracy === 'number' && (
-              <Card>
-                <CardHeader><CardTitle className="text-sm text-slate-500">{t("candidate_detail.smile_perception", "Smile perception")}</CardTitle></CardHeader>
-                <CardContent>
-                  <p className="text-3xl font-bold">{Math.round(smileAccuracy * 100)}<span className="text-sm font-normal text-slate-500">%</span></p>
-                  <p className="text-sm font-semibold mt-1">{t("candidate_detail.smile_accuracy_label", "Real vs posed clips answered correctly")}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{t("candidate_detail.smile_accuracy_desc", "Chance is 50%. A 20-clip result carries about ±14 points of uncertainty.")}</p>
-                </CardContent>
-              </Card>
-            )}
           </div>
+
+          {/* Expression reading: the four counts, sensitivity and the clip strip */}
+          {selectedCandidate.scoreResult?.smile && (
+            <ResultSummary
+              variant="recruiter"
+              smile={selectedCandidate.scoreResult.smile}
+              facets={IPIP_FACETS}
+              band={(m: number) => facetBand(m, t)}
+            />
+          )}
 
           {/* Benchmark Manager Rating Card if purpose is benchmark */}
           {selectedCandidate.purpose === 'benchmark' && typeof selectedCandidate.performanceRating === 'number' && (

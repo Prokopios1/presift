@@ -6,6 +6,8 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { functions } from '@/lib/firebase';
 import { useI18n } from '@/contexts/I18nContext';
+import { ResultSummary } from '@/components/ResultSummary';
+import { IPIP_FACETS, facetBand } from '@/lib/ipip';
 
 export const ThankYouPage = () => {
   const { t, setLanguage } = useI18n();
@@ -14,8 +16,22 @@ export const ThankYouPage = () => {
   const candidateId = searchParams.get('c');
 
   const [busy, setBusy] = useState<'download' | 'delete' | null>(null);
+  // The result the candidate just produced, written by TestPage before the
+  // redirect. Absent when someone opens /thank-you directly — the panel then
+  // simply does not render.
+  const [result, setResult] = useState<{ smile?: any; ipip?: any } | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!candidateId) return;
+    try {
+      const raw = localStorage.getItem(`assessment_${candidateId}_submittedResult`);
+      if (raw) setResult(JSON.parse(raw));
+    } catch {
+      setResult(null);
+    }
+  }, [candidateId]);
 
   useEffect(() => {
     // Render in the candidate's assessment language: ?lang= drives it when
@@ -82,6 +98,25 @@ export const ThankYouPage = () => {
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
               {t('thankyou.next', 'Your responses have been submitted. The recruiter will review your results and contact you if your profile matches the role.')}
             </p>
+
+            {result && (result.smile || result.ipip) && (
+              <div className="text-left pt-2">
+                <h2 className="text-lg font-semibold mb-2 text-center">
+                  {t('results.candidate_heading', 'Your results')}
+                </h2>
+                <p className="text-xs text-slate-500 text-center mb-3">
+                  {t('results.candidate_sub', 'These are yours to keep. The recruiter sees the same numbers.')}
+                </p>
+                <ResultSummary
+                  variant="candidate"
+                  smile={result.smile}
+                  ipipFacets={result.ipip?.facets}
+                  directionalMean={result.ipip?.directionalMean}
+                  facets={IPIP_FACETS}
+                  band={(m: number) => facetBand(m, t)}
+                />
+              </div>
+            )}
 
             {candidateId && (
               <div className="pt-2 space-y-3">
