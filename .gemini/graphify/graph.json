@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generated_at": "2026-12-11T09:01:41.745257+00:00",
-    "node_count": 132,
-    "edge_count": 339,
+    "generated_at": "2026-12-11T11:16:12.922760+00:00",
+    "node_count": 138,
+    "edge_count": 353,
     "parse_failures": []
   },
   "nodes": [
@@ -189,13 +189,13 @@
     {
       "id": "functions/src/__tests__/submission-identity.test.ts",
       "type": "module",
-      "loc": 186,
+      "loc": 217,
       "exports": []
     },
     {
       "id": "functions/src/__tests__/submission-integration.test.ts",
       "type": "module",
-      "loc": 203,
+      "loc": 204,
       "exports": []
     },
     {
@@ -213,7 +213,7 @@
     {
       "id": "functions/src/__tests__/submitAssessment.test.ts",
       "type": "module",
-      "loc": 344,
+      "loc": 345,
       "exports": []
     },
     {
@@ -245,7 +245,7 @@
     {
       "id": "functions/src/index.ts",
       "type": "function",
-      "loc": 1438,
+      "loc": 1566,
       "exports": [
         "*",
         "adjustClientCredits",
@@ -261,6 +261,7 @@
         "generateB2BInvoice",
         "getCandidateSelf",
         "getCandidateStatus",
+        "getReferenceMeans",
         "integrity",
         "registerRecruiter",
         "startSession",
@@ -579,19 +580,31 @@
     {
       "id": "src/__tests__/TestPage.test.tsx",
       "type": "module",
-      "loc": 258,
+      "loc": 277,
       "exports": []
     },
     {
       "id": "src/__tests__/ThankYouPage.test.tsx",
       "type": "module",
-      "loc": 160,
+      "loc": 230,
       "exports": []
     },
     {
       "id": "src/__tests__/ThemeToggleOverlay.test.tsx",
       "type": "module",
       "loc": 228,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/referenceMeans.test.tsx",
+      "type": "module",
+      "loc": 44,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/results.test.tsx",
+      "type": "module",
+      "loc": 191,
       "exports": []
     },
     {
@@ -636,6 +649,15 @@
       "loc": 31,
       "exports": [
         "LanguageSwitcher"
+      ]
+    },
+    {
+      "id": "src/components/ResultSummary.tsx",
+      "type": "component",
+      "loc": 216,
+      "exports": [
+        "FacetMeta",
+        "ResultSummary"
       ]
     },
     {
@@ -881,6 +903,15 @@
       ]
     },
     {
+      "id": "src/lib/ipip.ts",
+      "type": "module",
+      "loc": 20,
+      "exports": [
+        "IPIP_FACETS",
+        "facetBand"
+      ]
+    },
+    {
       "id": "src/lib/psychometrics.ts",
       "type": "module",
       "loc": 66,
@@ -888,6 +919,32 @@
         "BenchmarkPair",
         "calculatePearsonCorrelation",
         "getCorrelationDescriptor"
+      ]
+    },
+    {
+      "id": "src/lib/referenceMeans.ts",
+      "type": "module",
+      "loc": 25,
+      "exports": [
+        "FACET_REFERENCE",
+        "SMILE_REFERENCE",
+        "facetReference",
+        "smileReferencePercent"
+      ]
+    },
+    {
+      "id": "src/lib/results.ts",
+      "type": "module",
+      "loc": 149,
+      "exports": [
+        "HitMiss",
+        "StoredSmileAnswer",
+        "StoredSmileResult",
+        "hitMiss",
+        "probit",
+        "sensitivity",
+        "sensitivityBand",
+        "wilsonPercent"
       ]
     },
     {
@@ -901,13 +958,13 @@
     {
       "id": "src/locales/en.json",
       "type": "module",
-      "loc": 571,
+      "loc": 607,
       "exports": []
     },
     {
       "id": "src/locales/gr.json",
       "type": "module",
-      "loc": 571,
+      "loc": 607,
       "exports": []
     },
     {
@@ -936,10 +993,9 @@
     {
       "id": "src/pages/CandidateDetailPage.tsx",
       "type": "page",
-      "loc": 346,
+      "loc": 331,
       "exports": [
-        "CandidateDetailPage",
-        "IPIP_FACETS"
+        "CandidateDetailPage"
       ]
     },
     {
@@ -1020,7 +1076,7 @@
     {
       "id": "src/pages/TestPage.tsx",
       "type": "page",
-      "loc": 704,
+      "loc": 743,
       "exports": [
         "TestPage"
       ]
@@ -1028,7 +1084,7 @@
     {
       "id": "src/pages/ThankYouPage.tsx",
       "type": "page",
-      "loc": 121,
+      "loc": 165,
       "exports": [
         "ThankYouPage"
       ]
@@ -1042,7 +1098,7 @@
     {
       "id": "src/pages/__tests__/W6W8Pages.test.tsx",
       "type": "module",
-      "loc": 398,
+      "loc": 400,
       "exports": []
     },
     {
@@ -1755,6 +1811,31 @@
       "kind": "imports"
     },
     {
+      "source": "src/__tests__/referenceMeans.test.tsx",
+      "target": "src/lib/referenceMeans.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/results.test.tsx",
+      "target": "src/components/ResultSummary.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/results.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/results.test.tsx",
+      "target": "src/lib/ipip.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/results.test.tsx",
+      "target": "src/lib/results.ts",
+      "kind": "imports"
+    },
+    {
       "source": "src/components/AppSidebar.tsx",
       "target": "src/components/LanguageSwitcher.tsx",
       "kind": "imports"
@@ -1827,6 +1908,26 @@
     {
       "source": "src/components/LanguageSwitcher.tsx",
       "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ResultSummary.tsx",
+      "target": "src/components/ui/card.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ResultSummary.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ResultSummary.tsx",
+      "target": "src/lib/referenceMeans.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/components/ResultSummary.tsx",
+      "target": "src/lib/results.ts",
       "kind": "imports"
     },
     {
@@ -1932,6 +2033,11 @@
     {
       "source": "src/lib/i18n.ts",
       "target": "src/locales/gr.json",
+      "kind": "imports"
+    },
+    {
+      "source": "src/lib/ipip.ts",
+      "target": "src/lib/fitBadge.ts",
       "kind": "imports"
     },
     {
@@ -2156,6 +2262,11 @@
     },
     {
       "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/components/ResultSummary.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
       "target": "src/components/ThemeToggle.tsx",
       "kind": "imports"
     },
@@ -2192,6 +2303,11 @@
     {
       "source": "src/pages/CandidateDetailPage.tsx",
       "target": "src/lib/fitBadge.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/lib/ipip.ts",
       "kind": "imports"
     },
     {
@@ -2676,6 +2792,11 @@
     },
     {
       "source": "src/pages/ThankYouPage.tsx",
+      "target": "src/components/ResultSummary.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ThankYouPage.tsx",
       "target": "src/components/ui/button.tsx",
       "kind": "imports"
     },
@@ -2692,6 +2813,11 @@
     {
       "source": "src/pages/ThankYouPage.tsx",
       "target": "src/lib/firebase.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/ThankYouPage.tsx",
+      "target": "src/lib/ipip.ts",
       "kind": "imports"
     },
     {

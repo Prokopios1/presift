@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useI18n } from '@/contexts/I18nContext';
+import { FACET_REFERENCE, SMILE_REFERENCE, facetReference, smileReferencePercent } from '@/lib/referenceMeans';
 import { hitMiss, sensitivity, sensitivityBand, wilsonPercent, type StoredSmileResult } from '@/lib/results';
 
 /**
@@ -24,20 +25,9 @@ export interface FacetMeta {
   directional: boolean;
 }
 
-export interface ReferenceMeans {
-  /** Facet code -> mean of the reference group, on the same 1-5 scale. */
-  means: Record<string, number>;
-  /** Reference mean of smile accuracy, 0-1, when the group has any. */
-  smileMean?: number | null;
-  /** How many completed assessments the mean came from. */
-  n: number;
-  /** Which group this is, in words, for the footnote. */
-  label: string;
-}
-
 interface Props {
   variant: 'candidate' | 'recruiter';
-  reference?: ReferenceMeans | null;
+  sex?: 'male' | 'female' | null;
   smile?: StoredSmileResult | null;
   ipipFacets?: Record<string, { mean: number | null }> | null;
   directionalMean?: number | null;
@@ -45,8 +35,8 @@ interface Props {
   band: (mean: number) => string;
 }
 
-export const ResultSummary = ({ variant, reference, smile, ipipFacets, directionalMean, facets, band }: Props) => {
-  const { t } = useI18n();
+export const ResultSummary = ({ variant, sex = null, smile, ipipFacets, directionalMean, facets, band }: Props) => {
+  const { t, language } = useI18n();
   const table = hitMiss(smile);
   const sens = sensitivity(table);
   const accuracy = typeof smile?.accuracy === 'number' ? smile.accuracy : null;
@@ -105,13 +95,12 @@ export const ResultSummary = ({ variant, reference, smile, ipipFacets, direction
               </div>
             )}
 
-            {reference && typeof reference.smileMean === 'number' && (
-              <p className="text-xs text-slate-500">
-                {t('results.smile_sample_mean', 'Reference group mean: {v}% (n={n}).')
-                  .replace('{v}', String(Math.round((reference.smileMean ?? 0) * 100)))
-                  .replace('{n}', String(reference.n))}
-              </p>
-            )}
+            <p className="text-xs text-slate-500">
+              {t('results.smile_reference', 'Reference mean: {hits}/{outOf} ({pct} %).')
+                .replace('{hits}', String(SMILE_REFERENCE.hits))
+                .replace('{outOf}', String(SMILE_REFERENCE.outOf))
+                .replace('{pct}', String(smileReferencePercent()))}
+            </p>
 
             {sens && (
               <p className="text-xs text-slate-500">
@@ -169,6 +158,7 @@ export const ResultSummary = ({ variant, reference, smile, ipipFacets, direction
             {facets.map((facet) => {
               const mean = ipipFacets[facet.code]?.mean;
               const value = typeof mean === 'number' ? mean : null;
+              const refMean = facetReference(sex, facet.code);
               return (
                 <div key={facet.code} className="flex items-center gap-2 text-sm">
                   <span className="w-56 shrink-0 truncate">{t(`candidate_detail.facet.${facet.code}`, facet.en)}</span>
@@ -177,12 +167,13 @@ export const ResultSummary = ({ variant, reference, smile, ipipFacets, direction
                       className={`h-full rounded ${facet.directional ? 'bg-blue-500' : 'bg-slate-400'}`}
                       style={{ width: value !== null ? `${((value - 1) / 4) * 100}%` : '0%' }}
                     />
-                    {typeof reference?.means?.[facet.code] === 'number' && (
+                    {typeof refMean === 'number' && (
                       <span
-                        title={`${t('results.sample_marker', 'Sample mean')}: ${reference!.means[facet.code].toFixed(1)}`}
+                        data-testid={`reference-tick-${facet.code}`}
+                        title={`${t('results.sample_marker', 'Sample mean')}: ${refMean.toFixed(1)}`}
                         className="absolute -top-1 h-4.5 w-0.5 bg-rose-500"
                         style={{
-                          left: `${((Number(reference!.means[facet.code]) - 1) / 4) * 100}%`,
+                          left: `${((refMean - 1) / 4) * 100}%`,
                           height: '1.05rem',
                           marginTop: '-0.15rem',
                         }}
@@ -194,29 +185,25 @@ export const ResultSummary = ({ variant, reference, smile, ipipFacets, direction
                 </div>
               );
             })}
-            {reference && (
-              <p className="text-xs text-slate-500 pt-1">
-                {Object.keys(reference.means).length > 0
-                  ? t('results.sample_identity', 'Red line = reference mean. Group: {label} — {n} completed assessments.')
-                      .replace('{label}', reference.label)
-                      .replace('{n}', String(reference.n))
-                  : t('results.sample_insufficient', 'Group: {label} — n={n}. Ten completed assessments are needed before a mean is drawn.')
-                      .replace('{label}', reference.label)
-                      .replace('{n}', String(reference.n))}
-              </p>
-            )}
             <p className="text-xs text-slate-500 pt-1">
-              {t('results.no_norms', 'No Greek population norms exist for this form, so these are raw means, not percentiles. EBDM has no better or worse direction.')}
+              {t('results.reference_note', 'The red line is the mean for men/women of an English-speaking sample{prov}.').replace(
+                '{prov}',
+                FACET_REFERENCE.provisional
+                  ? language === 'gr'
+                    ? ' (προσωρινές τιμές)'
+                    : ' (provisional values)'
+                  : ''
+              )}
             </p>
           </CardContent>
         </Card>
       )}
 
-      <p className="text-xs text-slate-500">
-        {variant === 'candidate'
-          ? t('results.candidate_caveat', 'These are descriptions, not a verdict. Twenty clips carry about ±14 points of uncertainty, so a small difference between people is not meaningful.')
-          : t('results.recruiter_caveat', 'Use this as an interview probe, not a ranking. Twenty clips carry about ±14 points of uncertainty; compare within the candidate, not against an invented norm.')}
-      </p>
+      {variant === 'recruiter' && (
+        <p className="text-xs text-slate-500">
+          {t('results.recruiter_caveat', 'Use this as an interview probe, not a ranking. Twenty clips carry about ±14 points of uncertainty; compare within the candidate, not against an invented norm.')}
+        </p>
+      )}
     </div>
   );
 };

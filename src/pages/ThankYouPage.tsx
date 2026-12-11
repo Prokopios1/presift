@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { httpsCallable } from 'firebase/functions';
+import { toPng } from 'html-to-image';
 import { Download, Trash2, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -8,8 +9,6 @@ import { functions } from '@/lib/firebase';
 import { useI18n } from '@/contexts/I18nContext';
 import { ResultSummary } from '@/components/ResultSummary';
 import { IPIP_FACETS, facetBand } from '@/lib/ipip';
-import { buildReference, type RawReference } from '@/lib/reference';
-import type { ReferenceMeans } from '@/components/ResultSummary';
 
 export const ThankYouPage = () => {
   const { t, setLanguage } = useI18n();
@@ -22,9 +21,10 @@ export const ThankYouPage = () => {
   // redirect. Absent when someone opens /thank-you directly — the panel then
   // simply does not render.
   const [result, setResult] = useState<{ smile?: any; ipip?: any } | null>(null);
-  const [reference, setReference] = useState<ReferenceMeans | null>(null);
+  const [sex, setSex] = useState<'male' | 'female' | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!candidateId) return;
@@ -34,26 +34,9 @@ export const ThankYouPage = () => {
     } catch {
       setResult(null);
     }
+    const declared = localStorage.getItem(`assessment_${candidateId}_gender`);
+    setSex(declared === 'male' || declared === 'female' ? declared : null);
   }, [candidateId]);
-
-  // Reference means: the completed assessments of the same recruiter account,
-  // split by the sex the candidate declared. Aggregates only.
-  useEffect(() => {
-    if (!candidateId) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await httpsCallable(functions, 'getReferenceMeans')({ candidateId });
-        if (cancelled) return;
-        const declared = localStorage.getItem(`assessment_${candidateId}_gender`);
-        const sex = declared === 'male' || declared === 'female' ? declared : null;
-        setReference(buildReference(res.data as RawReference, sex, t));
-      } catch {
-        if (!cancelled) setReference(null);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [candidateId, t]);
 
   useEffect(() => {
     // Render in the candidate's assessment language: ?lang= drives it when
@@ -65,22 +48,25 @@ export const ThankYouPage = () => {
 
   const handleDownload = async () => {
     if (!candidateId) return;
+    const node = resultsRef.current;
+    if (!node) {
+      setError(t('thankyou.image_error', 'Could not create the image. Please try again.'));
+      return;
+    }
     setBusy('download');
     setError(null);
     try {
-      const res = await httpsCallable(functions, 'getCandidateSelf')({ candidateId });
-      const data = res.data as Record<string, unknown>;
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+      const dataUrl = await toPng(node, { pixelRatio: 2, backgroundColor: '#ffffff' });
+      const now = new Date();
+      const yyyymmdd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `candidate_data_${candidateId}.json`;
+      a.href = dataUrl;
+      a.download = `presift_${candidateId}_${yyyymmdd}.png`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
     } catch {
-      setError(t('thankyou.action_error', 'Something went wrong. Please try again.'));
+      setError(t('thankyou.image_error', 'Could not create the image. Please try again.'));
     } finally {
       setBusy(null);
     }
@@ -122,7 +108,7 @@ export const ThankYouPage = () => {
             </p>
 
             {result && (result.smile || result.ipip) && (
-              <div className="text-left pt-2">
+              <div ref={resultsRef} className="text-left pt-2">
                 <h2 className="text-lg font-semibold mb-2 text-center">
                   {t('results.candidate_heading', 'Your results')}
                 </h2>
@@ -131,7 +117,7 @@ export const ThankYouPage = () => {
                 </p>
                 <ResultSummary
                   variant="candidate"
-                  reference={reference}
+                  sex={sex}
                   smile={result.smile}
                   ipipFacets={result.ipip?.facets}
                   directionalMean={result.ipip?.directionalMean}
@@ -146,7 +132,7 @@ export const ThankYouPage = () => {
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Button variant="outline" onClick={handleDownload} disabled={!!busy || deleted}>
                     {busy === 'download' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-                    {t('thankyou.download_data', 'Download my data')}
+                    {t('thankyou.download_image', 'Download as image')}
                   </Button>
                   <Button variant="destructive" onClick={handleDelete} disabled={!!busy || deleted}>
                     {busy === 'delete' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Trash2 className="w-4 h-4 mr-2" />}

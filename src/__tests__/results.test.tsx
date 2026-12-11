@@ -1,4 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { I18nProvider } from '@/contexts/I18nContext';
+import { ResultSummary } from '@/components/ResultSummary';
+import { IPIP_FACETS, facetBand } from '@/lib/ipip';
 import { hitMiss, sensitivity, wilsonPercent, probit } from '@/lib/results';
 
 const answer = (perceived: 'genuine' | 'fake', correct: boolean) => ({
@@ -102,5 +106,86 @@ describe('probit', () => {
     expect(probit(0.5)).toBeCloseTo(0, 6);
     expect(probit(0.975)).toBeCloseTo(1.96, 2);
     expect(probit(0.025)).toBeCloseTo(-1.96, 2);
+  });
+});
+
+const sampleFacets = Object.fromEntries(IPIP_FACETS.map((f) => [f.code, { mean: 3.5 }]));
+const sampleSmile = {
+  accuracy: 0.75,
+  score: 15,
+  answeredCount: 20,
+  answers: [
+    ...Array.from({ length: 8 }, () => answer('genuine', true)),
+    ...Array.from({ length: 2 }, () => answer('genuine', false)),
+    ...Array.from({ length: 7 }, () => answer('fake', true)),
+    ...Array.from({ length: 3 }, () => answer('fake', false)),
+  ],
+};
+
+describe('ResultSummary reference markers and copy', () => {
+  it('draws 7 ticks for a male candidate, 7 for a female candidate with different positions, and 0 when sex is null', () => {
+    // Arrange
+    const renderPanel = (sex: 'male' | 'female' | null) =>
+      render(
+        <I18nProvider>
+          <ResultSummary
+            variant="candidate"
+            sex={sex}
+            smile={sampleSmile}
+            ipipFacets={sampleFacets}
+            directionalMean={3.5}
+            facets={IPIP_FACETS}
+            band={(m) => facetBand(m, (_k, d) => d ?? '')}
+          />
+        </I18nProvider>
+      );
+
+    // Act — male
+    const maleView = renderPanel('male');
+    const maleTicks = maleView.container.querySelectorAll('[data-testid^="reference-tick-"]');
+    const maleLefts = Array.from(maleTicks).map((el) => (el as HTMLElement).style.left);
+    maleView.unmount();
+
+    // Act — female
+    const femaleView = renderPanel('female');
+    const femaleTicks = femaleView.container.querySelectorAll('[data-testid^="reference-tick-"]');
+    const femaleLefts = Array.from(femaleTicks).map((el) => (el as HTMLElement).style.left);
+    femaleView.unmount();
+
+    // Act — null
+    const nullView = renderPanel(null);
+    const nullTicks = nullView.container.querySelectorAll('[data-testid^="reference-tick-"]');
+
+    // Assert
+    expect(maleTicks).toHaveLength(7);
+    expect(femaleTicks).toHaveLength(7);
+    expect(maleLefts).not.toEqual(femaleLefts);
+    expect(nullTicks).toHaveLength(0);
+  });
+
+  it('prints the fixed 12/20 (60 %) smile reference line, shows the reference note, and omits removed caveats', () => {
+    // Arrange & Act
+    render(
+      <I18nProvider>
+        <ResultSummary
+          variant="candidate"
+          sex="male"
+          smile={sampleSmile}
+          ipipFacets={sampleFacets}
+          directionalMean={3.5}
+          facets={IPIP_FACETS}
+          band={(m) => facetBand(m, (_k, d) => d ?? '')}
+        />
+      </I18nProvider>
+    );
+
+    // Assert
+    expect(screen.getByText('Reference mean: 12/20 (60 %).')).toBeTruthy();
+    expect(
+      screen.getByText('The red line is the mean for men/women of an English-speaking sample (provisional values).')
+    ).toBeTruthy();
+    expect(screen.queryByText(/Ten completed assessments are needed/i)).toBeNull();
+    expect(screen.queryByText(/No Greek population norms exist/i)).toBeNull();
+    expect(screen.queryByText(/These are descriptions, not a verdict/i)).toBeNull();
   });
 });

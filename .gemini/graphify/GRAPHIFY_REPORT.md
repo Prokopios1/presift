@@ -1,18 +1,18 @@
 # Graphify Report — b2b-assessment-engine
 
-- Total nodes: 132 (122 file nodes, 10 virtual target/collection nodes)
-- Total edges: 339
-- Commits indexed in CHANGELOG.jsonl: 84 (full per-commit graph reconstruction for all commits)
+- Total nodes: 138 (128 file nodes, 10 virtual target/collection nodes)
+- Total edges: 353
+- Commits indexed in CHANGELOG.jsonl: 92 (full per-commit graph reconstruction for all commits)
 
 ## Node Counts by Type
 
 | Type | Count |
 |---|---:|
 | `collection` | 8 |
-| `component` | 19 |
+| `component` | 20 |
 | `config` | 2 |
 | `function` | 10 |
-| `module` | 62 |
+| `module` | 67 |
 | `page` | 14 |
 | `page-html` | 4 |
 | `rules` | 1 |
@@ -23,7 +23,7 @@
 
 | Kind | Count |
 |---|---:|
-| `imports` | 295 |
+| `imports` | 309 |
 | `references-collection` | 42 |
 | `serves` | 2 |
 
@@ -31,7 +31,7 @@
 
 | Rank | File | Type | In | Out | Total |
 |---:|---|---|---:|---:|---:|
-| 1 | `src/contexts/I18nContext.tsx` | `module` | 32 | 1 | 33 |
+| 1 | `src/contexts/I18nContext.tsx` | `module` | 34 | 1 | 35 |
 | 2 | `src/pages/DashboardPage.tsx` | `page` | 5 | 21 | 26 |
 | 3 | `src/pages/AdminClientPage.tsx` | `page` | 3 | 21 | 24 |
 | 4 | `src/pages/AdminPage.tsx` | `page` | 5 | 19 | 24 |
