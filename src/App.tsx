@@ -20,6 +20,7 @@ import { CandidateDetailPage } from './pages/CandidateDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RecruiterGuidePage } from './pages/RecruiterGuidePage';
 import { ThankYouPage } from './pages/ThankYouPage';
+import { LegalPage } from './pages/LegalPage';
 const AdminGuard = ({ children }: { children: React.ReactNode }) => {
   const { t } = useI18n();
   const { role, loading } = useAuth();
@@ -70,6 +71,9 @@ function App() {
                 <Route path="/thank-you" element={<ThankYouPage />} />
                 {import.meta.env.MODE !== 'production' && <Route path="/demo" element={<DemoPage />} />}
                 <Route path="/pricing" element={<PaymentPage />} />
+                <Route path="/terms" element={<LegalPage kind="terms" />} />
+                <Route path="/privacy" element={<LegalPage kind="privacy" />} />
+                <Route path="/dpa" element={<LegalPage kind="dpa" />} />
               </Routes>
               <DevToolbar />
             </Router>

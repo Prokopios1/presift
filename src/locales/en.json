@@ -599,5 +599,9 @@
   "results.group_female": "Women",
   "results.group_all": "All candidates",
   "error.ERR_GENDER_REQUIRED": "Declare your sex before submitting the assessment.",
-  "results.scale_percent": "{p} %"
+  "results.scale_percent": "{p} %",
+  "legal.terms": "Terms",
+  "legal.privacy": "Privacy",
+  "legal.dpa": "DPA",
+  "legal.privacy_full": "Privacy policy"
 }

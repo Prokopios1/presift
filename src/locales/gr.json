@@ -599,5 +599,9 @@
   "results.group_female": "Γυναίκες",
   "results.group_all": "Όλοι οι υποψήφιοι",
   "error.ERR_GENDER_REQUIRED": "Δηλώστε φύλο για να υποβληθεί η αξιολόγηση.",
-  "results.scale_percent": "{p} %"
+  "results.scale_percent": "{p} %",
+  "legal.terms": "Όροι χρήσης",
+  "legal.privacy": "Απόρρητο",
+  "legal.dpa": "DPA",
+  "legal.privacy_full": "Πολιτική απορρήτου"
 }

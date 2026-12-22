@@ -466,7 +466,10 @@ export const TestPage = () => {
               <label htmlFor="terms" className="grid gap-1.5 leading-none cursor-pointer min-h-[44px] justify-center flex flex-col">
                 <span className="font-medium text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{t("test_page.gdpr_consent", "Mandatory GDPR Consent")}</span>
                 <p className="text-sm text-slate-500 leading-relaxed">
-                  {t("test_page.gdpr_consent_body", "I agree to the processing of my responses for psychological and perceptual assessment.")}
+                  {t("test_page.gdpr_consent_body", "I agree to the processing of my responses for psychological and perceptual assessment.")}{' '}
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="underline">
+                    {t("legal.privacy_full", "Πολιτική απορρήτου")}
+                  </a>
                 </p>
               </label>
             </div>
@@ -520,7 +523,10 @@ export const TestPage = () => {
               <label htmlFor="ipip-consent" className="grid gap-1.5 leading-none cursor-pointer min-h-[44px] justify-center flex flex-col">
                 <span className="font-medium text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">{t("test_page.gdpr_consent", "Mandatory GDPR Consent")}</span>
                 <p className="text-sm text-slate-500 leading-relaxed">
-                  {t("test_page.gdpr_consent_body", "I agree to the processing of my responses for psychological and perceptual assessment.")}
+                  {t("test_page.gdpr_consent_body", "I agree to the processing of my responses for psychological and perceptual assessment.")}{' '}
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="underline">
+                    {t("legal.privacy_full", "Πολιτική απορρήτου")}
+                  </a>
                 </p>
               </label>
             </div>

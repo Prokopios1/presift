@@ -47,7 +47,11 @@ describe('LandingPage', () => {
 
     // Secondary Benchmark Your Team CTA is removed; pilot note is plain non-clickable text
     expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    // one call to action plus the three legal links the footer now carries
+    expect(screen.getAllByRole('link')).toHaveLength(4);
+    ['/terms', '/privacy', '/dpa'].forEach((href) =>
+      expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === href)).toBe(true)
+    );
     const pilotNote = screen.getByText(/Try PreSift on 15 candidates — zero risk, no credit card required\./i);
     expect(pilotNote.tagName).toBe('P');
     expect(pilotNote.closest('a')).toBeNull();
@@ -80,7 +84,11 @@ describe('LandingPage', () => {
     const tryFreeLink = screen.getByRole('link', { name: /Try Free/i });
     expect(tryFreeLink.getAttribute('href')).toBe('/dashboard');
     expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    // one call to action plus the three legal links the footer now carries
+    expect(screen.getAllByRole('link')).toHaveLength(4);
+    ['/terms', '/privacy', '/dpa'].forEach((href) =>
+      expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === href)).toBe(true)
+    );
   });
 
   it('renders as standalone page with no nav and no theme toggle', () => {
