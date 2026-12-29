@@ -35,7 +35,13 @@ export const LandingPage = () => {
         {/* Hero Section */}
         <main className="max-w-6xl mx-auto px-6 py-20 md:py-28">
           <div className="max-w-3xl mx-auto text-center space-y-8">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1]">
+            <h1
+              className={
+                language === 'gr'
+                  ? 'text-4xl sm:text-5xl md:text-5xl font-extrabold tracking-tight leading-[1.1]'
+                  : 'text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1]'
+              }
+            >
               {t('landing.hero.title_start', 'People aren\'t lying about themselves — they\'re just often wrong about themselves. ')}
               {language !== 'gr' && (
                 <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">

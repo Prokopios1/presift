@@ -141,4 +141,49 @@ describe('LandingPage', () => {
     expect(normalizedText).toBe('Αξιολόγηση συναισθηματικής νοημοσύνης σε πραγματικό χρόνο.');
     expect(normalizedText).not.toContain('PreSift shows you the difference.');
   });
+
+  it('uses md:text-5xl for the Greek H1 and keeps md:text-6xl for English', () => {
+    // Arrange
+    const LanguageSetter = ({ lang }: { lang: 'gr' | 'en' }) => {
+      const { setLanguage } = useI18n();
+      useEffect(() => {
+        setLanguage(lang);
+      }, [lang, setLanguage]);
+      return null;
+    };
+
+    // Act
+    const { unmount } = render(
+      <TooltipProvider>
+        <I18nProvider>
+          <LanguageSetter lang="gr" />
+          <MemoryRouter>
+            <LandingPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </TooltipProvider>
+    );
+
+    // Assert
+    const grHeading = screen.getByRole('heading', { level: 1 });
+    expect(grHeading.classList.contains('md:text-5xl')).toBe(true);
+    expect(grHeading.classList.contains('md:text-6xl')).toBe(false);
+
+    unmount();
+
+    render(
+      <TooltipProvider>
+        <I18nProvider>
+          <LanguageSetter lang="en" />
+          <MemoryRouter>
+            <LandingPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </TooltipProvider>
+    );
+
+    const enHeading = screen.getByRole('heading', { level: 1 });
+    expect(enHeading.classList.contains('md:text-6xl')).toBe(true);
+    expect(enHeading.classList.contains('md:text-5xl')).toBe(false);
+  });
 });
