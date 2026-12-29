@@ -1,4 +1,5 @@
-import { I18nProvider } from '@/contexts/I18nContext';
+import { useEffect } from 'react';
+import { I18nProvider, useI18n } from '@/contexts/I18nContext';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -110,5 +111,34 @@ describe('LandingPage', () => {
     expect(fixedOverlay).toBeNull();
     expect(nav).toBeNull();
     expect(themeBtn).toBeNull();
+  });
+
+  it('renders only the Greek headline without the English highlight when language is gr', () => {
+    // Arrange
+    const LanguageSetter = () => {
+      const { setLanguage } = useI18n();
+      useEffect(() => {
+        setLanguage('gr');
+      }, [setLanguage]);
+      return null;
+    };
+
+    // Act
+    render(
+      <TooltipProvider>
+        <I18nProvider>
+          <LanguageSetter />
+          <MemoryRouter>
+            <LandingPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </TooltipProvider>
+    );
+
+    // Assert
+    const heading = screen.getByRole('heading', { level: 1 });
+    const normalizedText = (heading.textContent ?? '').trim().replace(/\s+/g, ' ');
+    expect(normalizedText).toBe('Αξιολόγηση συναισθηματικής νοημοσύνης σε πραγματικό χρόνο.');
+    expect(normalizedText).not.toContain('PreSift shows you the difference.');
   });
 });
