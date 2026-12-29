@@ -1,0 +1,200 @@
+{
+  "generated": "2026-12-29T14:05:19.489Z",
+  "base": "https://presift.web.app",
+  "budget": {
+    "_comment": "Smooth Gate contract for presift.web.app. Eight hard pass/fail rows. No aggregate score. Measured by scripts/smooth_gate.mjs at 1440x900 (desktop).",
+    "target": "https://presift.web.app",
+    "arrival": {
+      "ttfb_ms": 500,
+      "fcp_ms": 1500,
+      "lcp_ms": 1500
+    },
+    "main_thread": {
+      "max_long_task_ms": 200
+    },
+    "response": {
+      "click_next_paint_ms": 100
+    },
+    "stability": {
+      "cls_load": 0.1,
+      "cls_toggle": 0.01
+    },
+    "dead_clicks": {
+      "max_failed": 0
+    },
+    "silence": {
+      "console_errors": 0,
+      "failed_requests": 0,
+      "http_4xx_5xx": 0
+    },
+    "layout": {
+      "viewports": [
+        1440,
+        1280,
+        768,
+        390,
+        360
+      ],
+      "max_overflow_px": 0
+    },
+    "forms": {
+      "register_no_validate": true,
+      "min_inline_errors_on_empty_submit": 3,
+      "inputs_preserved": true,
+      "messages_in_app_language": true
+    }
+  },
+  "passed": 8,
+  "failed": 0,
+  "rows": [
+    {
+      "name": "arrival",
+      "status": "PASS",
+      "metrics": {
+        "ttfb_ms": 107,
+        "fcp_ms": 428,
+        "lcp_ms": 428
+      },
+      "budget": {
+        "ttfb_ms": 500,
+        "fcp_ms": 1500,
+        "lcp_ms": 1500
+      },
+      "note": "median of 3 loads; runs=[{\"ttfb\":238,\"fcp\":872,\"lcp\":872,\"longtask\":58},{\"ttfb\":82,\"fcp\":380,\"lcp\":380,\"longtask\":66},{\"ttfb\":107,\"fcp\":428,\"lcp\":428,\"longtask\":59}]"
+    },
+    {
+      "name": "main_thread",
+      "status": "PASS",
+      "metrics": {
+        "max_long_task_ms": 66
+      },
+      "budget": {
+        "max_long_task_ms": 200
+      },
+      "note": "longest task on load"
+    },
+    {
+      "name": "response",
+      "status": "PASS",
+      "metrics": {
+        "click_next_paint_ms": 12,
+        "samples": [
+          18,
+          12,
+          12
+        ]
+      },
+      "budget": {
+        "click_next_paint_ms": 100
+      },
+      "note": "language toggle click -> 2nd rAF"
+    },
+    {
+      "name": "stability",
+      "status": "PASS",
+      "metrics": {
+        "cls_load": 0,
+        "cls_toggle": 0
+      },
+      "budget": {
+        "cls_load": 0.1,
+        "cls_toggle": 0.01
+      },
+      "note": "all layout-shift entries, incl. shifts right after the user click"
+    },
+    {
+      "name": "dead_clicks",
+      "status": "PASS",
+      "metrics": {
+        "failed": 0,
+        "total": 12
+      },
+      "budget": {
+        "max_failed": 0
+      },
+      "note": "[\"gr BUTTON:ok (state)\",\"gr A:ok (url+state)\",\"gr A:ok (scrolled to a section that was not fully visible)\",\"gr A:ok (url+state)\",\"gr A:ok (url+state)\",\"gr A:ok (url+state)\",\"en BUTTON:ok (state)\",\"en A:ok (url+state)\",\"en A:ok (scrolled to a section that was not fully visible)\",\"en A:ok (url+state)\",\"en A:ok (url+state)\",\"en A:ok (url+state)\"]"
+    },
+    {
+      "name": "silence",
+      "status": "PASS",
+      "metrics": {
+        "console_errors": 0,
+        "failed_requests": 0,
+        "http_4xx_5xx": 0
+      },
+      "budget": {
+        "console_errors": 0,
+        "failed_requests": 0,
+        "http_4xx_5xx": 0
+      },
+      "note": "{\"errs\":[],\"failedReq\":[],\"badStatus\":[]}"
+    },
+    {
+      "name": "layout",
+      "status": "PASS",
+      "metrics": {
+        "max_overflow_px": 0,
+        "viewports": [
+          "1440/gr: 1425<=1440",
+          "1440/en: 1425<=1440",
+          "1280/gr: 1265<=1280",
+          "768/gr: 753<=768",
+          "390/gr: 375<=390",
+          "360/gr: 345<=360"
+        ]
+      },
+      "budget": {
+        "viewports": [
+          1440,
+          1280,
+          768,
+          390,
+          360
+        ],
+        "max_overflow_px": 0
+      },
+      "note": ""
+    },
+    {
+      "name": "forms",
+      "status": "PASS",
+      "metrics": {
+        "checks": [
+          {
+            "lang": "gr",
+            "noValidate": true,
+            "emptyErrs": 3,
+            "msgs": [
+              "Γράψτε μια έγκυρη διεύθυνση email, π.χ. όνομα@εταιρεία.gr.",
+              "Ο κωδικός χρειάζεται τουλάχιστον 6 χαρακτήρες."
+            ],
+            "preserved": true,
+            "langOk": true,
+            "ariaInvalid": 2,
+            "submitAttempts": 0
+          },
+          {
+            "lang": "en",
+            "noValidate": true,
+            "emptyErrs": 3,
+            "msgs": [
+              "Enter a valid email address, e.g. name@company.com.",
+              "The password needs at least 6 characters."
+            ],
+            "preserved": true,
+            "langOk": true,
+            "ariaInvalid": 2,
+            "submitAttempts": 0
+          }
+        ]
+      },
+      "budget": {
+        "register_no_validate": true,
+        "min_inline_errors_on_empty_submit": 3,
+        "inputs_preserved": true,
+        "messages_in_app_language": true
+      },
+      "note": "register page: empty submit, invalid email + short password, values kept, message language, no request on invalid submit"
+    }
+  ]
+}

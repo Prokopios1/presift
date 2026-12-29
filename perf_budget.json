@@ -1,0 +1,17 @@
+{
+  "_comment": "Smooth Gate contract for presift.web.app. Eight hard pass/fail rows. No aggregate score. Measured by scripts/smooth_gate.mjs at 1440x900 (desktop).",
+  "target": "https://presift.web.app",
+  "arrival": { "ttfb_ms": 500, "fcp_ms": 1500, "lcp_ms": 1500 },
+  "main_thread": { "max_long_task_ms": 200 },
+  "response": { "click_next_paint_ms": 100 },
+  "stability": { "cls_load": 0.1, "cls_toggle": 0.01 },
+  "dead_clicks": { "max_failed": 0 },
+  "silence": { "console_errors": 0, "failed_requests": 0, "http_4xx_5xx": 0 },
+  "layout": { "viewports": [1440, 1280, 768, 390, 360], "max_overflow_px": 0 },
+  "forms": {
+    "register_no_validate": true,
+    "min_inline_errors_on_empty_submit": 3,
+    "inputs_preserved": true,
+    "messages_in_app_language": true
+  }
+}
