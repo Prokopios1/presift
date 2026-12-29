@@ -48,9 +48,9 @@ describe('LandingPage', () => {
 
     // Secondary Benchmark Your Team CTA is removed; pilot note is plain non-clickable text
     expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
-    // one call to action plus the three legal links the footer now carries
-    expect(screen.getAllByRole('link')).toHaveLength(4);
-    ['/terms', '/privacy', '/dpa'].forEach((href) =>
+    // primary CTA, secondary #how-it-works link, plus the three legal links the footer carries
+    expect(screen.getAllByRole('link')).toHaveLength(5);
+    ['#how-it-works', '/terms', '/privacy', '/dpa'].forEach((href) =>
       expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === href)).toBe(true)
     );
     const pilotNote = screen.getByText(/Try PreSift on 15 candidates — zero risk, no credit card required\./i);
@@ -85,9 +85,9 @@ describe('LandingPage', () => {
     const tryFreeLink = screen.getByRole('link', { name: /Try Free/i });
     expect(tryFreeLink.getAttribute('href')).toBe('/dashboard');
     expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
-    // one call to action plus the three legal links the footer now carries
-    expect(screen.getAllByRole('link')).toHaveLength(4);
-    ['/terms', '/privacy', '/dpa'].forEach((href) =>
+    // primary CTA, secondary #how-it-works link, plus the three legal links the footer carries
+    expect(screen.getAllByRole('link')).toHaveLength(5);
+    ['#how-it-works', '/terms', '/privacy', '/dpa'].forEach((href) =>
       expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === href)).toBe(true)
     );
   });
@@ -185,5 +185,109 @@ describe('LandingPage', () => {
     const enHeading = screen.getByRole('heading', { level: 1 });
     expect(enHeading.classList.contains('md:text-6xl')).toBe(true);
     expect(enHeading.classList.contains('md:text-5xl')).toBe(false);
+  });
+
+  it('renders the secondary #how-it-works link in both gr and en', () => {
+    // Arrange
+    const LanguageSetter = ({ lang }: { lang: 'gr' | 'en' }) => {
+      const { setLanguage } = useI18n();
+      useEffect(() => {
+        setLanguage(lang);
+      }, [lang, setLanguage]);
+      return null;
+    };
+
+    // Act
+    const { unmount } = render(
+      <TooltipProvider>
+        <I18nProvider>
+          <LanguageSetter lang="gr" />
+          <MemoryRouter>
+            <LandingPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </TooltipProvider>
+    );
+
+    // Assert
+    const grSecondary = screen.getByRole('link', { name: 'Δείτε πώς λειτουργεί' });
+    expect(grSecondary.getAttribute('href')).toBe('#how-it-works');
+
+    unmount();
+
+    // Act
+    render(
+      <TooltipProvider>
+        <I18nProvider>
+          <LanguageSetter lang="en" />
+          <MemoryRouter>
+            <LandingPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </TooltipProvider>
+    );
+
+    // Assert
+    const enSecondary = screen.getByRole('link', { name: 'See how it works' });
+    expect(enSecondary.getAttribute('href')).toBe('#how-it-works');
+  });
+
+  it('renders section#how-it-works with the three step texts and removes the id from the hero body paragraph', () => {
+    // Arrange
+    const LanguageSetter = ({ lang }: { lang: 'gr' | 'en' }) => {
+      const { setLanguage } = useI18n();
+      useEffect(() => {
+        setLanguage(lang);
+      }, [lang, setLanguage]);
+      return null;
+    };
+
+    // Act
+    const { container, unmount } = render(
+      <TooltipProvider>
+        <I18nProvider>
+          <LanguageSetter lang="en" />
+          <MemoryRouter>
+            <LandingPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </TooltipProvider>
+    );
+
+    // Assert
+    const enSection = container.querySelector('section#how-it-works');
+    expect(enSection).not.toBeNull();
+    expect(enSection?.textContent).toContain('How it works');
+    expect(enSection?.textContent).toContain('The candidate answers 24 short self-assessment items — about 4 minutes.');
+    expect(enSection?.textContent).toContain('Then a short task: 20 clips, a real or a posed smile — about 3 minutes.');
+    expect(enSection?.textContent).toContain('The report shows the six directions and the clip score next to the reference line — and you download it as one PNG image.');
+
+    const heroBodyEn = screen.getByText(/Ask people to rate themselves/i);
+    expect(heroBodyEn.tagName).toBe('P');
+    expect(heroBodyEn.getAttribute('id')).toBeNull();
+    expect(container.querySelector('p#how-it-works')).toBeNull();
+
+    unmount();
+
+    // Act
+    const { container: grContainer } = render(
+      <TooltipProvider>
+        <I18nProvider>
+          <LanguageSetter lang="gr" />
+          <MemoryRouter>
+            <LandingPage />
+          </MemoryRouter>
+        </I18nProvider>
+      </TooltipProvider>
+    );
+
+    // Assert
+    const grSection = grContainer.querySelector('section#how-it-works');
+    expect(grSection).not.toBeNull();
+    expect(grSection?.textContent).toContain('Πώς λειτουργεί');
+    expect(grSection?.textContent).toContain('Ο υποψήφιος απαντά σε 24 σύντομες ερωτήσεις αυτοαξιολόγησης — περίπου 4 λεπτά.');
+    expect(grSection?.textContent).toContain('Ακολουθεί μια πρακτική άσκηση: 20 σύντομα κλιπ, πραγματικό ή προσποιητό χαμόγελο — περίπου 3 λεπτά.');
+    expect(grSection?.textContent).toContain('Η αναφορά δείχνει τις έξι κατευθύνσεις και το σκορ στα κλιπ, δίπλα στη γραμμή αναφοράς — και την κατεβάζετε ως εικόνα PNG.');
+    expect(grContainer.querySelector('p#how-it-works')).toBeNull();
   });
 });
