@@ -1,8 +1,8 @@
 # Graphify Report — b2b-assessment-engine
 
-- Total nodes: 138 (128 file nodes, 10 virtual target/collection nodes)
-- Total edges: 353
-- Commits indexed in CHANGELOG.jsonl: 93 (full per-commit graph reconstruction for all commits)
+- Total nodes: 141 (131 file nodes, 10 virtual target/collection nodes)
+- Total edges: 360
+- Commits indexed in CHANGELOG.jsonl: 103 (full per-commit graph reconstruction for all commits)
 
 ## Node Counts by Type
 
@@ -12,8 +12,8 @@
 | `component` | 20 |
 | `config` | 2 |
 | `function` | 10 |
-| `module` | 67 |
-| `page` | 14 |
+| `module` | 69 |
+| `page` | 15 |
 | `page-html` | 4 |
 | `rules` | 1 |
 | `script` | 10 |
@@ -23,7 +23,7 @@
 
 | Kind | Count |
 |---|---:|
-| `imports` | 309 |
+| `imports` | 316 |
 | `references-collection` | 42 |
 | `serves` | 2 |
 
@@ -31,13 +31,13 @@
 
 | Rank | File | Type | In | Out | Total |
 |---:|---|---|---:|---:|---:|
-| 1 | `src/contexts/I18nContext.tsx` | `module` | 34 | 1 | 35 |
+| 1 | `src/contexts/I18nContext.tsx` | `module` | 36 | 1 | 37 |
 | 2 | `src/pages/DashboardPage.tsx` | `page` | 5 | 21 | 26 |
 | 3 | `src/pages/AdminClientPage.tsx` | `page` | 3 | 21 | 24 |
 | 4 | `src/pages/AdminPage.tsx` | `page` | 5 | 19 | 24 |
 | 5 | `functions/src/index.ts` | `function` | 10 | 13 | 23 |
-| 6 | `src/components/ui/tooltip.tsx` | `component` | 22 | 1 | 23 |
-| 7 | `src/App.tsx` | `component` | 2 | 20 | 22 |
+| 6 | `src/App.tsx` | `component` | 2 | 21 | 23 |
+| 7 | `src/components/ui/tooltip.tsx` | `component` | 22 | 1 | 23 |
 | 8 | `src/components/ui/button.tsx` | `component` | 17 | 1 | 18 |
 | 9 | `src/pages/PaymentPage.tsx` | `page` | 4 | 12 | 16 |
 | 10 | `src/pages/ProfilePage.tsx` | `page` | 1 | 15 | 16 |

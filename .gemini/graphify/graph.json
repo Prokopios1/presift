@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generated_at": "2026-12-11T11:19:46.498451+00:00",
-    "node_count": 138,
-    "edge_count": 353,
+    "generated_at": "2026-12-29T12:59:46.111856+00:00",
+    "node_count": 141,
+    "edge_count": 360,
     "parse_failures": []
   },
   "nodes": [
@@ -512,7 +512,7 @@
     {
       "id": "src/App.tsx",
       "type": "component",
-      "loc": 83,
+      "loc": 87,
       "exports": [
         "default"
       ]
@@ -550,7 +550,7 @@
     {
       "id": "src/__tests__/LandingPage.test.tsx",
       "type": "module",
-      "loc": 106,
+      "loc": 114,
       "exports": []
     },
     {
@@ -596,15 +596,27 @@
       "exports": []
     },
     {
+      "id": "src/__tests__/legal_pages.test.tsx",
+      "type": "module",
+      "loc": 69,
+      "exports": []
+    },
+    {
       "id": "src/__tests__/referenceMeans.test.tsx",
       "type": "module",
-      "loc": 44,
+      "loc": 27,
+      "exports": []
+    },
+    {
+      "id": "src/__tests__/report_contract.test.tsx",
+      "type": "module",
+      "loc": 96,
       "exports": []
     },
     {
       "id": "src/__tests__/results.test.tsx",
       "type": "module",
-      "loc": 191,
+      "loc": 172,
       "exports": []
     },
     {
@@ -905,10 +917,9 @@
     {
       "id": "src/lib/ipip.ts",
       "type": "module",
-      "loc": 20,
+      "loc": 11,
       "exports": [
-        "IPIP_FACETS",
-        "facetBand"
+        "IPIP_FACETS"
       ]
     },
     {
@@ -924,11 +935,11 @@
     {
       "id": "src/lib/referenceMeans.ts",
       "type": "module",
-      "loc": 25,
+      "loc": 22,
       "exports": [
-        "FACET_REFERENCE",
+        "REFERENCE_SCORE",
         "SMILE_REFERENCE",
-        "facetReference",
+        "scalePercent",
         "smileReferencePercent"
       ]
     },
@@ -964,7 +975,7 @@
     {
       "id": "src/locales/gr.json",
       "type": "module",
-      "loc": 607,
+      "loc": 608,
       "exports": []
     },
     {
@@ -993,7 +1004,7 @@
     {
       "id": "src/pages/CandidateDetailPage.tsx",
       "type": "page",
-      "loc": 331,
+      "loc": 330,
       "exports": [
         "CandidateDetailPage"
       ]
@@ -1028,9 +1039,21 @@
     {
       "id": "src/pages/LandingPage.tsx",
       "type": "page",
-      "loc": 65,
+      "loc": 95,
       "exports": [
         "LandingPage"
+      ]
+    },
+    {
+      "id": "src/pages/LegalPage.tsx",
+      "type": "page",
+      "loc": 191,
+      "exports": [
+        "DpaPage",
+        "LegalKind",
+        "LegalPage",
+        "PrivacyPage",
+        "TermsPage"
       ]
     },
     {
@@ -1076,7 +1099,7 @@
     {
       "id": "src/pages/TestPage.tsx",
       "type": "page",
-      "loc": 743,
+      "loc": 749,
       "exports": [
         "TestPage"
       ]
@@ -1084,7 +1107,7 @@
     {
       "id": "src/pages/ThankYouPage.tsx",
       "type": "page",
-      "loc": 165,
+      "loc": 159,
       "exports": [
         "ThankYouPage"
       ]
@@ -1577,6 +1600,11 @@
     },
     {
       "source": "src/App.tsx",
+      "target": "src/pages/LegalPage.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/App.tsx",
       "target": "src/pages/LoginPage.tsx",
       "kind": "imports"
     },
@@ -1811,7 +1839,37 @@
       "kind": "imports"
     },
     {
+      "source": "src/__tests__/legal_pages.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/legal_pages.test.tsx",
+      "target": "src/pages/LegalPage.tsx",
+      "kind": "imports"
+    },
+    {
       "source": "src/__tests__/referenceMeans.test.tsx",
+      "target": "src/lib/referenceMeans.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/report_contract.test.tsx",
+      "target": "src/components/ResultSummary.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/report_contract.test.tsx",
+      "target": "src/contexts/I18nContext.tsx",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/report_contract.test.tsx",
+      "target": "src/lib/ipip.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/__tests__/report_contract.test.tsx",
       "target": "src/lib/referenceMeans.ts",
       "kind": "imports"
     },
@@ -2033,11 +2091,6 @@
     {
       "source": "src/lib/i18n.ts",
       "target": "src/locales/gr.json",
-      "kind": "imports"
-    },
-    {
-      "source": "src/lib/ipip.ts",
-      "target": "src/lib/fitBadge.ts",
       "kind": "imports"
     },
     {
@@ -2308,6 +2361,11 @@
     {
       "source": "src/pages/CandidateDetailPage.tsx",
       "target": "src/lib/ipip.ts",
+      "kind": "imports"
+    },
+    {
+      "source": "src/pages/CandidateDetailPage.tsx",
+      "target": "src/lib/referenceMeans.ts",
       "kind": "imports"
     },
     {
