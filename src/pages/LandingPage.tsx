@@ -35,12 +35,12 @@ export const LandingPage = () => {
         {/* Hero Section */}
         <main className="max-w-6xl mx-auto px-6 py-20 md:py-28 min-h-screen">
           <div className="max-w-3xl mx-auto text-center space-y-8">
-            <div className="md:min-h-[400px] md:flex md:items-center md:justify-center">
+            <div className="flex items-center justify-center min-h-[400px]">
               <h1
                 className={
                   language === 'gr'
-                    ? 'text-4xl sm:text-5xl md:text-5xl font-extrabold tracking-tight leading-[1.1] md:self-stretch md:flex md:flex-col md:justify-center'
-                    : 'text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] md:self-stretch md:flex md:flex-col md:justify-center'
+                    ? 'text-4xl sm:text-5xl md:text-5xl font-extrabold tracking-tight leading-[1.1] self-stretch flex flex-col justify-center'
+                    : 'text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] self-stretch flex flex-col justify-center'
                 }
               >
                 {t('landing.hero.title_start', 'People aren\'t lying about themselves — they\'re just often wrong about themselves. ')}
@@ -51,13 +51,13 @@ export const LandingPage = () => {
                 )}
               </h1>
             </div>
-            <div className="md:min-h-[100px] md:flex md:items-center md:justify-center">
-              <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed md:self-stretch md:flex md:flex-col md:justify-center">
+            <div className="flex items-center justify-center min-h-[180px] md:min-h-[100px]">
+              <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed self-stretch flex flex-col justify-center">
                 {t('landing.hero.subtitle', '10 minutes to measure IQ & EQ. Zero guesswork.')}
               </p>
             </div>
-            <div className="md:min-h-[150px] md:flex md:items-center">
-              <p className="text-base md:text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed md:self-stretch">
+            <div className="flex items-center min-h-[290px] md:min-h-[150px]">
+              <p className="text-base md:text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed self-stretch">
                 {language === 'gr' && bodyRest.length > 0 ? (
                   <>
                     {bodyBefore}
@@ -72,7 +72,7 @@ export const LandingPage = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
               <Link
                 to={isRegistered ? '/dashboard' : '/register'}
-                className="h-14 px-8 text-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 rounded-md flex items-center justify-center md:min-w-[222px]"
+                className="h-14 px-8 text-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 rounded-md flex items-center justify-center min-w-[222px]"
               >
                 {t('landing.cta.start', 'Try Free')}
               </Link>
