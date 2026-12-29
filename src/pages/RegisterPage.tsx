@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, functions } from '../lib/firebase';
@@ -13,6 +13,23 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { EVENT_REGISTER_COMPLETE, logEvent } from '@/lib/analytics';
 
 const EMAIL_FOR_SIGNIN_KEY = 'presift_email_for_signin';
+const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
+
+type ValidatedField = 'name' | 'email' | 'password';
+type FieldErrorKey =
+  | 'register.errors.name_required'
+  | 'register.errors.email_required'
+  | 'register.errors.email_invalid'
+  | 'register.errors.password_required'
+  | 'register.errors.password_short';
+
+const FIELD_ERROR_FALLBACKS: Record<FieldErrorKey, string> = {
+  'register.errors.name_required': 'Enter your full name.',
+  'register.errors.email_required': 'Enter your email address.',
+  'register.errors.email_invalid': 'Enter a valid email address, e.g. name@company.com.',
+  'register.errors.password_required': 'Enter a password.',
+  'register.errors.password_short': 'The password needs at least 6 characters.',
+};
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
@@ -24,13 +41,57 @@ export const RegisterPage = () => {
     companyName: '',
     jobTitle: ''
   });
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<ValidatedField, FieldErrorKey>>>({});
   const [loading, setLoading] = useState(false);
   const [linkLoading, setLinkLoading] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
+
+  const clearFieldError = (field: ValidatedField) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const nextFieldErrors: Partial<Record<ValidatedField, FieldErrorKey>> = {};
+    if (formData.name.trim().length === 0) {
+      nextFieldErrors.name = 'register.errors.name_required';
+    }
+    const trimmedEmail = formData.email.trim();
+    if (trimmedEmail.length === 0) {
+      nextFieldErrors.email = 'register.errors.email_required';
+    } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      nextFieldErrors.email = 'register.errors.email_invalid';
+    }
+    if (formData.password.length === 0) {
+      nextFieldErrors.password = 'register.errors.password_required';
+    } else if (formData.password.length < 6) {
+      nextFieldErrors.password = 'register.errors.password_short';
+    }
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
+      if (nextFieldErrors.name) {
+        nameInputRef.current?.focus();
+      } else if (nextFieldErrors.email) {
+        emailInputRef.current?.focus();
+      } else if (nextFieldErrors.password) {
+        passwordInputRef.current?.focus();
+      }
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
     setError(null);
     setLinkSent(false);
@@ -116,7 +177,7 @@ export const RegisterPage = () => {
             {t('register.description', 'Enter your details below to get started with PreSift.')}
           </CardDescription>
         </CardHeader>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <CardContent className="space-y-4">
             {error && (
               <div role="alert" className="p-3 bg-red-100 text-red-700 rounded-md text-sm">
@@ -134,14 +195,25 @@ export const RegisterPage = () => {
               <div className="relative">
                 <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <Input
+                  ref={nameInputRef}
                   id="name"
                   placeholder={t('register.name_placeholder', 'John Doe')}
                   required
+                  aria-invalid={fieldErrors.name ? 'true' : undefined}
+                  aria-describedby={fieldErrors.name ? 'name-error' : undefined}
                   className="pl-9"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => {
+                    clearFieldError('name');
+                    setFormData({ ...formData, name: e.target.value });
+                  }}
                 />
               </div>
+              {fieldErrors.name && (
+                <p id="name-error" role="alert" className="text-sm text-red-600">
+                  {t(fieldErrors.name, FIELD_ERROR_FALLBACKS[fieldErrors.name])}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -149,15 +221,26 @@ export const RegisterPage = () => {
               <div className="relative">
                 <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <Input
+                  ref={emailInputRef}
                   id="email"
                   type="email"
                   placeholder="m@example.com"
                   required
+                  aria-invalid={fieldErrors.email ? 'true' : undefined}
+                  aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                   className="pl-9"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) => {
+                    clearFieldError('email');
+                    setFormData({ ...formData, email: e.target.value });
+                  }}
                 />
               </div>
+              {fieldErrors.email && (
+                <p id="email-error" role="alert" className="text-sm text-red-600">
+                  {t(fieldErrors.email, FIELD_ERROR_FALLBACKS[fieldErrors.email])}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -165,14 +248,25 @@ export const RegisterPage = () => {
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <Input
+                  ref={passwordInputRef}
                   id="password"
                   type="password"
                   required
+                  aria-invalid={fieldErrors.password ? 'true' : undefined}
+                  aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                   className="pl-9"
                   value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  onChange={(e) => {
+                    clearFieldError('password');
+                    setFormData({ ...formData, password: e.target.value });
+                  }}
                 />
               </div>
+              {fieldErrors.password && (
+                <p id="password-error" role="alert" className="text-sm text-red-600">
+                  {t(fieldErrors.password, FIELD_ERROR_FALLBACKS[fieldErrors.password])}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">

@@ -1,4 +1,5 @@
-import { I18nProvider } from '@/contexts/I18nContext';
+import { useEffect } from 'react';
+import { I18nProvider, useI18n } from '@/contexts/I18nContext';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -31,14 +32,32 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: vi.fn(() => ({ user: { uid: localStorage.getItem('presift_uid') || null } }))
+  useAuth: vi.fn(() => ({ user: { uid: localStorage.getItem('presift_uid') || null } })),
 }));
 vi.mock('@/contexts/ImpersonationContext', () => ({
-  useImpersonation: vi.fn(() => ({ targetId: null, setTargetId: vi.fn() }))
+  useImpersonation: vi.fn(() => ({ targetId: null, setTargetId: vi.fn() })),
 }));
 
+const LanguageSetter = ({ lang }: { lang: 'gr' | 'en' }) => {
+  const { setLanguage } = useI18n();
+  useEffect(() => {
+    setLanguage(lang);
+  }, [lang, setLanguage]);
+  return null;
+};
+
+const renderRegisterPage = (lang?: 'gr' | 'en') =>
+  render(
+    <TooltipProvider>
+      <I18nProvider>
+        {lang ? <LanguageSetter lang={lang} /> : null}
+        <MemoryRouter>
+          <RegisterPage />
+        </MemoryRouter>
+      </I18nProvider>
+    </TooltipProvider>
+  );
 
 describe('RegisterPage', () => {
   beforeEach(() => {
@@ -50,14 +69,10 @@ describe('RegisterPage', () => {
   });
 
   it('renders all registration form fields and buttons', () => {
-    render(
-      <TooltipProvider>
-        <I18nProvider><MemoryRouter>
-          <RegisterPage />
-        </MemoryRouter></I18nProvider>
-      </TooltipProvider>
-    );
+    // Arrange & Act
+    renderRegisterPage();
 
+    // Assert
     expect(screen.getByText(/Create an account/i)).toBeTruthy();
     expect(screen.getByLabelText(/Full Name/i)).toBeTruthy();
     expect(screen.getByLabelText(/Work Email/i)).toBeTruthy();
@@ -65,42 +80,110 @@ describe('RegisterPage', () => {
     expect(screen.getByRole('button', { name: /Create account/i })).toBeTruthy();
   });
 
-  it('shows inline validation errors when submitting empty required fields', async () => {
-    render(
-      <TooltipProvider>
-        <I18nProvider><MemoryRouter>
-          <RegisterPage />
-        </MemoryRouter></I18nProvider>
-      </TooltipProvider>
-    );
+  it('shows Greek inline validation messages on empty submit, preserves typed values, and skips Firebase', () => {
+    // Arrange
+    const { container } = renderRegisterPage('gr');
+    const form = container.querySelector('form')!;
+    expect(form.hasAttribute('novalidate')).toBe(true);
 
-    fireEvent.submit(screen.getByRole('button', { name: /Create account/i }).closest('form')!);
+    // Act — submit completely empty form
+    fireEvent.submit(form);
 
-    // HTML5 validation will prevent submission if fields are empty, so the function won't be called.
-    // The previous text errors are not shown inline in the new UI, HTML5 handles it.
-    // We just check the function is not called.
+    // Assert — all three Greek required messages render with alert role and aria wiring
+    const nameError = container.querySelector('#name-error');
+    const emailError = container.querySelector('#email-error');
+    const passwordError = container.querySelector('#password-error');
+    expect(nameError?.textContent).toBe('Συμπληρώστε το ονοματεπώνυμό σας.');
+    expect(nameError?.getAttribute('role')).toBe('alert');
+    expect(emailError?.textContent).toBe('Συμπληρώστε το email σας.');
+    expect(emailError?.getAttribute('role')).toBe('alert');
+    expect(passwordError?.textContent).toBe('Συμπληρώστε κωδικό πρόσβασης.');
+    expect(passwordError?.getAttribute('role')).toBe('alert');
+
+    const nameInput = container.querySelector('#name') as HTMLInputElement;
+    const emailInput = container.querySelector('#email') as HTMLInputElement;
+    const passwordInput = container.querySelector('#password') as HTMLInputElement;
+    expect(nameInput.getAttribute('aria-invalid')).toBe('true');
+    expect(nameInput.getAttribute('aria-describedby')).toBe('name-error');
+    expect(document.activeElement).toBe(nameInput);
+    expect(createUserWithEmailAndPasswordMock).not.toHaveBeenCalled();
+    expect(registerRecruiterMock).not.toHaveBeenCalled();
+
+    // Act — type into #name (clears its error), then submit again with empty email/password
+    fireEvent.change(nameInput, { target: { value: 'Μαρία Κ.' } });
+    expect(container.querySelector('#name-error')).toBeNull();
+    fireEvent.submit(form);
+
+    // Assert — typed value in #name is preserved, focus moves to #email, Firebase still not called
+    expect(nameInput.value).toBe('Μαρία Κ.');
+    expect(document.activeElement).toBe(emailInput);
+    expect(emailInput.getAttribute('aria-invalid')).toBe('true');
+    expect(passwordInput.getAttribute('aria-invalid')).toBe('true');
+    expect(createUserWithEmailAndPasswordMock).not.toHaveBeenCalled();
+  });
+
+  it('shows Greek invalid-email message for malformed email and does not call Firebase', () => {
+    // Arrange
+    const { container } = renderRegisterPage('gr');
+    const nameInput = container.querySelector('#name') as HTMLInputElement;
+    const emailInput = container.querySelector('#email') as HTMLInputElement;
+    const passwordInput = container.querySelector('#password') as HTMLInputElement;
+
+    fireEvent.change(nameInput, { target: { value: 'Γιάννης Παπαδόπουλος' } });
+    fireEvent.change(emailInput, { target: { value: 'not-an-email' } });
+    fireEvent.change(passwordInput, { target: { value: 'password123' } });
+
+    // Act
+    fireEvent.submit(container.querySelector('form')!);
+
+    // Assert
+    const emailError = container.querySelector('#email-error');
+    expect(emailError?.textContent).toBe('Γράψτε μια έγκυρη διεύθυνση email, π.χ. όνομα@εταιρεία.gr.');
+    expect(emailInput.getAttribute('aria-invalid')).toBe('true');
+    expect(emailInput.getAttribute('aria-describedby')).toBe('email-error');
+    expect(document.activeElement).toBe(emailInput);
+    expect(emailInput.value).toBe('not-an-email');
+    expect(createUserWithEmailAndPasswordMock).not.toHaveBeenCalled();
     expect(registerRecruiterMock).not.toHaveBeenCalled();
   });
 
-  it('shows inline validation error for malformed email', async () => {
-    render(
-      <TooltipProvider>
-        <I18nProvider><MemoryRouter>
-          <RegisterPage />
-        </MemoryRouter></I18nProvider>
-      </TooltipProvider>
-    );
+  it('shows Greek short-password message when password is under 6 characters', () => {
+    // Arrange
+    const { container } = renderRegisterPage('gr');
+    fireEvent.change(container.querySelector('#name')!, { target: { value: 'Γιάννης Παπαδόπουλος' } });
+    fireEvent.change(container.querySelector('#email')!, { target: { value: 'giannis@company.gr' } });
+    fireEvent.change(container.querySelector('#password')!, { target: { value: '123' } });
 
-    fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Alice Recruiter' } });
-    fireEvent.change(screen.getByLabelText(/Work Email/i), { target: { value: 'not-an-email' } });
-    fireEvent.change(screen.getByLabelText(/Company Name/i), { target: { value: 'Acme Corp' } });
+    // Act
+    fireEvent.submit(container.querySelector('form')!);
 
-    // HTML5 validation will prevent submission, so the function won't be called.
-    // We just check the function is not called.
-    expect(registerRecruiterMock).not.toHaveBeenCalled();
+    // Assert
+    const passwordError = container.querySelector('#password-error');
+    const passwordInput = container.querySelector('#password') as HTMLInputElement;
+    expect(passwordError?.textContent).toBe('Ο κωδικός χρειάζεται τουλάχιστον 6 χαρακτήρες.');
+    expect(passwordInput.getAttribute('aria-invalid')).toBe('true');
+    expect(passwordInput.getAttribute('aria-describedby')).toBe('password-error');
+    expect(document.activeElement).toBe(passwordInput);
+    expect(createUserWithEmailAndPasswordMock).not.toHaveBeenCalled();
   });
 
-  it('successfully registers recruiter, persists identity to localStorage, and navigates to /dashboard', async () => {
+  it('renders English validation messages when app language is set to EN', () => {
+    // Arrange
+    const { container } = renderRegisterPage('en');
+
+    // Act
+    fireEvent.submit(container.querySelector('form')!);
+
+    // Assert
+    expect(container.querySelector('#name-error')?.textContent).toBe('Enter your full name.');
+    expect(container.querySelector('#email-error')?.textContent).toBe('Enter your email address.');
+    expect(container.querySelector('#password-error')?.textContent).toBe('Enter a password.');
+    expect(screen.queryByText(/Συμπληρώστε/)).toBeNull();
+    expect(createUserWithEmailAndPasswordMock).not.toHaveBeenCalled();
+  });
+
+  it('successfully registers recruiter, calls createUserWithEmailAndPassword once, and navigates to /dashboard', async () => {
+    // Arrange
     createUserWithEmailAndPasswordMock.mockResolvedValue({
       user: { uid: 'recruiter_generated_123' },
     });
@@ -119,22 +202,19 @@ describe('RegisterPage', () => {
       },
     });
 
-    render(
-      <TooltipProvider>
-        <I18nProvider><MemoryRouter>
-          <RegisterPage />
-        </MemoryRouter></I18nProvider>
-      </TooltipProvider>
-    );
+    renderRegisterPage('en');
 
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Sarah Connor' } });
     fireEvent.change(screen.getByLabelText(/Work Email/i), { target: { value: 'sarah@skynet-defence.com' } });
     fireEvent.change(screen.getByLabelText(/Company Name/i), { target: { value: 'Skynet Defence Inc' } });
     fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'password123' } });
 
+    // Act
     fireEvent.submit(screen.getByRole('button', { name: /Create account/i }).closest('form')!);
 
+    // Assert
     await waitFor(() => {
+      expect(createUserWithEmailAndPasswordMock).toHaveBeenCalledTimes(1);
       expect(registerRecruiterMock).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Sarah Connor',
@@ -145,30 +225,25 @@ describe('RegisterPage', () => {
     });
 
     await waitFor(() => {
-      // In the new flow, we do not set localStorage presift_uid or presift_demo_session.
-      // Firebase auth handles identity.
       expect(navigateMock).toHaveBeenCalledWith('/dashboard');
     });
   });
 
   it('handles backend error gracefully and displays server error message', async () => {
+    // Arrange
     createUserWithEmailAndPasswordMock.mockRejectedValue(new Error('Email already registered or network failure'));
 
-    render(
-      <TooltipProvider>
-        <I18nProvider><MemoryRouter>
-          <RegisterPage />
-        </MemoryRouter></I18nProvider>
-      </TooltipProvider>
-    );
+    renderRegisterPage('en');
 
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Sarah Connor' } });
     fireEvent.change(screen.getByLabelText(/Work Email/i), { target: { value: 'sarah@skynet-defence.com' } });
     fireEvent.change(screen.getByLabelText(/Company Name/i), { target: { value: 'Skynet Defence Inc' } });
     fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'password123' } });
 
+    // Act
     fireEvent.submit(screen.getByRole('button', { name: /Create account/i }).closest('form')!);
 
+    // Assert
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeTruthy();
       expect(screen.getByText(/Email already registered or network failure/i)).toBeTruthy();
