@@ -1,13 +1,28 @@
 {
-  "generated": "2026-12-29T14:05:19.489Z",
+  "generated": "2026-12-29T15:42:12.247Z",
   "base": "https://presift.web.app",
   "budget": {
-    "_comment": "Smooth Gate contract for presift.web.app. Eight hard pass/fail rows. No aggregate score. Measured by scripts/smooth_gate.mjs at 1440x900 (desktop).",
+    "_comment": "Smooth Gate contract for presift.web.app. Eight hard pass/fail rows, no aggregate score. Measured by scripts/smooth_gate.mjs across desktop + phone widths, both languages, all public pages.",
     "target": "https://presift.web.app",
+    "pages": [
+      "/",
+      "/register",
+      "/login",
+      "/pricing",
+      "/terms",
+      "/privacy",
+      "/dpa",
+      "/thank-you",
+      "/finish-signin"
+    ],
     "arrival": {
       "ttfb_ms": 500,
       "fcp_ms": 1500,
-      "lcp_ms": 1500
+      "lcp_ms": 1500,
+      "viewports": [
+        1440,
+        390
+      ]
     },
     "main_thread": {
       "max_long_task_ms": 200
@@ -17,10 +32,21 @@
     },
     "stability": {
       "cls_load": 0.1,
-      "cls_toggle": 0.01
+      "cls_toggle": 0.01,
+      "viewports": [
+        1440,
+        1280,
+        768,
+        390,
+        360
+      ]
     },
     "dead_clicks": {
-      "max_failed": 0
+      "max_failed": 0,
+      "viewports": [
+        1440,
+        390
+      ]
     },
     "silence": {
       "console_errors": 0,
@@ -41,7 +67,11 @@
       "register_no_validate": true,
       "min_inline_errors_on_empty_submit": 3,
       "inputs_preserved": true,
-      "messages_in_app_language": true
+      "messages_in_app_language": true,
+      "viewports": [
+        1440,
+        390
+      ]
     }
   },
   "passed": 8,
@@ -51,22 +81,40 @@
       "name": "arrival",
       "status": "PASS",
       "metrics": {
-        "ttfb_ms": 107,
-        "fcp_ms": 428,
-        "lcp_ms": 428
+        "worst": {
+          "ttfb_ms": 95,
+          "fcp_ms": 392,
+          "lcp_ms": 392
+        },
+        "per_viewport": {
+          "390": {
+            "ttfb": 95,
+            "fcp": 392,
+            "lcp": 392
+          },
+          "1440": {
+            "ttfb": 86,
+            "fcp": 392,
+            "lcp": 392
+          }
+        }
       },
       "budget": {
         "ttfb_ms": 500,
         "fcp_ms": 1500,
-        "lcp_ms": 1500
+        "lcp_ms": 1500,
+        "viewports": [
+          1440,
+          390
+        ]
       },
-      "note": "median of 3 loads; runs=[{\"ttfb\":238,\"fcp\":872,\"lcp\":872,\"longtask\":58},{\"ttfb\":82,\"fcp\":380,\"lcp\":380,\"longtask\":66},{\"ttfb\":107,\"fcp\":428,\"lcp\":428,\"longtask\":59}]"
+      "note": "median of 3 loads per viewport"
     },
     {
       "name": "main_thread",
       "status": "PASS",
       "metrics": {
-        "max_long_task_ms": 66
+        "max_long_task_ms": 65
       },
       "budget": {
         "max_long_task_ms": 200
@@ -77,28 +125,114 @@
       "name": "response",
       "status": "PASS",
       "metrics": {
-        "click_next_paint_ms": 12,
-        "samples": [
-          18,
-          12,
-          12
+        "worst_click_next_paint_ms": 14,
+        "per_viewport": [
+          {
+            "w": 1440,
+            "lang": "gr",
+            "ms": 10
+          },
+          {
+            "w": 1440,
+            "lang": "en",
+            "ms": 11
+          }
         ]
       },
       "budget": {
         "click_next_paint_ms": 100
       },
-      "note": "language toggle click -> 2nd rAF"
+      "note": "language toggle click -> 2nd rAF, worst over 5 widths"
     },
     {
       "name": "stability",
       "status": "PASS",
       "metrics": {
-        "cls_load": 0,
-        "cls_toggle": 0
+        "worst_cls_load": 0,
+        "worst_cls_toggle": 0.0025,
+        "per_viewport": [
+          {
+            "w": 1440,
+            "lang": "gr",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 10
+          },
+          {
+            "w": 1440,
+            "lang": "en",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 11
+          },
+          {
+            "w": 1280,
+            "lang": "gr",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 13
+          },
+          {
+            "w": 1280,
+            "lang": "en",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 8
+          },
+          {
+            "w": 768,
+            "lang": "gr",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 13
+          },
+          {
+            "w": 768,
+            "lang": "en",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 8
+          },
+          {
+            "w": 390,
+            "lang": "gr",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 11
+          },
+          {
+            "w": 390,
+            "lang": "en",
+            "cls_load": 0,
+            "cls_toggle": 0,
+            "click_ms": 14
+          },
+          {
+            "w": 360,
+            "lang": "gr",
+            "cls_load": 0,
+            "cls_toggle": 0.0025,
+            "click_ms": 12
+          },
+          {
+            "w": 360,
+            "lang": "en",
+            "cls_load": 0,
+            "cls_toggle": 0.0025,
+            "click_ms": 10
+          }
+        ]
       },
       "budget": {
         "cls_load": 0.1,
-        "cls_toggle": 0.01
+        "cls_toggle": 0.01,
+        "viewports": [
+          1440,
+          1280,
+          768,
+          390,
+          360
+        ]
       },
       "note": "all layout-shift entries, incl. shifts right after the user click"
     },
@@ -107,12 +241,22 @@
       "status": "PASS",
       "metrics": {
         "failed": 0,
-        "total": 12
+        "total": 20,
+        "runs": [
+          "1440/gr",
+          "1440/en",
+          "390/gr",
+          "390/en"
+        ]
       },
       "budget": {
-        "max_failed": 0
+        "max_failed": 0,
+        "viewports": [
+          1440,
+          390
+        ]
       },
-      "note": "[\"gr BUTTON:ok (state)\",\"gr A:ok (url+state)\",\"gr A:ok (scrolled to a section that was not fully visible)\",\"gr A:ok (url+state)\",\"gr A:ok (url+state)\",\"gr A:ok (url+state)\",\"en BUTTON:ok (state)\",\"en A:ok (url+state)\",\"en A:ok (scrolled to a section that was not fully visible)\",\"en A:ok (url+state)\",\"en A:ok (url+state)\",\"en A:ok (url+state)\"]"
+      "note": "[]"
     },
     {
       "name": "silence",
@@ -120,7 +264,9 @@
       "metrics": {
         "console_errors": 0,
         "failed_requests": 0,
-        "http_4xx_5xx": 0
+        "http_4xx_5xx": 0,
+        "pages": 9,
+        "langs": 2
       },
       "budget": {
         "console_errors": 0,
@@ -134,14 +280,7 @@
       "status": "PASS",
       "metrics": {
         "max_overflow_px": 0,
-        "viewports": [
-          "1440/gr: 1425<=1440",
-          "1440/en: 1425<=1440",
-          "1280/gr: 1265<=1280",
-          "768/gr: 753<=768",
-          "390/gr: 375<=390",
-          "360/gr: 345<=360"
-        ]
+        "checks": 90
       },
       "budget": {
         "viewports": [
@@ -153,7 +292,7 @@
         ],
         "max_overflow_px": 0
       },
-      "note": ""
+      "note": "[]"
     },
     {
       "name": "forms",
@@ -161,6 +300,7 @@
       "metrics": {
         "checks": [
           {
+            "w": 1440,
             "lang": "gr",
             "noValidate": true,
             "emptyErrs": 3,
@@ -171,9 +311,11 @@
             "preserved": true,
             "langOk": true,
             "ariaInvalid": 2,
+            "overflow": 0,
             "submitAttempts": 0
           },
           {
+            "w": 1440,
             "lang": "en",
             "noValidate": true,
             "emptyErrs": 3,
@@ -184,6 +326,37 @@
             "preserved": true,
             "langOk": true,
             "ariaInvalid": 2,
+            "overflow": 0,
+            "submitAttempts": 0
+          },
+          {
+            "w": 390,
+            "lang": "gr",
+            "noValidate": true,
+            "emptyErrs": 3,
+            "msgs": [
+              "Γράψτε μια έγκυρη διεύθυνση email, π.χ. όνομα@εταιρεία.gr.",
+              "Ο κωδικός χρειάζεται τουλάχιστον 6 χαρακτήρες."
+            ],
+            "preserved": true,
+            "langOk": true,
+            "ariaInvalid": 2,
+            "overflow": 0,
+            "submitAttempts": 0
+          },
+          {
+            "w": 390,
+            "lang": "en",
+            "noValidate": true,
+            "emptyErrs": 3,
+            "msgs": [
+              "Enter a valid email address, e.g. name@company.com.",
+              "The password needs at least 6 characters."
+            ],
+            "preserved": true,
+            "langOk": true,
+            "ariaInvalid": 2,
+            "overflow": 0,
             "submitAttempts": 0
           }
         ]
@@ -192,9 +365,13 @@
         "register_no_validate": true,
         "min_inline_errors_on_empty_submit": 3,
         "inputs_preserved": true,
-        "messages_in_app_language": true
+        "messages_in_app_language": true,
+        "viewports": [
+          1440,
+          390
+        ]
       },
-      "note": "register page: empty submit, invalid email + short password, values kept, message language, no request on invalid submit"
+      "note": "register: empty submit, invalid email + short password, values kept, message language, no request on invalid submit, no overflow at 390"
     }
   ]
 }
