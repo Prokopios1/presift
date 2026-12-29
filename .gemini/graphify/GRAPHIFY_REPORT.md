@@ -1,8 +1,8 @@
 # Graphify Report — b2b-assessment-engine
 
-- Total nodes: 141 (131 file nodes, 10 virtual target/collection nodes)
+- Total nodes: 142 (132 file nodes, 10 virtual target/collection nodes)
 - Total edges: 360
-- Commits indexed in CHANGELOG.jsonl: 111 (full per-commit graph reconstruction for all commits)
+- Commits indexed in CHANGELOG.jsonl: 113 (full per-commit graph reconstruction for all commits)
 
 ## Node Counts by Type
 
@@ -16,7 +16,7 @@
 | `page` | 15 |
 | `page-html` | 4 |
 | `rules` | 1 |
-| `script` | 10 |
+| `script` | 11 |
 | `target` | 2 |
 
 ## Edge Counts by Kind
@@ -42,7 +42,7 @@
 | 9 | `src/pages/PaymentPage.tsx` | `page` | 4 | 12 | 16 |
 | 10 | `src/pages/ProfilePage.tsx` | `page` | 1 | 15 | 16 |
 
-## Orphan Files (16)
+## Orphan Files (17)
 
 - `functions/src/__tests__/firestore-rules.test.ts`
 - `functions/src/data/presift_smile_onset.json`
@@ -54,6 +54,7 @@
 - `scripts/live_smoke_v2.py`
 - `scripts/measure_presift_onset.py`
 - `scripts/smile4_alpha.py`
+- `scripts/smooth_gate.mjs`
 - `src/App.css`
 - `src/assets/react.svg`
 - `src/assets/vite.svg`

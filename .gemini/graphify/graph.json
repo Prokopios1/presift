@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at": "2026-12-29T13:52:22.998350+00:00",
-    "node_count": 141,
+    "generated_at": "2026-12-29T13:59:05.457849+00:00",
+    "node_count": 142,
     "edge_count": 360,
     "parse_failures": []
   },
@@ -502,6 +502,12 @@
         "plain",
         "token"
       ]
+    },
+    {
+      "id": "scripts/smooth_gate.mjs",
+      "type": "script",
+      "loc": 269,
+      "exports": []
     },
     {
       "id": "src/App.css",
