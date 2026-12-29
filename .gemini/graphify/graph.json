@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-29T13:08:09.313973+00:00",
+    "generated_at": "2026-12-29T13:49:36.871065+00:00",
     "node_count": 141,
     "edge_count": 360,
     "parse_failures": []
@@ -550,7 +550,7 @@
     {
       "id": "src/__tests__/LandingPage.test.tsx",
       "type": "module",
-      "loc": 189,
+      "loc": 293,
       "exports": []
     },
     {
@@ -969,13 +969,13 @@
     {
       "id": "src/locales/en.json",
       "type": "module",
-      "loc": 607,
+      "loc": 612,
       "exports": []
     },
     {
       "id": "src/locales/gr.json",
       "type": "module",
-      "loc": 608,
+      "loc": 612,
       "exports": []
     },
     {
@@ -1039,7 +1039,7 @@
     {
       "id": "src/pages/LandingPage.tsx",
       "type": "page",
-      "loc": 103,
+      "loc": 140,
       "exports": [
         "LandingPage"
       ]

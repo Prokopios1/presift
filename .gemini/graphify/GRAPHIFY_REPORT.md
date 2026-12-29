@@ -2,7 +2,7 @@
 
 - Total nodes: 141 (131 file nodes, 10 virtual target/collection nodes)
 - Total edges: 360
-- Commits indexed in CHANGELOG.jsonl: 107 (full per-commit graph reconstruction for all commits)
+- Commits indexed in CHANGELOG.jsonl: 109 (full per-commit graph reconstruction for all commits)
 
 ## Node Counts by Type
 
