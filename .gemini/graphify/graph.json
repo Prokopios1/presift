@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-29T12:59:46.111856+00:00",
+    "generated_at": "2026-12-29T13:04:30.302400+00:00",
     "node_count": 141,
     "edge_count": 360,
     "parse_failures": []
@@ -550,7 +550,7 @@
     {
       "id": "src/__tests__/LandingPage.test.tsx",
       "type": "module",
-      "loc": 114,
+      "loc": 144,
       "exports": []
     },
     {
@@ -1039,7 +1039,7 @@
     {
       "id": "src/pages/LandingPage.tsx",
       "type": "page",
-      "loc": 95,
+      "loc": 97,
       "exports": [
         "LandingPage"
       ]
