@@ -76,12 +76,6 @@ export const LandingPage = () => {
               >
                 {t('landing.cta.start', 'Try Free')}
               </Link>
-              <a
-                href="#how-it-works"
-                className="text-sm text-slate-600 hover:text-blue-600 underline underline-offset-4 md:min-w-[137px] md:text-center"
-              >
-                {t('landing.cta.secondary', 'Δείτε πώς λειτουργεί')}
-              </a>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-400 pt-1 text-center">
               {t('landing.cta.pilot_note', 'Try PreSift on 15 candidates — zero risk, no credit card required.')}

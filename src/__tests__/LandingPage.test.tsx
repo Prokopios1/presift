@@ -48,11 +48,12 @@ describe('LandingPage', () => {
 
     // Secondary Benchmark Your Team CTA is removed; pilot note is plain non-clickable text
     expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
-    // primary CTA, secondary #how-it-works link, plus the three legal links the footer carries
-    expect(screen.getAllByRole('link')).toHaveLength(5);
-    ['#how-it-works', '/terms', '/privacy', '/dpa'].forEach((href) =>
+    // primary CTA plus the three legal links the footer carries
+    expect(screen.getAllByRole('link')).toHaveLength(4);
+    ['/terms', '/privacy', '/dpa'].forEach((href) =>
       expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === href)).toBe(true)
     );
+    expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === '#how-it-works')).toBe(false);
     const pilotNote = screen.getByText(/Try PreSift on 15 candidates — zero risk, no credit card required\./i);
     expect(pilotNote.tagName).toBe('P');
     expect(pilotNote.closest('a')).toBeNull();
@@ -85,11 +86,12 @@ describe('LandingPage', () => {
     const tryFreeLink = screen.getByRole('link', { name: /Try Free/i });
     expect(tryFreeLink.getAttribute('href')).toBe('/dashboard');
     expect(screen.queryByRole('link', { name: /Benchmark Your Team/i })).toBeNull();
-    // primary CTA, secondary #how-it-works link, plus the three legal links the footer carries
-    expect(screen.getAllByRole('link')).toHaveLength(5);
-    ['#how-it-works', '/terms', '/privacy', '/dpa'].forEach((href) =>
+    // primary CTA plus the three legal links the footer carries
+    expect(screen.getAllByRole('link')).toHaveLength(4);
+    ['/terms', '/privacy', '/dpa'].forEach((href) =>
       expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === href)).toBe(true)
     );
+    expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === '#how-it-works')).toBe(false);
   });
 
   it('renders as standalone page with no nav and no theme toggle', () => {
@@ -187,7 +189,7 @@ describe('LandingPage', () => {
     expect(enHeading.classList.contains('md:text-5xl')).toBe(false);
   });
 
-  it('renders the secondary #how-it-works link in both gr and en', () => {
+  it('has no secondary a[href="#how-it-works"] link in the CTA row in either gr or en', () => {
     // Arrange
     const LanguageSetter = ({ lang }: { lang: 'gr' | 'en' }) => {
       const { setLanguage } = useI18n();
@@ -198,7 +200,7 @@ describe('LandingPage', () => {
     };
 
     // Act
-    const { unmount } = render(
+    const { container: grContainer, unmount } = render(
       <TooltipProvider>
         <I18nProvider>
           <LanguageSetter lang="gr" />
@@ -210,13 +212,15 @@ describe('LandingPage', () => {
     );
 
     // Assert
-    const grSecondary = screen.getByRole('link', { name: 'Δείτε πώς λειτουργεί' });
-    expect(grSecondary.getAttribute('href')).toBe('#how-it-works');
+    const grCtaRow = screen.getByRole('link', { name: 'Δοκιμάστε Δωρεάν' }).parentElement;
+    expect(grCtaRow?.querySelector('a[href="#how-it-works"]')).toBeNull();
+    expect(grContainer.querySelector('a[href="#how-it-works"]')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Δείτε πώς λειτουργεί' })).toBeNull();
 
     unmount();
 
     // Act
-    render(
+    const { container: enContainer } = render(
       <TooltipProvider>
         <I18nProvider>
           <LanguageSetter lang="en" />
@@ -228,8 +232,10 @@ describe('LandingPage', () => {
     );
 
     // Assert
-    const enSecondary = screen.getByRole('link', { name: 'See how it works' });
-    expect(enSecondary.getAttribute('href')).toBe('#how-it-works');
+    const enCtaRow = screen.getByRole('link', { name: 'Try Free' }).parentElement;
+    expect(enCtaRow?.querySelector('a[href="#how-it-works"]')).toBeNull();
+    expect(enContainer.querySelector('a[href="#how-it-works"]')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'See how it works' })).toBeNull();
   });
 
   it('renders section#how-it-works with the three step texts and removes the id from the hero body paragraph', () => {
