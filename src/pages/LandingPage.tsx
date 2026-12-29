@@ -35,7 +35,7 @@ export const LandingPage = () => {
         {/* Hero Section */}
         <main className="max-w-6xl mx-auto px-6 py-20 md:py-28 min-h-screen">
           <div className="max-w-3xl mx-auto text-center space-y-8">
-            <div className="md:min-h-[360px] md:flex md:items-center md:justify-center">
+            <div className="md:min-h-[400px] md:flex md:items-center md:justify-center">
               <h1
                 className={
                   language === 'gr'
